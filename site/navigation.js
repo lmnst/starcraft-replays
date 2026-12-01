@@ -4,12 +4,14 @@
   const copy = {
     en: {
       library: 'Match library', room: 'Replay room', llm: 'LLM commander',
-      human: 'Human commander', model: 'Model commander', skip: 'Skip to content',
+      human: 'Human commander', model: 'Model commander', neural: 'Neural network',
+      skip: 'Skip to content',
       navigation: 'Main navigation', switchTo: '中文', switchLang: 'zh-CN'
     },
     zh: {
       library: '比赛库', room: '对战效果', llm: 'LLM 指挥对比',
-      human: '人类指挥', model: '模型指挥迭代', skip: '跳到正文',
+      human: '人类指挥', model: '模型指挥迭代', neural: '神经网络',
+      skip: '跳到正文',
       navigation: '主导航', switchTo: 'English', switchLang: 'en'
     }
   };
