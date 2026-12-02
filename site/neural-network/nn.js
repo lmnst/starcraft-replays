@@ -1,0 +1,672 @@
+'use strict';
+
+const $ = id => document.getElementById(id);
+const SEC_PER_FRAME = 0.042;
+let lang = 'en';
+let indexData = null;
+let selectedOpponent = 'ALL';
+let currentPair = null;
+let telemetry = null;
+
+const state = {
+  view: 'all',
+  speed: 4,
+  raf: 0,
+  base: { viewApplied: null, frame: 0, lastRendered: -1, playing: false, liveSeek: null, liveTarget: null },
+  nn: { viewApplied: null, frame: 0, lastRendered: -1, playing: false, liveSeek: null, liveTarget: null },
+};
+
+const UNIT_ZH = {
+  'Zealot': '狂热者',
+  'Dragoon': '龙骑士',
+  'Dark Templar': '隐刀',
+  'Archon': '执政官',
+  'Probe': '探机',
+  'Photon Cannon': '炮台',
+  'Reaver': '金甲虫',
+  'High Templar': '圣堂武士',
+  'Pylon': '水晶',
+  'Observer': '叮当',
+  'Shuttle': '运输机',
+  'Unit': '单位',
+};
+
+const DIR_ZH = {
+  E: '东', SE: '东南', S: '南', SW: '西南', W: '西', NW: '西北', N: '北', NE: '东北', Stay: '原地'
+};
+
+const T = {
+  en: {
+    eyebrow: 'C++17 STANDALONE MICRO NETWORK · SAME-SEED A/B',
+    title: 'Neural network micro comparison',
+    intro: 'Side-by-side replays comparing the pure C++ baseline (RSI v3 Champion v4) on the left against the same bot augmented with our standalone Protoss micro neural network (MicroScorerNet, 233k params, 912.8 KB) on the right, using identical OpenBW seeds. The neural network takes over Zealot/Dragoon/DT/Archon focus-fire and equivariant movement within 448px of combat while keeping all macro logic unchanged.',
+    filterOpponent: 'Filter by opponent',
+    allOpponents: 'All opponents',
+    pairsCount: (shown, total) => `${shown} / ${total} pairs (${shown * 2} replays)`,
+    stat90: '90-game A/B win rate',
+    statSame: 'Strict same-seed (84g)',
+    statModel: 'MicroScorerNet C++17',
+    statScope: 'Takeover boundary',
+    statScopeVal: '448px · 4-frame tick',
+    statScopeSub: 'Zealot / Dragoon / DT / Archon only',
+    win: 'Win',
+    loss: 'Loss',
+    sideBase: 'Baseline v4',
+    sideNn: 'Neural Micro',
+    viewAll: 'Full map',
+    viewSelf: 'Our vision',
+    playBoth: 'Play both',
+    pauseBoth: 'Pause both',
+    syncLeft: 'Sync left ← right',
+    prevBurst: '◀ Prev fight',
+    nextBurst: 'Next fight ▶',
+    speed: 'Speed',
+    play: 'Play',
+    pause: 'Pause',
+    fullscreen: 'Fullscreen',
+    exitFullscreen: 'Exit fullscreen',
+    loading: 'Loading replay…',
+    ready: 'Ready',
+    seed: 'Seed',
+    spawn: 'Spawn',
+    frame: 'Frame',
+    decisionsShort: n => `${n.toLocaleString()} NN decisions`,
+    burstsShort: n => `${n} battles`,
+    pairResultChip: (b, n) => `Baseline ${b} → Neural ${n}`,
+    pillActive: n => `NN Active · ${n} unit${n === 1 ? '' : 's'}`,
+    pillIdle: 'NN Idle · Macro bot',
+    hudState: 'Real-time neural status',
+    hudWindow: 'Live 24-frame action mix',
+    hudCum: 'Cumulative NN decisions',
+    hudSample: 'Live micro decision',
+    hudBursts: 'Neural engagement bursts (click to seek both players)',
+    stateOn: n => `Active micro (${n} unit${n === 1 ? '' : 's'})`,
+    stateOff: 'Standby (macro / marching)',
+    unitsIdle: 'No combat threat within 448px — baseline macro active',
+    mixLabel: (a, m, s) => `Attack ${a} · Move ${m}${s ? ` · Stay ${s}` : ''}`,
+    mixIdle: '0 decisions in current 24f window',
+    cumSub: (a, m) => `Atk ${a.toLocaleString()} (${a + m ? Math.round(a * 100 / (a + m)) : 0}%) · Move ${m.toLocaleString()}`,
+    sampleIdle: 'Waiting for combat engagement (448px takeover radius)…',
+    sampleAtk: ex => `${ex.ut} → Focus ${ex.tgt} (target HP ${ex.thp}% · conf ${ex.conf}%)`,
+    sampleMv: ex => `${ex.ut} → ${ex.cd > 0 ? `Cooldown kite ${ex.dir} (CD ${ex.cd}f)` : `Move ${ex.dir}`} (conf ${ex.conf}%)`,
+    sampleStay: ex => `${ex.ut} → Hold / Stay (CD ${ex.cd}f · conf ${ex.conf}%)`,
+    burstsSummary: (n, pct) => `${n} bursts · active ${(pct * 100).toFixed(1)}% of game`,
+    burstChip: b => `${clockFrame(b.start)} · ${b.peak_units}u · ${b.decisions} dec`,
+    help: 'Left: pure C++ RSI v3 Champion v4 baseline · Right: same bot + NeuralMicro. Switch "Full map / Our vision" to compare fog-of-war views; click any green engagement burst below the right player to jump both replays to the exact battle.',
+    loadError: 'Failed to load neural replay data',
+    footer: 'Neural network micro experiment · 12 original OpenBW replays (6 matched A/B pairs) + 24-frame live telemetry',
+  },
+  zh: {
+    eyebrow: 'C++17 独立微操神经网络 · 同种子 A/B 对照',
+    title: '神经网络微操实战对比',
+    intro: '左侧为纯 C++ 底层基线（RSI v3 Champion v4），右侧为在保持运营/建造逻辑完全不变的前提下接入独立神族微操网络（MicroScorerNet，23.3 万参数 / 912.8 KB）的同种子对照回放。当狂热者/龙骑/隐刀/执政官 448px 内存在可攻击敌军时，神经网络以 4 帧周期实时接管集火与走位拉扯。',
+    filterOpponent: '按对手筛选',
+    allOpponents: '全部对手',
+    pairsCount: (shown, total) => `已显示 ${shown} / ${total} 组（共 ${shown * 2} 局回放）`,
+    stat90: '三轮 90 局总胜率',
+    statSame: '严格同种子 84 局',
+    statModel: '纯 C++17 微操网络',
+    statScope: '安全接管边界',
+    statScopeVal: '448px · 4 帧决策',
+    statScopeSub: '仅接管狂热者 / 龙骑 / 隐刀 / 执政官',
+    win: '胜',
+    loss: '负',
+    sideBase: '原版 v4',
+    sideNn: '接入神经网络',
+    viewAll: '全局视角',
+    viewSelf: '我方视角',
+    playBoth: '双屏播放',
+    pauseBoth: '双屏暂停',
+    syncLeft: '左侧对齐右侧帧',
+    prevBurst: '◀ 上一波交火',
+    nextBurst: '下一波交火 ▶',
+    speed: '倍速',
+    play: '播放',
+    pause: '暂停',
+    fullscreen: '全屏',
+    exitFullscreen: '退出全屏',
+    loading: '回放载入中…',
+    ready: '已就绪',
+    seed: '种子',
+    spawn: '出生点',
+    frame: '帧',
+    decisionsShort: n => `微操 ${n.toLocaleString()} 次`,
+    burstsShort: n => `${n} 波交火`,
+    pairResultChip: (b, n) => `原版 ${b} → 神经 ${n}`,
+    pillActive: n => `神经网络工作中 · 接管 ${n} 单位`,
+    pillIdle: '待机中 · 原 Bot 宏观运营',
+    hudState: '神经网络实时状态',
+    hudWindow: '当前 24 帧动作分布',
+    hudCum: '累计微操决策',
+    hudSample: '实时决策采样',
+    hudBursts: '神经网络活跃交火片段（点击可同步跳转左右双屏）',
+    stateOn: n => `活跃接管中（${n} 个作战单位）`,
+    stateOff: '待机中（宏观运营 / 行军）',
+    unitsIdle: '当前 448px 内无交火敌军，由原版 v4 负责运营与行军',
+    mixLabel: (a, m, s) => `集火攻击 ${a} · 走位拉扯 ${m}${s ? ` · 原地 ${s}` : ''}`,
+    mixIdle: '当前 24 帧窗口无微操输出',
+    cumSub: (a, m) => `攻击 ${a.toLocaleString()} (${a + m ? Math.round(a * 100 / (a + m)) : 0}%) · 走位 ${m.toLocaleString()}`,
+    sampleIdle: '等待交火接管（448px 接敌触发神经网络）…',
+    sampleAtk: ex => `${uName(ex.ut)} → 集火 敌方${uName(ex.tgt)}（目标血盾 ${ex.thp}% · 置信度 ${ex.conf}%）`,
+    sampleMv: ex => `${uName(ex.ut)} → ${ex.cd > 0 ? `冷却走位拉扯 ${dName(ex.dir)}（武器CD ${ex.cd}帧` : `走位调整 ${dName(ex.dir)}（` } · 置信度 ${ex.conf}%）`,
+    sampleStay: ex => `${uName(ex.ut)} → 原地待机（武器CD ${ex.cd}帧 · 置信度 ${ex.conf}%）`,
+    burstsSummary: (n, pct) => `共 ${n} 波主要交火 · 活跃占全场 ${(pct * 100).toFixed(1)}%`,
+    burstChip: b => `${clockFrame(b.start)} · ${b.peak_units}单位 · ${b.decisions}次`,
+    help: '左侧为原版 RSI v3 Champion v4，右侧为接入神经网络微操版。上方可一键切换「全局视角 / 我方视角」，点击右侧下方绿色交火片段可将左右回放同步跳转至同一波战斗时刻对比微操表现。',
+    loadError: '神经网络回放数据加载失败',
+    footer: '神族微操神经网络实验 · 12 份原始 OpenBW 回放（6 组同种子对照）+ 24 帧实时微操遥测',
+  }
+};
+
+const t = () => T[lang];
+const uName = raw => (lang === 'zh' ? (UNIT_ZH[raw] || raw) : raw);
+const dName = raw => (lang === 'zh' ? (DIR_ZH[raw] || raw) : raw);
+const clockSec = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const clockFrame = f => clockSec(Math.max(0, Math.floor(f * SEC_PER_FRAME)));
+const resText = r => (r === 'win' ? t().win : t().loss);
+const roundText = p => (lang === 'zh' ? p.round_zh : p.round_en);
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function lastAt(arr, frame, getF) {
+  let lo = 0, hi = arr.length - 1, ans = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (getF(arr[mid]) <= frame) { ans = mid; lo = mid + 1; } else hi = mid - 1;
+  }
+  return ans;
+}
+
+function viewerWindow(iframeId) {
+  try {
+    const w = $(iframeId).contentWindow;
+    return w && w.main_has_been_called && typeof w._replay_get_value === 'function' && w._replay_get_value(4) > 0 ? w : null;
+  } catch {
+    return null;
+  }
+}
+
+function applyViewToWindow(w, selfName) {
+  if (!w || typeof w._fog_of_war_set_value !== 'function' || typeof w._fog_of_war_player_set_value !== 'function') return false;
+  const selfOnly = state.view === 'self';
+  w._fog_of_war_set_value(selfOnly ? 1 : 0);
+  for (const p of w.players) {
+    const nick = w.UTF8ToString(w._player_get_value(p, w.C_NICK));
+    w._fog_of_war_player_set_value(p, (!selfOnly || nick === selfName) ? 1 : 0);
+  }
+  if (typeof w.update_fow_button === 'function') w.update_fow_button();
+  if (typeof w.update_player_vision_buttons === 'function') w.update_player_vision_buttons();
+  if (typeof w.request_static_repaint_if_needed === 'function') w.request_static_repaint_if_needed();
+  return true;
+}
+
+function setWindowPlaying(w, stSide, on, maxFrame) {
+  if (!w) return;
+  if (on && stSide.frame >= maxFrame) stSide.liveSeek = 0;
+  w._replay_set_value(1, on ? 0 : 1);
+  if (typeof w.sync_viewer_runtime_state === 'function') w.sync_viewer_runtime_state();
+  if (on && typeof w.hold_viewer_main_loop_awake === 'function') w.hold_viewer_main_loop_awake(2000);
+  if (on && typeof w.resume_viewer_main_loop === 'function') w.resume_viewer_main_loop();
+  stSide.playing = !!on;
+}
+
+function setWindowSpeed(w, spd) {
+  if (!w) return;
+  w._replay_set_value(0, spd);
+  if (typeof w.update_speed === 'function') w.update_speed(spd);
+}
+
+function seekSide(sideKey, frame, pause) {
+  if (!currentPair) return;
+  const maxF = sideKey === 'base' ? currentPair.baseline.frame : currentPair.neural.frame;
+  const f = Math.max(0, Math.min(maxF, Math.round(frame)));
+  const stSide = state[sideKey];
+  const w = viewerWindow(sideKey === 'base' ? 'base-viewer' : 'nn-viewer');
+  stSide.liveSeek = f;
+  stSide.frame = f;
+  if (w && pause && typeof w.ensure_paused === 'function') w.ensure_paused();
+  if (sideKey === 'base') renderBaseFrame();
+  else renderNeuralFrame();
+}
+
+function seekBoth(frame, pause) {
+  seekSide('base', frame, pause);
+  seekSide('nn', frame, pause);
+}
+
+function renderSummary() {
+  const root = $('nn-summary');
+  root.replaceChildren();
+  if (!indexData) return;
+  const b = indexData.benchmark_90;
+  const m = indexData.model;
+  const addStat = (k, v, sub, good) => {
+    const d = el('div', 'nn-stat');
+    d.append(el('span', 'nn-stat-k', k), el('span', 'nn-stat-v' + (good ? ' good' : ''), v), el('span', 'nn-stat-sub', sub));
+    root.append(d);
+  };
+  const basePct = ((b.baseline_wins / b.total_games) * 100).toFixed(1);
+  const nnPct = ((b.neural_wins / b.total_games) * 100).toFixed(1);
+  addStat(t().stat90, `${basePct}% → ${nnPct}%`, `${b.baseline_wins}/${b.total_games} → ${b.neural_wins}/${b.total_games} (+${b.neural_wins - b.baseline_wins})`, true);
+  const sBasePct = ((b.same_seed_baseline_wins / b.same_seed_games) * 100).toFixed(1);
+  const sNnPct = ((b.same_seed_neural_wins / b.same_seed_games) * 100).toFixed(1);
+  addStat(t().statSame, `${sBasePct}% → ${sNnPct}%`, `${b.same_seed_baseline_wins}/${b.same_seed_games} → ${b.same_seed_neural_wins}/${b.same_seed_games}`, true);
+  addStat(t().statModel, `${(m.params / 1000).toFixed(1)}K · ${m.weights_kb} KB`, lang === 'zh' ? '单头文件零依赖 · 数值误差 < 1e-5' : 'Single-header · parity < 1e-5', false);
+  addStat(t().statScope, t().statScopeVal, t().statScopeSub, false);
+}
+
+function filteredItems() {
+  if (!indexData) return [];
+  if (selectedOpponent === 'ALL') return indexData.items;
+  return indexData.items.filter(it => it.opponent === selectedOpponent);
+}
+
+function renderFilters() {
+  const box = $('nn-opponents');
+  box.replaceChildren();
+  if (!indexData) return;
+  const counts = new Map();
+  for (const it of indexData.items) counts.set(it.opponent, (counts.get(it.opponent) || 0) + 1);
+
+  const mkBtn = (key, label) => {
+    const btn = el('button', null, label);
+    btn.type = 'button';
+    btn.setAttribute('aria-pressed', String(selectedOpponent === key));
+    btn.onclick = () => {
+      selectedOpponent = key;
+      renderFilters();
+      renderCards();
+      const vis = filteredItems();
+      if (vis.length && (!currentPair || !vis.some(x => x.id === currentPair.id))) {
+        selectPair(vis[0].id, true);
+      }
+    };
+    box.append(btn);
+  };
+
+  mkBtn('ALL', `${t().allOpponents} (${indexData.items.length})`);
+  for (const opp of indexData.opponents) {
+    mkBtn(opp, `${opp} (${counts.get(opp) || 0})`);
+  }
+  const vis = filteredItems();
+  $('nn-count').textContent = t().pairsCount(vis.length, indexData.items.length);
+}
+
+function renderCards() {
+  const root = $('nn-cards');
+  root.replaceChildren();
+  const items = filteredItems();
+  for (const it of items) {
+    const btn = el('button', 'nn-card' + (currentPair && currentPair.id === it.id ? ' selected' : ''));
+    btn.type = 'button';
+    const top = el('div', 'nn-card-top');
+    top.append(el('span', 'nn-card-round', `${roundText(it)} · ${it.match_id} · ${t().seed} ${it.seed}`));
+    const isFlipWin = it.baseline.result === 'loss' && it.neural.result === 'win';
+    const delta = el('span', 'nn-delta ' + (isFlipWin ? 'flip-win' : 'flip-loss'),
+      t().pairResultChip(resText(it.baseline.result), resText(it.neural.result)));
+    top.append(delta);
+
+    const h3 = el('h3', null, `vs ${it.opponent} · ${it.map}`);
+    const meta = el('p', 'nn-card-meta',
+      `${t().sideBase} ${clockSec(it.baseline.seconds)}  |  ${t().sideNn} ${clockSec(it.neural.seconds)}`);
+    const telLine = el('p', 'nn-card-tel',
+      `${t().decisionsShort(it.neural.total_decisions)} · ${t().burstsShort(it.neural.burst_count)} · ${(it.neural.active_ratio * 100).toFixed(1)}%`);
+
+    btn.append(top, h3, meta, telLine);
+    btn.onclick = () => selectPair(it.id, true);
+    root.append(btn);
+  }
+}
+
+function formatUnitsBreakdown(uArr) {
+  if (!uArr || uArr.length < 4) return '';
+  const names = ['Zealot', 'Dragoon', 'Dark Templar', 'Archon'];
+  const parts = [];
+  for (let i = 0; i < 4; i++) {
+    if (uArr[i] > 0) parts.push(`${uName(names[i])} ×${uArr[i]}`);
+  }
+  return parts.join(' · ');
+}
+
+function renderBaseFrame() {
+  if (!currentPair) return;
+  const f = Math.max(0, Math.min(currentPair.baseline.frame, Math.floor(state.base.frame)));
+  state.base.lastRendered = f;
+  $('base-seek').value = f;
+  $('base-clock').textContent = `${clockFrame(f)} / ${clockFrame(currentPair.baseline.frame)} · ${t().frame} ${f}`;
+}
+
+function renderNeuralFrame() {
+  if (!currentPair) return;
+  const maxF = currentPair.neural.frame;
+  const f = Math.max(0, Math.min(maxF, Math.floor(state.nn.frame)));
+  state.nn.lastRendered = f;
+  $('nn-seek').value = f;
+  $('nn-clock').textContent = `${clockFrame(f)} / ${clockFrame(maxF)} · ${t().frame} ${f}`;
+
+  if (!telemetry || !telemetry.windows) return;
+  const wins = telemetry.windows;
+  const wi = lastAt(wins, f, w => w.f);
+  const w = wi >= 0 ? wins[wi] : null;
+  const isActive = !!(w && w.on === 1 && (f - w.f) <= 36);
+
+  const pill = $('nn-live-pill');
+  pill.className = 'nn-live-pill ' + (isActive ? 'active' : 'idle');
+  $('nn-live-pill-text').textContent = isActive ? t().pillActive(w.n || 1) : t().pillIdle;
+
+  const stMain = $('hud-state-main');
+  stMain.className = 'nn-hud-state ' + (isActive ? 'is-on' : 'is-off');
+  stMain.textContent = isActive ? t().stateOn(w.n || 1) : t().stateOff;
+  $('hud-units-sub').textContent = isActive ? (formatUnitsBreakdown(w.u) || t().stateOn(w.n || 1)) : t().unitsIdle;
+
+  if (isActive) {
+    const a = w.a || 0, m = w.m || 0, s = w.s || 0;
+    const tot = Math.max(1, a + m + s);
+    $('hud-mix-atk').style.width = `${Math.round((a / tot) * 100)}%`;
+    $('hud-mix-mv').style.width = `${Math.round(((m + s) / tot) * 100)}%`;
+    $('hud-mix-sub').textContent = t().mixLabel(a, m, s);
+  } else {
+    $('hud-mix-atk').style.width = '0%';
+    $('hud-mix-mv').style.width = '0%';
+    $('hud-mix-sub').textContent = t().mixIdle;
+  }
+
+  const cd = w ? (w.cd || 0) : 0;
+  const ca = w ? (w.ca || 0) : 0;
+  const cm = w ? (w.cm || 0) : 0;
+  $('hud-cum-main').textContent = cd.toLocaleString();
+  $('hud-cum-sub').textContent = t().cumSub(ca, cm);
+
+  if (isActive && w.ex) {
+    const ex = w.ex;
+    if (ex.act === 'atk') $('hud-sample-text').textContent = t().sampleAtk(ex);
+    else if (ex.act === 'mv') $('hud-sample-text').textContent = t().sampleMv(ex);
+    else $('hud-sample-text').textContent = t().sampleStay(ex);
+  } else {
+    $('hud-sample-text').textContent = t().sampleIdle;
+  }
+
+  // Highlight active burst chip
+  const chips = $('nn-bursts').children;
+  for (let i = 0; i < chips.length; i++) {
+    const stF = +chips[i].dataset.start;
+    const enF = +chips[i].dataset.end;
+    chips[i].classList.toggle('active', f >= stF && f <= enF + 36);
+  }
+}
+
+function renderHeatbarAndBursts() {
+  const bar = $('nn-heatbar');
+  const box = $('nn-bursts');
+  bar.replaceChildren();
+  box.replaceChildren();
+  if (!currentPair || !telemetry) return;
+
+  const endF = Math.max(1, currentPair.neural.frame);
+  const bursts = telemetry.bursts || [];
+  $('hud-bursts-summary').textContent = t().burstsSummary(bursts.length, telemetry.active_ratio || 0);
+
+  for (const b of bursts) {
+    const seg = el('span', 'nn-heat-seg');
+    const leftPct = Math.max(0, Math.min(100, (b.start / endF) * 100));
+    const widthPct = Math.max(0.4, Math.min(100 - leftPct, ((b.end - b.start) / endF) * 100));
+    seg.style.left = `${leftPct}%`;
+    seg.style.width = `${widthPct}%`;
+    bar.append(seg);
+
+    const btn = el('button', 'nn-burst-btn', t().burstChip(b));
+    btn.type = 'button';
+    btn.dataset.start = b.start;
+    btn.dataset.end = b.end;
+    btn.onclick = () => seekBoth(b.start, false);
+    box.append(btn);
+  }
+}
+
+function renderPairStatic() {
+  if (!currentPair) return;
+  $('nn-stage-wrap').hidden = false;
+  $('nn-pair-eyebrow').textContent = `${roundText(currentPair)} · ${currentPair.match_id} · ${currentPair.map} · ${t().seed} ${currentPair.seed}`;
+  $('nn-pair-title').textContent = `ModelBot vs ${currentPair.opponent} (${currentPair.map})`;
+
+  const badges = $('nn-pair-badges');
+  badges.replaceChildren();
+  const isFlipWin = currentPair.baseline.result === 'loss' && currentPair.neural.result === 'win';
+  badges.append(el('span', 'nn-delta ' + (isFlipWin ? 'flip-win' : 'flip-loss'),
+    t().pairResultChip(resText(currentPair.baseline.result), resText(currentPair.neural.result))));
+
+  const bBadge = $('base-result-badge');
+  bBadge.className = `badge ${currentPair.baseline.result}`;
+  bBadge.textContent = resText(currentPair.baseline.result);
+
+  const nBadge = $('nn-result-badge');
+  nBadge.className = `badge ${currentPair.neural.result}`;
+  nBadge.textContent = resText(currentPair.neural.result);
+
+  $('base-seek').max = currentPair.baseline.frame;
+  $('nn-seek').max = currentPair.neural.frame;
+
+  $('base-meta').textContent = `${currentPair.baseline.file.split('/').pop()} · ${(currentPair.baseline.bytes / 1024).toFixed(0)} KB · ${t().spawn} ${currentPair.baseline.spawn} · SHA256 ${currentPair.baseline.sha256.slice(0, 12)}…`;
+  $('nn-meta').textContent = `${currentPair.neural.file.split('/').pop()} · ${(currentPair.neural.bytes / 1024).toFixed(0)} KB · ${t().spawn} ${currentPair.neural.spawn} · SHA256 ${currentPair.neural.sha256.slice(0, 12)}…`;
+
+  renderHeatbarAndBursts();
+  renderBaseFrame();
+  renderNeuralFrame();
+}
+
+function buildViewerUrl(repFile, sha, sideLabel) {
+  const v = new URL('../viewer/native.html', location.href);
+  const rep = new URL(repFile, location.href);
+  rep.searchParams.set('v', sha.slice(0, 12));
+  v.searchParams.set('rep', rep.href);
+  v.searchParams.set('lang', lang);
+  v.searchParams.set('nick1', currentPair.self_name);
+  v.searchParams.set('name1', sideLabel);
+  v.searchParams.set('nick2', currentPair.opponent_name);
+  v.searchParams.set('name2', currentPair.opponent);
+  return v.href;
+}
+
+function loadBothPlayers() {
+  if (!currentPair) return;
+  state.base = { viewApplied: null, frame: 0, lastRendered: -1, playing: false, liveSeek: null, liveTarget: null };
+  state.nn = { viewApplied: null, frame: 0, lastRendered: -1, playing: false, liveSeek: null, liveTarget: null };
+
+  const baseName = lang === 'zh' ? '我方 · 原版v4' : 'Ours · Baseline v4';
+  const nnName = lang === 'zh' ? '我方 · 神经网络' : 'Ours · Neural Micro';
+  $('base-viewer').src = buildViewerUrl(currentPair.baseline.file, currentPair.baseline.sha256, baseName);
+  $('nn-viewer').src = buildViewerUrl(currentPair.neural.file, currentPair.neural.sha256, nnName);
+
+  cancelAnimationFrame(state.raf);
+  state.raf = requestAnimationFrame(tick);
+}
+
+function pollSide(sideKey, iframeId, maxFrame, ts) {
+  const stSide = state[sideKey];
+  const w = viewerWindow(iframeId);
+  if (sideKey === 'base') $('base-status').textContent = w ? t().ready : t().loading;
+  if (!w) return;
+
+  if (stSide.viewApplied !== state.view) {
+    if (applyViewToWindow(w, currentPair.self_name)) {
+      stSide.viewApplied = state.view;
+      setWindowSpeed(w, state.speed);
+    }
+  }
+  stSide.playing = !w._replay_get_value(1);
+  const playBtn = $(sideKey === 'base' ? 'base-play' : 'nn-play');
+  playBtn.textContent = stSide.playing ? t().pause : t().play;
+
+  if (stSide.liveSeek != null) {
+    w.pendingRequestedReplayFrame = stSide.liveSeek;
+    if (typeof w.hold_viewer_main_loop_awake === 'function') w.hold_viewer_main_loop_awake(2000);
+    if (typeof w.resume_viewer_main_loop === 'function') w.resume_viewer_main_loop();
+    stSide.liveTarget = { frame: stSide.liveSeek, since: ts };
+    stSide.liveSeek = null;
+  } else if (w.pendingRequestedReplayFrame == null) {
+    const f = Math.min(maxFrame, w._replay_get_value(2));
+    const target = stSide.liveTarget;
+    if (target && Math.abs(f - target.frame) > 24 && ts - target.since < 18000) return;
+    stSide.liveTarget = null;
+    if (f !== stSide.lastRendered) {
+      stSide.frame = f;
+      if (sideKey === 'base') renderBaseFrame();
+      else renderNeuralFrame();
+    }
+  }
+}
+
+function tick(ts) {
+  state.raf = requestAnimationFrame(tick);
+  if (!currentPair) return;
+  pollSide('base', 'base-viewer', currentPair.baseline.frame, ts);
+  pollSide('nn', 'nn-viewer', currentPair.neural.frame, ts);
+}
+
+async function selectPair(pairId, updateUrl) {
+  if (!indexData) return;
+  const found = indexData.items.find(x => x.id === pairId) || indexData.items[0];
+  if (!found) return;
+  currentPair = found;
+  telemetry = null;
+
+  if (updateUrl) {
+    const url = new URL(location.href);
+    url.searchParams.set('id', found.id);
+    url.searchParams.set('lang', lang);
+    history.replaceState(history.state, '', url);
+  }
+
+  renderCards();
+  renderPairStatic();
+  loadBothPlayers();
+
+  try {
+    const res = await fetch(found.neural.telemetry, { cache: 'no-cache' });
+    if (res.ok) {
+      telemetry = await res.json();
+      if (currentPair && currentPair.id === found.id) {
+        renderHeatbarAndBursts();
+        renderNeuralFrame();
+      }
+    }
+  } catch {}
+}
+
+function jumpBurst(dir) {
+  if (!telemetry || !telemetry.bursts || !telemetry.bursts.length) return;
+  const bursts = telemetry.bursts;
+  const f = Math.round(state.nn.frame);
+  let target = null;
+  if (dir > 0) {
+    target = bursts.find(b => b.start > f + 24) || bursts[0];
+  } else {
+    for (let i = bursts.length - 1; i >= 0; i--) {
+      if (bursts[i].start < f - 48) { target = bursts[i]; break; }
+    }
+    if (!target) target = bursts[bursts.length - 1];
+  }
+  if (target) seekBoth(target.start, false);
+}
+
+function translate() {
+  document.querySelectorAll('[data-i18n]').forEach(node => {
+    const v = t()[node.dataset.i18n];
+    if (typeof v === 'string') node.textContent = v;
+  });
+  $('base-fs').textContent = t()[document.fullscreenElement === $('base-screen') ? 'exitFullscreen' : 'fullscreen'];
+  $('nn-fs').textContent = t()[document.fullscreenElement === $('nn-screen') ? 'exitFullscreen' : 'fullscreen'];
+  if (!indexData) return;
+  renderSummary();
+  renderFilters();
+  renderCards();
+  if (currentPair) renderPairStatic();
+}
+
+// Event wiring
+$('nn-view').onclick = e => {
+  const btn = e.target.closest('[data-view]');
+  if (!btn) return;
+  state.view = btn.dataset.view;
+  state.base.viewApplied = null;
+  state.nn.viewApplied = null;
+  for (const b of $('nn-view').querySelectorAll('button')) {
+    b.setAttribute('aria-pressed', String(b === btn));
+  }
+};
+
+$('nn-play-both').onclick = () => {
+  if (!currentPair) return;
+  setWindowPlaying(viewerWindow('base-viewer'), state.base, true, currentPair.baseline.frame);
+  setWindowPlaying(viewerWindow('nn-viewer'), state.nn, true, currentPair.neural.frame);
+};
+$('nn-pause-both').onclick = () => {
+  if (!currentPair) return;
+  setWindowPlaying(viewerWindow('base-viewer'), state.base, false, currentPair.baseline.frame);
+  setWindowPlaying(viewerWindow('nn-viewer'), state.nn, false, currentPair.neural.frame);
+};
+$('nn-sync-frame').onclick = () => {
+  if (!currentPair) return;
+  seekSide('base', state.nn.frame, false);
+};
+$('nn-prev-burst').onclick = () => jumpBurst(-1);
+$('nn-next-burst').onclick = () => jumpBurst(1);
+$('nn-speed').onchange = e => {
+  state.speed = +e.target.value;
+  setWindowSpeed(viewerWindow('base-viewer'), state.speed);
+  setWindowSpeed(viewerWindow('nn-viewer'), state.speed);
+};
+
+$('base-play').onclick = () => {
+  if (!currentPair) return;
+  setWindowPlaying(viewerWindow('base-viewer'), state.base, !state.base.playing, currentPair.baseline.frame);
+};
+$('nn-play').onclick = () => {
+  if (!currentPair) return;
+  setWindowPlaying(viewerWindow('nn-viewer'), state.nn, !state.nn.playing, currentPair.neural.frame);
+};
+$('base-seek').oninput = e => seekSide('base', +e.target.value, false);
+$('nn-seek').oninput = e => seekSide('nn', +e.target.value, false);
+
+$('base-fs').onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await $('base-screen').requestFullscreen();
+  } catch {}
+};
+$('nn-fs').onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await $('nn-screen').requestFullscreen();
+  } catch {}
+};
+document.addEventListener('fullscreenchange', translate);
+document.addEventListener('site-language-change', e => {
+  lang = e.detail;
+  translate();
+});
+
+async function boot() {
+  const reqLang = new URLSearchParams(location.search).get('lang');
+  lang = reqLang === 'zh' || reqLang === 'en' ? reqLang : (document.documentElement.lang === 'zh-CN' ? 'zh' : 'en');
+  translate();
+  try {
+    const r = await fetch('data/index.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    indexData = await r.json();
+    translate();
+    const reqId = new URLSearchParams(location.search).get('id');
+    const initial = (reqId && indexData.items.find(x => x.id === reqId)) ? reqId : indexData.items[0]?.id;
+    if (initial) await selectPair(initial, false);
+  } catch (err) {
+    $('nn-error').hidden = false;
+    $('nn-error-detail').textContent = String(err.message || err);
+  }
+}
+
+boot();

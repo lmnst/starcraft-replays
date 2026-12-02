@@ -1,0 +1,284 @@
+{
+  "model": {
+    "name": "MicroScorerNet (micro_nn_v2)",
+    "params": 233666,
+    "weights_kb": 912.8,
+    "weights_sha256": "2f7e93e71c35cc764c66e54afab03875f30ab5f2ca71756c3eefe565d325e47a",
+    "decision_period": 4,
+    "takeover_radius_px": 448,
+    "units": [
+      "Zealot",
+      "Dragoon",
+      "Dark Templar",
+      "Archon"
+    ]
+  },
+  "benchmark_90": {
+    "total_games": 90,
+    "baseline_wins": 30,
+    "neural_wins": 33,
+    "same_seed_games": 84,
+    "same_seed_baseline_wins": 27,
+    "same_seed_neural_wins": 30,
+    "rounds": [
+      {
+        "round": 0,
+        "zh": "初测",
+        "en": "Initial",
+        "games": 30,
+        "base_wins": 7,
+        "nn_wins": 10
+      },
+      {
+        "round": 1,
+        "zh": "复测第一轮",
+        "en": "Round 1",
+        "games": 30,
+        "base_wins": 10,
+        "nn_wins": 12
+      },
+      {
+        "round": 2,
+        "zh": "复测第二轮",
+        "en": "Round 2",
+        "games": 30,
+        "base_wins": 13,
+        "nn_wins": 11
+      }
+    ]
+  },
+  "opponents": [
+    "HladHammer",
+    "PylonPuller"
+  ],
+  "items": [
+    {
+      "id": "hladhammer-dest-r0-m06",
+      "round": 0,
+      "round_zh": "初测",
+      "round_en": "Initial",
+      "match_id": "m06",
+      "opponent": "HladHammer",
+      "opponent_name": "HladHammer",
+      "self_name": "ModelBot",
+      "map": "Destination",
+      "seed": 261201007,
+      "actual_seed": 81081596,
+      "baseline": {
+        "result": "loss",
+        "frame": 9241,
+        "seconds": 388,
+        "spawn": "31,7",
+        "file": "reps/hladhammer-dest-r0-m06-base.rep",
+        "sha256": "cee386bf242d392f8c0bcb3068f0fbc41b78e473fb9cc8a0684cc8afeee6514a",
+        "bytes": 65550
+      },
+      "neural": {
+        "result": "win",
+        "frame": 30631,
+        "seconds": 1287,
+        "spawn": "64,118",
+        "file": "reps/hladhammer-dest-r0-m06-nn.rep",
+        "sha256": "d8a2d051f8812ef3969bf14d3b6da52d3c50d00af4420313101d86112577f507",
+        "bytes": 312301,
+        "telemetry": "data/hladhammer-dest-r0-m06.json",
+        "total_decisions": 23939,
+        "total_attacks": 11812,
+        "total_moves": 11948,
+        "active_frames": 13416,
+        "active_ratio": 0.438,
+        "burst_count": 12
+      }
+    },
+    {
+      "id": "pylonpuller-benz-r0-m16",
+      "round": 0,
+      "round_zh": "初测",
+      "round_en": "Initial",
+      "match_id": "m16",
+      "opponent": "PylonPuller",
+      "opponent_name": "PylonPuller",
+      "self_name": "ModelBot",
+      "map": "Benzene",
+      "seed": 261201017,
+      "actual_seed": 308036366,
+      "baseline": {
+        "result": "loss",
+        "frame": 15286,
+        "seconds": 642,
+        "spawn": "117,13",
+        "file": "reps/pylonpuller-benz-r0-m16-base.rep",
+        "sha256": "0fefffa58f5c1e9eb03a0edccdb067e0e9ceebc4fc48f1de4b869cbb99ecf42e",
+        "bytes": 90771
+      },
+      "neural": {
+        "result": "win",
+        "frame": 27965,
+        "seconds": 1175,
+        "spawn": "117,13",
+        "file": "reps/pylonpuller-benz-r0-m16-nn.rep",
+        "sha256": "4bced35a192603a521cabbf64ee058d9fba4aa0c0d93370371983073d315096d",
+        "bytes": 324926,
+        "telemetry": "data/pylonpuller-benz-r0-m16.json",
+        "total_decisions": 31537,
+        "total_attacks": 15395,
+        "total_moves": 16070,
+        "active_frames": 9384,
+        "active_ratio": 0.3356,
+        "burst_count": 5
+      }
+    },
+    {
+      "id": "pylonpuller-hbr-r0-m17",
+      "round": 0,
+      "round_zh": "初测",
+      "round_en": "Initial",
+      "match_id": "m17",
+      "opponent": "PylonPuller",
+      "opponent_name": "PylonPuller",
+      "self_name": "ModelBot",
+      "map": "Heartbreak Ridge",
+      "seed": 261201018,
+      "actual_seed": 330731843,
+      "baseline": {
+        "result": "loss",
+        "frame": 21579,
+        "seconds": 906,
+        "spawn": "117,56",
+        "file": "reps/pylonpuller-hbr-r0-m17-base.rep",
+        "sha256": "7bdce50be576a9d8aae92de5d6a251b57276696deee271a23ebc93db0cc54475",
+        "bytes": 107998
+      },
+      "neural": {
+        "result": "win",
+        "frame": 15007,
+        "seconds": 630,
+        "spawn": "7,37",
+        "file": "reps/pylonpuller-hbr-r0-m17-nn.rep",
+        "sha256": "e4d5d06fd4ef95aa8cfdc8072c54dbaa6e8882d55ab047f09034d220fc307070",
+        "bytes": 140682,
+        "telemetry": "data/pylonpuller-hbr-r0-m17.json",
+        "total_decisions": 11491,
+        "total_attacks": 4034,
+        "total_moves": 7303,
+        "active_frames": 6384,
+        "active_ratio": 0.4254,
+        "burst_count": 6
+      }
+    },
+    {
+      "id": "pylonpuller-dest-r0-m18",
+      "round": 0,
+      "round_zh": "初测",
+      "round_en": "Initial",
+      "match_id": "m18",
+      "opponent": "PylonPuller",
+      "opponent_name": "PylonPuller",
+      "self_name": "ModelBot",
+      "map": "Destination",
+      "seed": 261201019,
+      "actual_seed": 353427320,
+      "baseline": {
+        "result": "win",
+        "frame": 20680,
+        "seconds": 869,
+        "spawn": "64,118",
+        "file": "reps/pylonpuller-dest-r0-m18-base.rep",
+        "sha256": "df69b6d7a4c87df204a0f1f262d9f79f68d9af2e01c2db9643c6288fa5e308db",
+        "bytes": 127118
+      },
+      "neural": {
+        "result": "loss",
+        "frame": 25423,
+        "seconds": 1068,
+        "spawn": "31,7",
+        "file": "reps/pylonpuller-dest-r0-m18-nn.rep",
+        "sha256": "d77a94ed3f9c63392b1ae2564b4bdd922346d44001c5f988a79ed101b128cce8",
+        "bytes": 185040,
+        "telemetry": "data/pylonpuller-dest-r0-m18.json",
+        "total_decisions": 9009,
+        "total_attacks": 5424,
+        "total_moves": 3508,
+        "active_frames": 10752,
+        "active_ratio": 0.4229,
+        "burst_count": 7
+      }
+    },
+    {
+      "id": "pylonpuller-benz-r2-m16",
+      "round": 2,
+      "round_zh": "复测第二轮",
+      "round_en": "Round 2",
+      "match_id": "m16",
+      "opponent": "PylonPuller",
+      "opponent_name": "PylonPuller",
+      "self_name": "ModelBot",
+      "map": "Benzene",
+      "seed": 261230016,
+      "actual_seed": 1324177601,
+      "baseline": {
+        "result": "win",
+        "frame": 24896,
+        "seconds": 1046,
+        "spawn": "7,96",
+        "file": "reps/pylonpuller-benz-r2-m16-base.rep",
+        "sha256": "b296f6ab9891fe05c83c56d6ef59ac18ef8d91b2702e7798c8e0e11ae1233113",
+        "bytes": 143974
+      },
+      "neural": {
+        "result": "loss",
+        "frame": 26260,
+        "seconds": 1103,
+        "spawn": "117,13",
+        "file": "reps/pylonpuller-benz-r2-m16-nn.rep",
+        "sha256": "bd9914828954c643b49ace14ad58d8678cea6fc543d6879fdb61892783daf3a7",
+        "bytes": 101524,
+        "telemetry": "data/pylonpuller-benz-r2-m16.json",
+        "total_decisions": 298,
+        "total_attacks": 191,
+        "total_moves": 104,
+        "active_frames": 768,
+        "active_ratio": 0.0292,
+        "burst_count": 2
+      }
+    },
+    {
+      "id": "pylonpuller-hbr-r2-m17",
+      "round": 2,
+      "round_zh": "复测第二轮",
+      "round_en": "Round 2",
+      "match_id": "m17",
+      "opponent": "PylonPuller",
+      "opponent_name": "PylonPuller",
+      "self_name": "ModelBot",
+      "map": "Heartbreak Ridge",
+      "seed": 261230017,
+      "actual_seed": 1346873078,
+      "baseline": {
+        "result": "win",
+        "frame": 15751,
+        "seconds": 662,
+        "spawn": "7,37",
+        "file": "reps/pylonpuller-hbr-r2-m17-base.rep",
+        "sha256": "0d1dca2834ac5cd6f2b28acfa4ef305deb117686ba2ea1c90b5e5dd0a7154117",
+        "bytes": 98926
+      },
+      "neural": {
+        "result": "loss",
+        "frame": 20370,
+        "seconds": 856,
+        "spawn": "7,37",
+        "file": "reps/pylonpuller-hbr-r2-m17-nn.rep",
+        "sha256": "a29d0a2e900ad6e93038989fd04df8b2ba255d08da0bcdfac20cd85aff127f9a",
+        "bytes": 163155,
+        "telemetry": "data/pylonpuller-hbr-r2-m17.json",
+        "total_decisions": 2912,
+        "total_attacks": 1368,
+        "total_moves": 1534,
+        "active_frames": 3120,
+        "active_ratio": 0.1532,
+        "burst_count": 3
+      }
+    }
+  ]
+}

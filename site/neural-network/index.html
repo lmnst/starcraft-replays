@@ -6,7 +6,9 @@
   <title data-nav-title="neural">Neural network · Replay Archive</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../app.css">
+  <link rel="stylesheet" href="nn.css">
   <script src="../navigation.js" defer></script>
+  <script src="nn.js" defer></script>
 </head>
 <body>
   <a href="#main" class="skip">Skip to content</a>
@@ -22,6 +24,169 @@
       <button id="language" type="button" lang="zh-CN">中文</button>
     </nav>
   </header>
-  <main id="main" tabindex="-1"></main>
+
+  <main id="main" tabindex="-1">
+    <section class="nn-hero">
+      <div class="nn-hero-text">
+        <p class="nn-eyebrow" data-i18n="eyebrow">C++17 STANDALONE MICRO NETWORK · SAME-SEED A/B</p>
+        <h1 data-i18n="title">Neural network micro comparison</h1>
+        <p class="nn-intro" data-i18n="intro"></p>
+      </div>
+      <div class="nn-summary" id="nn-summary"></div>
+    </section>
+
+    <section class="nn-filter-bar" aria-label="Opponent filter">
+      <div class="nn-filter-group">
+        <span class="nn-filter-label" data-i18n="filterOpponent">Opponent</span>
+        <div class="nn-opponents" id="nn-opponents" role="group"></div>
+      </div>
+      <div class="nn-filter-count" id="nn-count"></div>
+    </section>
+
+    <section class="nn-cards" id="nn-cards" aria-label="Match pairs"></section>
+
+    <section class="nn-stage-wrap" id="nn-stage-wrap" hidden>
+      <div class="nn-pair-head">
+        <div>
+          <p class="nn-pair-eyebrow" id="nn-pair-eyebrow"></p>
+          <h2 id="nn-pair-title"></h2>
+        </div>
+        <div class="nn-pair-badges" id="nn-pair-badges"></div>
+      </div>
+
+      <div class="nn-toolbar">
+        <div class="nn-switch" id="nn-view" role="group" aria-label="Vision">
+          <button type="button" data-view="all" aria-pressed="true" data-i18n="viewAll">Full map</button>
+          <button type="button" data-view="self" aria-pressed="false" data-i18n="viewSelf">Our vision</button>
+        </div>
+
+        <div class="nn-sync-controls">
+          <button type="button" id="nn-play-both" data-i18n="playBoth">Play both</button>
+          <button type="button" id="nn-pause-both" data-i18n="pauseBoth">Pause both</button>
+          <button type="button" id="nn-sync-frame" data-i18n="syncLeft">Sync left to right</button>
+          <button type="button" id="nn-prev-burst" data-i18n="prevBurst">◀ Prev fight</button>
+          <button type="button" id="nn-next-burst" data-i18n="nextBurst">Next fight ▶</button>
+          <label class="nn-speed">
+            <span data-i18n="speed">Speed</span>
+            <select id="nn-speed">
+              <option value="1">1×</option>
+              <option value="2">2×</option>
+              <option value="4" selected>4×</option>
+              <option value="8">8×</option>
+              <option value="16">16×</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="nn-compare-grid">
+        <!-- LEFT: Baseline v4 -->
+        <article class="nn-pane nn-pane-base">
+          <div class="nn-pane-head">
+            <div class="nn-pane-title-row">
+              <span class="nn-side-tag base" data-i18n="sideBase">Baseline v4</span>
+              <span class="badge" id="base-result-badge"></span>
+              <span class="nn-pane-status" id="base-status"></span>
+            </div>
+            <div class="nn-pane-actions">
+              <span class="nn-clock" id="base-clock">0:00 / 0:00</span>
+              <button type="button" class="nn-mini-btn" id="base-fs" data-i18n="fullscreen">Fullscreen</button>
+            </div>
+          </div>
+
+          <div class="nn-screen" id="base-screen">
+            <iframe id="base-viewer" title="Baseline v4 replay" allow="autoplay; fullscreen"></iframe>
+          </div>
+
+          <div class="nn-pane-controls">
+            <button type="button" class="nn-mini-btn" id="base-play" data-i18n="play">Play</button>
+            <input type="range" id="base-seek" min="0" max="100" value="0" aria-label="Baseline replay frame">
+          </div>
+
+          <div class="nn-pane-foot" id="base-meta"></div>
+        </article>
+
+        <!-- RIGHT: Neural Network Micro -->
+        <article class="nn-pane nn-pane-nn">
+          <div class="nn-pane-head">
+            <div class="nn-pane-title-row">
+              <span class="nn-side-tag nn" data-i18n="sideNn">Neural Micro</span>
+              <span class="badge" id="nn-result-badge"></span>
+              <span class="nn-live-pill idle" id="nn-live-pill">
+                <i class="nn-dot"></i>
+                <span id="nn-live-pill-text">Idle</span>
+              </span>
+            </div>
+            <div class="nn-pane-actions">
+              <span class="nn-clock" id="nn-clock">0:00 / 0:00</span>
+              <button type="button" class="nn-mini-btn" id="nn-fs" data-i18n="fullscreen">Fullscreen</button>
+            </div>
+          </div>
+
+          <div class="nn-screen" id="nn-screen">
+            <iframe id="nn-viewer" title="Neural micro replay" allow="autoplay; fullscreen"></iframe>
+          </div>
+
+          <div class="nn-pane-controls">
+            <button type="button" class="nn-mini-btn" id="nn-play" data-i18n="play">Play</button>
+            <div class="nn-seek-wrap">
+              <div class="nn-heatbar" id="nn-heatbar" aria-hidden="true"></div>
+              <input type="range" id="nn-seek" min="0" max="100" value="0" aria-label="Neural replay frame">
+            </div>
+          </div>
+
+          <!-- Real-time Neural Status & Micro Details HUD -->
+          <div class="nn-hud" id="nn-hud">
+            <div class="nn-hud-grid">
+              <div class="nn-hud-card">
+                <div class="nn-hud-label" data-i18n="hudState">Neural status</div>
+                <div class="nn-hud-state" id="hud-state-main">—</div>
+                <div class="nn-hud-sub" id="hud-units-sub">—</div>
+              </div>
+              <div class="nn-hud-card">
+                <div class="nn-hud-label" data-i18n="hudWindow">Live 24f action mix</div>
+                <div class="nn-mix-bar">
+                  <span class="nn-mix-atk" id="hud-mix-atk" style="width:50%"></span>
+                  <span class="nn-mix-mv" id="hud-mix-mv" style="width:50%"></span>
+                </div>
+                <div class="nn-hud-sub" id="hud-mix-sub">—</div>
+              </div>
+              <div class="nn-hud-card">
+                <div class="nn-hud-label" data-i18n="hudCum">Cumulative decisions</div>
+                <div class="nn-hud-state nn-mono" id="hud-cum-main">0</div>
+                <div class="nn-hud-sub" id="hud-cum-sub">—</div>
+              </div>
+            </div>
+
+            <div class="nn-sample-box">
+              <span class="nn-sample-tag" data-i18n="hudSample">Live micro decision</span>
+              <span class="nn-sample-text" id="hud-sample-text">—</span>
+            </div>
+
+            <div class="nn-bursts-wrap">
+              <div class="nn-bursts-head">
+                <span class="nn-hud-label" data-i18n="hudBursts">Key neural engagements (click to sync both replays)</span>
+                <span class="nn-hud-sub" id="hud-bursts-summary"></span>
+              </div>
+              <div class="nn-bursts" id="nn-bursts"></div>
+            </div>
+          </div>
+
+          <div class="nn-pane-foot" id="nn-meta"></div>
+        </article>
+      </div>
+
+      <p class="nn-help" data-i18n="help"></p>
+    </section>
+
+    <section class="nn-error" id="nn-error" hidden>
+      <h2 data-i18n="loadError">Failed to load neural replay data</h2>
+      <p id="nn-error-detail"></p>
+    </section>
+  </main>
+
+  <footer>
+    <p data-i18n="footer"></p>
+  </footer>
 </body>
 </html>
