@@ -41,6 +41,35 @@ const T = {
     title: 'Neural network micro comparison',
     intro: 'Side-by-side replays comparing the pure C++ baseline (RSI v3 Champion v4) on the left against the same bot augmented with our standalone Protoss micro neural network (MicroScorerNet, 233k params, 912.8 KB) on the right, using identical OpenBW seeds. The neural network takes over Zealot/Dragoon/DT/Archon focus-fire and equivariant movement within 448px of combat while keeping all macro logic unchanged.',
     filterOpponent: 'Filter by opponent',
+    stagesTitle: 'Three-stage training curriculum',
+    stages: [
+      {
+        title: 'Stage A: Fast smoke training',
+        scale: '~60k games',
+        lead: 'Scenarios 1–3:',
+        items: [
+          '① Dragoon mirrors (3v3 / 6v6)',
+          '② Dragoon kiting vs Zealots',
+          '③ Zealot duels + Probe defense',
+        ],
+      },
+      {
+        title: 'Stage B: Full-scenario main training',
+        scale: '~350k games',
+        lead: 'All 6 scenario classes (newly added):',
+        items: [
+          '④ Mixed Zealot/Dragoon large battles (8v8–16v16)',
+          '⑤ Real ramp / bridge terrain slices from 3 eval maps',
+          '⑥ Combined Photon Cannon / Reaver / detected DT / Archon fights',
+        ],
+      },
+      {
+        title: 'Stage C: Large-battle fine-tuning',
+        scale: '~100k games',
+        lead: 'Focused on 10v10–16v16 mixed Zealot/Dragoon skirmishes, asymmetric disadvantage kiting, and clean advantage sweeps.',
+        items: [],
+      },
+    ],
     allOpponents: 'All opponents',
     pairsCount: (shown, total) => `${shown} / ${total} pairs (${shown * 2} replays)`,
     stat90: '90-game A/B win rate',
@@ -101,6 +130,35 @@ const T = {
     title: '神经网络微操实战对比',
     intro: '左侧为纯 C++ 底层基线（RSI v3 Champion v4），右侧为在保持运营/建造逻辑完全不变的前提下接入独立神族微操网络（MicroScorerNet，23.3 万参数 / 912.8 KB）的同种子对照回放。当狂热者/龙骑/隐刀/执政官 448px 内存在可攻击敌军时，神经网络以 4 帧周期实时接管集火与走位拉扯。',
     filterOpponent: '按对手筛选',
+    stagesTitle: '三阶段训练流程',
+    stages: [
+      {
+        title: '阶段 A：快速冒烟',
+        scale: '~6 万场',
+        lead: '场景 1–3：',
+        items: [
+          '① 龙骑对射（3v3/6v6）',
+          '② 龙骑风筝狂热者',
+          '③ 拼叉 + 农民协防',
+        ],
+      },
+      {
+        title: '阶段 B：全场景主训',
+        scale: '~35 万场',
+        lead: '全部 6 类场景（新增）：',
+        items: [
+          '④ 叉龙混编大团战（8v8–16v16）',
+          '⑤ 3 张评测图真实坡口/桥梁地形切片',
+          '⑥ 炮台/金甲/已侦测隐刀/白球综合战',
+        ],
+      },
+      {
+        title: '阶段 C：大团战精调',
+        scale: '~10 万场',
+        lead: '侧重 10v10–16v16 叉龙混战、非对称劣势拉扯与优势全歼',
+        items: [],
+      },
+    ],
     allOpponents: '全部对手',
     pairsCount: (shown, total) => `已显示 ${shown} / ${total} 组（共 ${shown * 2} 局回放）`,
     stat90: '三轮 90 局总胜率',
@@ -237,6 +295,24 @@ function seekSide(sideKey, frame, pause) {
 function seekBoth(frame, pause) {
   seekSide('base', frame, pause);
   seekSide('nn', frame, pause);
+}
+
+function renderStages() {
+  const root = $('nn-stages');
+  if (!root) return;
+  root.replaceChildren();
+  for (const st of t().stages) {
+    const card = el('article', 'nn-stage-card');
+    const top = el('div', 'nn-stage-top');
+    top.append(el('h3', 'nn-stage-title', st.title), el('span', 'nn-stage-scale', st.scale));
+    card.append(top, el('p', 'nn-stage-lead', st.lead));
+    if (st.items && st.items.length) {
+      const ul = el('ul', 'nn-stage-list');
+      for (const line of st.items) ul.append(el('li', null, line));
+      card.append(ul);
+    }
+    root.append(card);
+  }
 }
 
 function renderSummary() {
@@ -576,6 +652,7 @@ function translate() {
   });
   $('base-fs').textContent = t()[document.fullscreenElement === $('base-screen') ? 'exitFullscreen' : 'fullscreen'];
   $('nn-fs').textContent = t()[document.fullscreenElement === $('nn-screen') ? 'exitFullscreen' : 'fullscreen'];
+  renderStages();
   if (!indexData) return;
   renderSummary();
   renderFilters();
