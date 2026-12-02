@@ -3,9 +3,9 @@ main { max-width: 1560px; }
 
 .nn-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 24px;
-  align-items: start;
+  align-items: center;
   margin-bottom: 24px;
 }
 .nn-eyebrow {
@@ -27,14 +27,14 @@ main { max-width: 1560px; }
   max-width: 760px;
 }
 .nn-summary {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  display: flex;
+  justify-content: flex-end;
 }
 .nn-stat {
+  min-width: 240px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  padding: 10px 14px;
+  padding: 14px 18px;
   background: var(--panel);
 }
 .nn-stat-k {

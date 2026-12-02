@@ -244,20 +244,15 @@ function renderSummary() {
   root.replaceChildren();
   if (!indexData) return;
   const b = indexData.benchmark_90;
-  const m = indexData.model;
-  const addStat = (k, v, sub, good) => {
-    const d = el('div', 'nn-stat');
-    d.append(el('span', 'nn-stat-k', k), el('span', 'nn-stat-v' + (good ? ' good' : ''), v), el('span', 'nn-stat-sub', sub));
-    root.append(d);
-  };
+  const d = el('div', 'nn-stat');
   const basePct = ((b.baseline_wins / b.total_games) * 100).toFixed(1);
   const nnPct = ((b.neural_wins / b.total_games) * 100).toFixed(1);
-  addStat(t().stat90, `${basePct}% → ${nnPct}%`, `${b.baseline_wins}/${b.total_games} → ${b.neural_wins}/${b.total_games} (+${b.neural_wins - b.baseline_wins})`, true);
-  const sBasePct = ((b.same_seed_baseline_wins / b.same_seed_games) * 100).toFixed(1);
-  const sNnPct = ((b.same_seed_neural_wins / b.same_seed_games) * 100).toFixed(1);
-  addStat(t().statSame, `${sBasePct}% → ${sNnPct}%`, `${b.same_seed_baseline_wins}/${b.same_seed_games} → ${b.same_seed_neural_wins}/${b.same_seed_games}`, true);
-  addStat(t().statModel, `${(m.params / 1000).toFixed(1)}K · ${m.weights_kb} KB`, lang === 'zh' ? '单头文件零依赖 · 数值误差 < 1e-5' : 'Single-header · parity < 1e-5', false);
-  addStat(t().statScope, t().statScopeVal, t().statScopeSub, false);
+  d.append(
+    el('span', 'nn-stat-k', t().stat90),
+    el('span', 'nn-stat-v good', `${basePct}% → ${nnPct}%`),
+    el('span', 'nn-stat-sub', `${b.baseline_wins}/${b.total_games} → ${b.neural_wins}/${b.total_games} (+${b.neural_wins - b.baseline_wins})`)
+  );
+  root.append(d);
 }
 
 function filteredItems() {
