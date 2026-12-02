@@ -2,8 +2,10 @@
  "runs": [
   {
    "id": "a",
+   "kind": "rounds2",
+   "command_mode": "key",
    "rounds": 10,
-   "matches_per_round": 2,
+   "total_matches": 20,
    "parallel": 2,
    "map": "Destination",
    "opponents": [
@@ -507,12 +509,15 @@
      "sha256": "15b26a459c00c912620a892867cba613691289860807271cedd6e3a9a73f441f",
      "actions": 1
     }
-   ]
+   ],
+   "matches_per_round": 2
   },
   {
    "id": "b",
+   "kind": "ledger",
+   "command_mode": "key",
    "rounds": 24,
-   "matches_per_round": 4,
+   "total_matches": 96,
    "parallel": 2,
    "map": "Destination",
    "opponents": [
@@ -2161,6 +2166,7010 @@
      "bytes": 213601,
      "sha256": "cc2642881990cef91e0c64954f71d52421632801c6f46645f7ed5f431f7ffe7e",
      "actions": 3
+    }
+   ],
+   "matches_per_round": 4
+  },
+  {
+   "id": "c",
+   "kind": "ledger",
+   "command_mode": "tool_bus",
+   "rounds": 15,
+   "total_matches": 148,
+   "parallel": 2,
+   "map": "Destination",
+   "opponents": [
+    "PylonPuller",
+    "Steamhammer",
+    "HladHammer",
+    "BananaBrain"
+   ],
+   "live_model": "claude-opus-5-5",
+   "review_model": "claude-opus-5-5",
+   "items": [
+    {
+     "round": 1,
+     "tested": "v1",
+     "parent": null,
+     "decision": "baseline",
+     "reason": null,
+     "next_version": "v1",
+     "changed_files": [],
+     "cpp_changed_lines": 0,
+     "round_matches": [
+      {
+       "match_number": 1,
+       "opponent": "PylonPuller",
+       "version": "v1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 87.31,
+       "seconds": 880
+      },
+      {
+       "match_number": 2,
+       "opponent": "PylonPuller",
+       "version": "v1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 89.58,
+       "seconds": 724
+      },
+      {
+       "match_number": 3,
+       "opponent": "PylonPuller",
+       "version": "v1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 89.12,
+       "seconds": 1348
+      },
+      {
+       "match_number": 4,
+       "opponent": "Steamhammer",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 74.8,
+       "seconds": 958
+      },
+      {
+       "match_number": 5,
+       "opponent": "Steamhammer",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 75.92,
+       "seconds": 887
+      },
+      {
+       "match_number": 6,
+       "opponent": "Steamhammer",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 36.65,
+       "seconds": 403
+      },
+      {
+       "match_number": 7,
+       "opponent": "HladHammer",
+       "version": "v1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 87.65,
+       "seconds": 1016
+      },
+      {
+       "match_number": 8,
+       "opponent": "HladHammer",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 9.78,
+       "seconds": 499
+      },
+      {
+       "match_number": 9,
+       "opponent": "HladHammer",
+       "version": "v1",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 87.25,
+       "seconds": 1512
+      },
+      {
+       "match_number": 10,
+       "opponent": "BananaBrain",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 62.97,
+       "seconds": 736
+      },
+      {
+       "match_number": 11,
+       "opponent": "BananaBrain",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 13.22,
+       "seconds": 247
+      },
+      {
+       "match_number": 12,
+       "opponent": "BananaBrain",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 66.16,
+       "seconds": 988
+      }
+     ],
+     "match_number": 2,
+     "opponent": "PylonPuller",
+     "map": "Destination",
+     "version": "v1",
+     "result": "win",
+     "end": "natural",
+     "frame": 17238,
+     "seconds": 724,
+     "l0_score": 89.58,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r01-m2-v1-pylonpuller-win",
+     "file": "reps/c-r01-m2-v1-pylonpuller-win.rep",
+     "bytes": 111468,
+     "sha256": "dff348911d04a7e0af1223bf22b1df43d1523fdd617bf6ea13fa95bb732249df",
+     "actions": 5
+    },
+    {
+     "round": 1,
+     "tested": "v1",
+     "parent": null,
+     "decision": "baseline",
+     "reason": null,
+     "next_version": "v1",
+     "changed_files": [],
+     "cpp_changed_lines": 0,
+     "round_matches": [
+      {
+       "match_number": 1,
+       "opponent": "PylonPuller",
+       "version": "v1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 87.31,
+       "seconds": 880
+      },
+      {
+       "match_number": 2,
+       "opponent": "PylonPuller",
+       "version": "v1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 89.58,
+       "seconds": 724
+      },
+      {
+       "match_number": 3,
+       "opponent": "PylonPuller",
+       "version": "v1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 89.12,
+       "seconds": 1348
+      },
+      {
+       "match_number": 4,
+       "opponent": "Steamhammer",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 74.8,
+       "seconds": 958
+      },
+      {
+       "match_number": 5,
+       "opponent": "Steamhammer",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 75.92,
+       "seconds": 887
+      },
+      {
+       "match_number": 6,
+       "opponent": "Steamhammer",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 36.65,
+       "seconds": 403
+      },
+      {
+       "match_number": 7,
+       "opponent": "HladHammer",
+       "version": "v1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 87.65,
+       "seconds": 1016
+      },
+      {
+       "match_number": 8,
+       "opponent": "HladHammer",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 9.78,
+       "seconds": 499
+      },
+      {
+       "match_number": 9,
+       "opponent": "HladHammer",
+       "version": "v1",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 87.25,
+       "seconds": 1512
+      },
+      {
+       "match_number": 10,
+       "opponent": "BananaBrain",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 62.97,
+       "seconds": 736
+      },
+      {
+       "match_number": 11,
+       "opponent": "BananaBrain",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 13.22,
+       "seconds": 247
+      },
+      {
+       "match_number": 12,
+       "opponent": "BananaBrain",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 66.16,
+       "seconds": 988
+      }
+     ],
+     "match_number": 9,
+     "opponent": "HladHammer",
+     "map": "Destination",
+     "version": "v1",
+     "result": "draw",
+     "end": "max_frames",
+     "frame": 36005,
+     "seconds": 1512,
+     "l0_score": 87.25,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r01-m9-v1-hladhammer-draw",
+     "file": "reps/c-r01-m9-v1-hladhammer-draw.rep",
+     "bytes": 339980,
+     "sha256": "425628f8b90ca26aa3870f5c07b9beb03462649b8160bb42a1df3ce9528a395a",
+     "actions": 20
+    },
+    {
+     "round": 2,
+     "tested": "c1",
+     "parent": "v1",
+     "decision": "promoted",
+     "reason": "win_rate_improved",
+     "next_version": "v2",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 14,
+     "round_matches": [
+      {
+       "match_number": 13,
+       "opponent": "PylonPuller",
+       "version": "c1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 84.21,
+       "seconds": 701
+      },
+      {
+       "match_number": 14,
+       "opponent": "Steamhammer",
+       "version": "c1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 22.79,
+       "seconds": 373
+      },
+      {
+       "match_number": 15,
+       "opponent": "HladHammer",
+       "version": "c1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 84.81,
+       "seconds": 1059
+      },
+      {
+       "match_number": 16,
+       "opponent": "BananaBrain",
+       "version": "c1",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 56.7,
+       "seconds": 595
+      },
+      {
+       "match_number": 17,
+       "opponent": "PylonPuller",
+       "version": "c1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 89.66,
+       "seconds": 794
+      },
+      {
+       "match_number": 18,
+       "opponent": "PylonPuller",
+       "version": "c1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 89.51,
+       "seconds": 936
+      },
+      {
+       "match_number": 19,
+       "opponent": "Steamhammer",
+       "version": "c1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 81.74,
+       "seconds": 1321
+      },
+      {
+       "match_number": 20,
+       "opponent": "Steamhammer",
+       "version": "c1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 56.65,
+       "seconds": 953
+      },
+      {
+       "match_number": 21,
+       "opponent": "HladHammer",
+       "version": "c1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 73.79,
+       "seconds": 512
+      },
+      {
+       "match_number": 22,
+       "opponent": "HladHammer",
+       "version": "c1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 93.47,
+       "seconds": 878
+      },
+      {
+       "match_number": 23,
+       "opponent": "BananaBrain",
+       "version": "c1",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 48.87,
+       "seconds": 564
+      },
+      {
+       "match_number": 24,
+       "opponent": "BananaBrain",
+       "version": "c1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 14.28,
+       "seconds": 252
+      }
+     ],
+     "match_number": 22,
+     "opponent": "HladHammer",
+     "map": "Destination",
+     "version": "c1",
+     "result": "win",
+     "end": "natural",
+     "frame": 20896,
+     "seconds": 878,
+     "l0_score": 93.47,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r02-m22-c1-hladhammer-win",
+     "file": "reps/c-r02-m22-c1-hladhammer-win.rep",
+     "bytes": 135036,
+     "sha256": "59c31388b11daa35fad69f53654f240a2b6734874e1b432acf22f9216eb72cf1",
+     "actions": 6
+    },
+    {
+     "round": 2,
+     "tested": "c1",
+     "parent": "v1",
+     "decision": "promoted",
+     "reason": "win_rate_improved",
+     "next_version": "v2",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 14,
+     "round_matches": [
+      {
+       "match_number": 13,
+       "opponent": "PylonPuller",
+       "version": "c1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 84.21,
+       "seconds": 701
+      },
+      {
+       "match_number": 14,
+       "opponent": "Steamhammer",
+       "version": "c1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 22.79,
+       "seconds": 373
+      },
+      {
+       "match_number": 15,
+       "opponent": "HladHammer",
+       "version": "c1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 84.81,
+       "seconds": 1059
+      },
+      {
+       "match_number": 16,
+       "opponent": "BananaBrain",
+       "version": "c1",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 56.7,
+       "seconds": 595
+      },
+      {
+       "match_number": 17,
+       "opponent": "PylonPuller",
+       "version": "c1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 89.66,
+       "seconds": 794
+      },
+      {
+       "match_number": 18,
+       "opponent": "PylonPuller",
+       "version": "c1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 89.51,
+       "seconds": 936
+      },
+      {
+       "match_number": 19,
+       "opponent": "Steamhammer",
+       "version": "c1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 81.74,
+       "seconds": 1321
+      },
+      {
+       "match_number": 20,
+       "opponent": "Steamhammer",
+       "version": "c1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 56.65,
+       "seconds": 953
+      },
+      {
+       "match_number": 21,
+       "opponent": "HladHammer",
+       "version": "c1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 73.79,
+       "seconds": 512
+      },
+      {
+       "match_number": 22,
+       "opponent": "HladHammer",
+       "version": "c1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 93.47,
+       "seconds": 878
+      },
+      {
+       "match_number": 23,
+       "opponent": "BananaBrain",
+       "version": "c1",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 48.87,
+       "seconds": 564
+      },
+      {
+       "match_number": 24,
+       "opponent": "BananaBrain",
+       "version": "c1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 14.28,
+       "seconds": 252
+      }
+     ],
+     "match_number": 19,
+     "opponent": "Steamhammer",
+     "map": "Destination",
+     "version": "c1",
+     "result": "loss",
+     "end": "stalemate_zero_units",
+     "frame": 31446,
+     "seconds": 1321,
+     "l0_score": 81.74,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r02-m19-c1-steamhammer-loss",
+     "file": "reps/c-r02-m19-c1-steamhammer-loss.rep",
+     "bytes": 663676,
+     "sha256": "dee32062d9f67d4e6c6964d65431f841180fb45fc76587a7517805f8d9a964cf",
+     "actions": 19
+    },
+    {
+     "round": 3,
+     "tested": "c2",
+     "parent": "v2",
+     "decision": "rejected",
+     "reason": "insufficient_improvement",
+     "next_version": "v2",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 6,
+     "round_matches": [
+      {
+       "match_number": 25,
+       "opponent": "PylonPuller",
+       "version": "c2",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.62,
+       "seconds": 1034
+      },
+      {
+       "match_number": 26,
+       "opponent": "Steamhammer",
+       "version": "c2",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 53.81,
+       "seconds": 650
+      },
+      {
+       "match_number": 27,
+       "opponent": "HladHammer",
+       "version": "c2",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 81.91,
+       "seconds": 615
+      },
+      {
+       "match_number": 28,
+       "opponent": "BananaBrain",
+       "version": "c2",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 65.9,
+       "seconds": 882
+      },
+      {
+       "match_number": 29,
+       "opponent": "PylonPuller",
+       "version": "c2",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.95,
+       "seconds": 648
+      },
+      {
+       "match_number": 30,
+       "opponent": "PylonPuller",
+       "version": "c2",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 77.18,
+       "seconds": 819
+      },
+      {
+       "match_number": 31,
+       "opponent": "Steamhammer",
+       "version": "c2",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 66.09,
+       "seconds": 832
+      },
+      {
+       "match_number": 32,
+       "opponent": "Steamhammer",
+       "version": "c2",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 37.09,
+       "seconds": 469
+      },
+      {
+       "match_number": 33,
+       "opponent": "HladHammer",
+       "version": "c2",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 82.31,
+       "seconds": 760
+      },
+      {
+       "match_number": 34,
+       "opponent": "HladHammer",
+       "version": "c2",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 70.3,
+       "seconds": 495
+      },
+      {
+       "match_number": 35,
+       "opponent": "BananaBrain",
+       "version": "c2",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 16.03,
+       "seconds": 272
+      },
+      {
+       "match_number": 36,
+       "opponent": "BananaBrain",
+       "version": "c2",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 44.88,
+       "seconds": 523
+      }
+     ],
+     "match_number": 29,
+     "opponent": "PylonPuller",
+     "map": "Destination",
+     "version": "c2",
+     "result": "win",
+     "end": "natural",
+     "frame": 15440,
+     "seconds": 648,
+     "l0_score": 86.95,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r03-m29-c2-pylonpuller-win",
+     "file": "reps/c-r03-m29-c2-pylonpuller-win.rep",
+     "bytes": 114912,
+     "sha256": "6fc16d116a7f40fb3894d8b0582587f38bf3df2147ff3e8064647b56278a9c18",
+     "actions": 5
+    },
+    {
+     "round": 3,
+     "tested": "c2",
+     "parent": "v2",
+     "decision": "rejected",
+     "reason": "insufficient_improvement",
+     "next_version": "v2",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 6,
+     "round_matches": [
+      {
+       "match_number": 25,
+       "opponent": "PylonPuller",
+       "version": "c2",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.62,
+       "seconds": 1034
+      },
+      {
+       "match_number": 26,
+       "opponent": "Steamhammer",
+       "version": "c2",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 53.81,
+       "seconds": 650
+      },
+      {
+       "match_number": 27,
+       "opponent": "HladHammer",
+       "version": "c2",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 81.91,
+       "seconds": 615
+      },
+      {
+       "match_number": 28,
+       "opponent": "BananaBrain",
+       "version": "c2",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 65.9,
+       "seconds": 882
+      },
+      {
+       "match_number": 29,
+       "opponent": "PylonPuller",
+       "version": "c2",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.95,
+       "seconds": 648
+      },
+      {
+       "match_number": 30,
+       "opponent": "PylonPuller",
+       "version": "c2",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 77.18,
+       "seconds": 819
+      },
+      {
+       "match_number": 31,
+       "opponent": "Steamhammer",
+       "version": "c2",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 66.09,
+       "seconds": 832
+      },
+      {
+       "match_number": 32,
+       "opponent": "Steamhammer",
+       "version": "c2",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 37.09,
+       "seconds": 469
+      },
+      {
+       "match_number": 33,
+       "opponent": "HladHammer",
+       "version": "c2",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 82.31,
+       "seconds": 760
+      },
+      {
+       "match_number": 34,
+       "opponent": "HladHammer",
+       "version": "c2",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 70.3,
+       "seconds": 495
+      },
+      {
+       "match_number": 35,
+       "opponent": "BananaBrain",
+       "version": "c2",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 16.03,
+       "seconds": 272
+      },
+      {
+       "match_number": 36,
+       "opponent": "BananaBrain",
+       "version": "c2",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 44.88,
+       "seconds": 523
+      }
+     ],
+     "match_number": 31,
+     "opponent": "Steamhammer",
+     "map": "Destination",
+     "version": "c2",
+     "result": "loss",
+     "end": "stalemate_zero_units",
+     "frame": 19805,
+     "seconds": 832,
+     "l0_score": 66.09,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r03-m31-c2-steamhammer-loss",
+     "file": "reps/c-r03-m31-c2-steamhammer-loss.rep",
+     "bytes": 234558,
+     "sha256": "2943377fd7647d1f04f1baec57b34dde90c9c4eed4b0b6b138bab7128cc56aa6",
+     "actions": 7
+    },
+    {
+     "round": 4,
+     "tested": "c3",
+     "parent": "v2",
+     "decision": "rejected",
+     "reason": "win_rate_lower",
+     "next_version": "v2",
+     "changed_files": [
+      "MacroBot.cpp",
+      "build_config.json"
+     ],
+     "cpp_changed_lines": 15,
+     "round_matches": [
+      {
+       "match_number": 37,
+       "opponent": "PylonPuller",
+       "version": "c3",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.7,
+       "seconds": 1034
+      },
+      {
+       "match_number": 38,
+       "opponent": "Steamhammer",
+       "version": "c3",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 84.88,
+       "seconds": 1512
+      },
+      {
+       "match_number": 39,
+       "opponent": "HladHammer",
+       "version": "c3",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 73.19,
+       "seconds": 608
+      },
+      {
+       "match_number": 40,
+       "opponent": "BananaBrain",
+       "version": "c3",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 43.32,
+       "seconds": 569
+      },
+      {
+       "match_number": 41,
+       "opponent": "PylonPuller",
+       "version": "c3",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.46,
+       "seconds": 905
+      },
+      {
+       "match_number": 42,
+       "opponent": "PylonPuller",
+       "version": "c3",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 93.68,
+       "seconds": 814
+      },
+      {
+       "match_number": 43,
+       "opponent": "Steamhammer",
+       "version": "c3",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 74.22,
+       "seconds": 867
+      },
+      {
+       "match_number": 44,
+       "opponent": "Steamhammer",
+       "version": "c3",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 40.54,
+       "seconds": 494
+      },
+      {
+       "match_number": 45,
+       "opponent": "HladHammer",
+       "version": "c3",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 73.84,
+       "seconds": 561
+      },
+      {
+       "match_number": 46,
+       "opponent": "HladHammer",
+       "version": "c3",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 46.34,
+       "seconds": 565
+      },
+      {
+       "match_number": 47,
+       "opponent": "BananaBrain",
+       "version": "c3",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 47.2,
+       "seconds": 444
+      },
+      {
+       "match_number": 48,
+       "opponent": "BananaBrain",
+       "version": "c3",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 56.91,
+       "seconds": 625
+      }
+     ],
+     "match_number": 42,
+     "opponent": "PylonPuller",
+     "map": "Destination",
+     "version": "c3",
+     "result": "win",
+     "end": "natural",
+     "frame": 19377,
+     "seconds": 814,
+     "l0_score": 93.68,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r04-m42-c3-pylonpuller-win",
+     "file": "reps/c-r04-m42-c3-pylonpuller-win.rep",
+     "bytes": 126750,
+     "sha256": "80abc73047278afa1e000af7d4250e7e009ae9da4f6fe4a6067ba4b2ab0197c9",
+     "actions": 7
+    },
+    {
+     "round": 4,
+     "tested": "c3",
+     "parent": "v2",
+     "decision": "rejected",
+     "reason": "win_rate_lower",
+     "next_version": "v2",
+     "changed_files": [
+      "MacroBot.cpp",
+      "build_config.json"
+     ],
+     "cpp_changed_lines": 15,
+     "round_matches": [
+      {
+       "match_number": 37,
+       "opponent": "PylonPuller",
+       "version": "c3",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.7,
+       "seconds": 1034
+      },
+      {
+       "match_number": 38,
+       "opponent": "Steamhammer",
+       "version": "c3",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 84.88,
+       "seconds": 1512
+      },
+      {
+       "match_number": 39,
+       "opponent": "HladHammer",
+       "version": "c3",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 73.19,
+       "seconds": 608
+      },
+      {
+       "match_number": 40,
+       "opponent": "BananaBrain",
+       "version": "c3",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 43.32,
+       "seconds": 569
+      },
+      {
+       "match_number": 41,
+       "opponent": "PylonPuller",
+       "version": "c3",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.46,
+       "seconds": 905
+      },
+      {
+       "match_number": 42,
+       "opponent": "PylonPuller",
+       "version": "c3",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 93.68,
+       "seconds": 814
+      },
+      {
+       "match_number": 43,
+       "opponent": "Steamhammer",
+       "version": "c3",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 74.22,
+       "seconds": 867
+      },
+      {
+       "match_number": 44,
+       "opponent": "Steamhammer",
+       "version": "c3",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 40.54,
+       "seconds": 494
+      },
+      {
+       "match_number": 45,
+       "opponent": "HladHammer",
+       "version": "c3",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 73.84,
+       "seconds": 561
+      },
+      {
+       "match_number": 46,
+       "opponent": "HladHammer",
+       "version": "c3",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 46.34,
+       "seconds": 565
+      },
+      {
+       "match_number": 47,
+       "opponent": "BananaBrain",
+       "version": "c3",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 47.2,
+       "seconds": 444
+      },
+      {
+       "match_number": 48,
+       "opponent": "BananaBrain",
+       "version": "c3",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 56.91,
+       "seconds": 625
+      }
+     ],
+     "match_number": 38,
+     "opponent": "Steamhammer",
+     "map": "Destination",
+     "version": "c3",
+     "result": "draw",
+     "end": "max_frames",
+     "frame": 36003,
+     "seconds": 1512,
+     "l0_score": 84.88,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r04-m38-c3-steamhammer-draw",
+     "file": "reps/c-r04-m38-c3-steamhammer-draw.rep",
+     "bytes": 429605,
+     "sha256": "4bad8d3c5af5d889d8cef567a9a1b296439d04145bf3860ae96cf21c04d876cb",
+     "actions": 14
+    },
+    {
+     "round": 5,
+     "tested": "c4",
+     "parent": "v2",
+     "decision": "rejected",
+     "reason": "regression_on_PylonPuller",
+     "next_version": "v2",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 7,
+     "round_matches": [
+      {
+       "match_number": 49,
+       "opponent": "PylonPuller",
+       "version": "c4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.08,
+       "seconds": 796
+      },
+      {
+       "match_number": 50,
+       "opponent": "Steamhammer",
+       "version": "c4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 87.33,
+       "seconds": 833
+      },
+      {
+       "match_number": 51,
+       "opponent": "HladHammer",
+       "version": "c4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 89.89,
+       "seconds": 876
+      },
+      {
+       "match_number": 52,
+       "opponent": "BananaBrain",
+       "version": "c4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 52.38,
+       "seconds": 600
+      },
+      {
+       "match_number": 53,
+       "opponent": "PylonPuller",
+       "version": "c4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 35.91,
+       "seconds": 469
+      },
+      {
+       "match_number": 54,
+       "opponent": "PylonPuller",
+       "version": "c4",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 37.66,
+       "seconds": 494
+      },
+      {
+       "match_number": 55,
+       "opponent": "Steamhammer",
+       "version": "c4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.51,
+       "seconds": 1474
+      },
+      {
+       "match_number": 56,
+       "opponent": "Steamhammer",
+       "version": "c4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 30.1,
+       "seconds": 378
+      },
+      {
+       "match_number": 57,
+       "opponent": "HladHammer",
+       "version": "c4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 91.0,
+       "seconds": 893
+      },
+      {
+       "match_number": 58,
+       "opponent": "HladHammer",
+       "version": "c4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 66.28,
+       "seconds": 495
+      },
+      {
+       "match_number": 59,
+       "opponent": "BananaBrain",
+       "version": "c4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 49.98,
+       "seconds": 568
+      },
+      {
+       "match_number": 60,
+       "opponent": "BananaBrain",
+       "version": "c4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 46.9,
+       "seconds": 534
+      }
+     ],
+     "match_number": 57,
+     "opponent": "HladHammer",
+     "map": "Destination",
+     "version": "c4",
+     "result": "win",
+     "end": "natural",
+     "frame": 21268,
+     "seconds": 893,
+     "l0_score": 91.0,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r05-m57-c4-hladhammer-win",
+     "file": "reps/c-r05-m57-c4-hladhammer-win.rep",
+     "bytes": 187729,
+     "sha256": "13e4efe0d6f90a8cd6d1fddcfa56c939a73fe5c6c92236af01052825c53f098e",
+     "actions": 5
+    },
+    {
+     "round": 5,
+     "tested": "c4",
+     "parent": "v2",
+     "decision": "rejected",
+     "reason": "regression_on_PylonPuller",
+     "next_version": "v2",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 7,
+     "round_matches": [
+      {
+       "match_number": 49,
+       "opponent": "PylonPuller",
+       "version": "c4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.08,
+       "seconds": 796
+      },
+      {
+       "match_number": 50,
+       "opponent": "Steamhammer",
+       "version": "c4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 87.33,
+       "seconds": 833
+      },
+      {
+       "match_number": 51,
+       "opponent": "HladHammer",
+       "version": "c4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 89.89,
+       "seconds": 876
+      },
+      {
+       "match_number": 52,
+       "opponent": "BananaBrain",
+       "version": "c4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 52.38,
+       "seconds": 600
+      },
+      {
+       "match_number": 53,
+       "opponent": "PylonPuller",
+       "version": "c4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 35.91,
+       "seconds": 469
+      },
+      {
+       "match_number": 54,
+       "opponent": "PylonPuller",
+       "version": "c4",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 37.66,
+       "seconds": 494
+      },
+      {
+       "match_number": 55,
+       "opponent": "Steamhammer",
+       "version": "c4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.51,
+       "seconds": 1474
+      },
+      {
+       "match_number": 56,
+       "opponent": "Steamhammer",
+       "version": "c4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 30.1,
+       "seconds": 378
+      },
+      {
+       "match_number": 57,
+       "opponent": "HladHammer",
+       "version": "c4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 91.0,
+       "seconds": 893
+      },
+      {
+       "match_number": 58,
+       "opponent": "HladHammer",
+       "version": "c4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 66.28,
+       "seconds": 495
+      },
+      {
+       "match_number": 59,
+       "opponent": "BananaBrain",
+       "version": "c4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 49.98,
+       "seconds": 568
+      },
+      {
+       "match_number": 60,
+       "opponent": "BananaBrain",
+       "version": "c4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 46.9,
+       "seconds": 534
+      }
+     ],
+     "match_number": 52,
+     "opponent": "BananaBrain",
+     "map": "Destination",
+     "version": "c4",
+     "result": "loss",
+     "end": "stalemate_zero_units",
+     "frame": 14284,
+     "seconds": 600,
+     "l0_score": 52.38,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r05-m52-c4-bananabrain-loss",
+     "file": "reps/c-r05-m52-c4-bananabrain-loss.rep",
+     "bytes": 334782,
+     "sha256": "6fb84bf867d69bc0c297559b6d74dac47b231e111d2eebb31c64e1f4ba4c8d5b",
+     "actions": 5
+    },
+    {
+     "round": 6,
+     "tested": "v2",
+     "parent": "v1",
+     "decision": "baseline",
+     "reason": null,
+     "next_version": "v2",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 14,
+     "round_matches": [
+      {
+       "match_number": 61,
+       "opponent": "PylonPuller",
+       "version": "v2",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.05,
+       "seconds": 711
+      },
+      {
+       "match_number": 62,
+       "opponent": "Steamhammer",
+       "version": "v2",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 69.63,
+       "seconds": 1038
+      },
+      {
+       "match_number": 63,
+       "opponent": "HladHammer",
+       "version": "v2",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 85.87,
+       "seconds": 1512
+      },
+      {
+       "match_number": 64,
+       "opponent": "BananaBrain",
+       "version": "v2",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 50.16,
+       "seconds": 645
+      }
+     ],
+     "match_number": 61,
+     "opponent": "PylonPuller",
+     "map": "Destination",
+     "version": "v2",
+     "result": "win",
+     "end": "natural",
+     "frame": 16928,
+     "seconds": 711,
+     "l0_score": 88.05,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r06-m61-v2-pylonpuller-win",
+     "file": "reps/c-r06-m61-v2-pylonpuller-win.rep",
+     "bytes": 125950,
+     "sha256": "77e53aecf14243639e90b1744cd3c71c95363636e84d91bf63817c12307fee1d",
+     "actions": 6
+    },
+    {
+     "round": 6,
+     "tested": "v2",
+     "parent": "v1",
+     "decision": "baseline",
+     "reason": null,
+     "next_version": "v2",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 14,
+     "round_matches": [
+      {
+       "match_number": 61,
+       "opponent": "PylonPuller",
+       "version": "v2",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.05,
+       "seconds": 711
+      },
+      {
+       "match_number": 62,
+       "opponent": "Steamhammer",
+       "version": "v2",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 69.63,
+       "seconds": 1038
+      },
+      {
+       "match_number": 63,
+       "opponent": "HladHammer",
+       "version": "v2",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 85.87,
+       "seconds": 1512
+      },
+      {
+       "match_number": 64,
+       "opponent": "BananaBrain",
+       "version": "v2",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 50.16,
+       "seconds": 645
+      }
+     ],
+     "match_number": 63,
+     "opponent": "HladHammer",
+     "map": "Destination",
+     "version": "v2",
+     "result": "draw",
+     "end": "max_frames",
+     "frame": 36003,
+     "seconds": 1512,
+     "l0_score": 85.87,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r06-m63-v2-hladhammer-draw",
+     "file": "reps/c-r06-m63-v2-hladhammer-draw.rep",
+     "bytes": 424814,
+     "sha256": "93ed444d6271774d35fe3759175d1b8670cce47b3d0084cc8e43319b1850f226",
+     "actions": 11
+    },
+    {
+     "round": 7,
+     "tested": "c5",
+     "parent": "v2",
+     "decision": "promoted",
+     "reason": "win_rate_improved",
+     "next_version": "v3",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 16,
+     "round_matches": [
+      {
+       "match_number": 65,
+       "opponent": "PylonPuller",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 45.03,
+       "seconds": 494
+      },
+      {
+       "match_number": 66,
+       "opponent": "Steamhammer",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 65.87,
+       "seconds": 771
+      },
+      {
+       "match_number": 67,
+       "opponent": "HladHammer",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.3,
+       "seconds": 874
+      },
+      {
+       "match_number": 68,
+       "opponent": "BananaBrain",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 65.99,
+       "seconds": 751
+      },
+      {
+       "match_number": 69,
+       "opponent": "PylonPuller",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.74,
+       "seconds": 850
+      },
+      {
+       "match_number": 70,
+       "opponent": "PylonPuller",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.31,
+       "seconds": 841
+      },
+      {
+       "match_number": 71,
+       "opponent": "Steamhammer",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 83.77,
+       "seconds": 553
+      },
+      {
+       "match_number": 72,
+       "opponent": "Steamhammer",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 65.51,
+       "seconds": 655
+      },
+      {
+       "match_number": 73,
+       "opponent": "HladHammer",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.67,
+       "seconds": 947
+      },
+      {
+       "match_number": 74,
+       "opponent": "HladHammer",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.21,
+       "seconds": 1098
+      },
+      {
+       "match_number": 75,
+       "opponent": "BananaBrain",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 59.82,
+       "seconds": 640
+      },
+      {
+       "match_number": 76,
+       "opponent": "BananaBrain",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 64.04,
+       "seconds": 847
+      }
+     ],
+     "match_number": 73,
+     "opponent": "HladHammer",
+     "map": "Destination",
+     "version": "c5",
+     "result": "win",
+     "end": "natural",
+     "frame": 22539,
+     "seconds": 947,
+     "l0_score": 88.67,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r07-m73-c5-hladhammer-win",
+     "file": "reps/c-r07-m73-c5-hladhammer-win.rep",
+     "bytes": 222798,
+     "sha256": "7848f4c8b8a189c0a37dce2ae1677dad615f6513eb4e3030ff664de8a34a34e8",
+     "actions": 3
+    },
+    {
+     "round": 7,
+     "tested": "c5",
+     "parent": "v2",
+     "decision": "promoted",
+     "reason": "win_rate_improved",
+     "next_version": "v3",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 16,
+     "round_matches": [
+      {
+       "match_number": 65,
+       "opponent": "PylonPuller",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 45.03,
+       "seconds": 494
+      },
+      {
+       "match_number": 66,
+       "opponent": "Steamhammer",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 65.87,
+       "seconds": 771
+      },
+      {
+       "match_number": 67,
+       "opponent": "HladHammer",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.3,
+       "seconds": 874
+      },
+      {
+       "match_number": 68,
+       "opponent": "BananaBrain",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 65.99,
+       "seconds": 751
+      },
+      {
+       "match_number": 69,
+       "opponent": "PylonPuller",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.74,
+       "seconds": 850
+      },
+      {
+       "match_number": 70,
+       "opponent": "PylonPuller",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.31,
+       "seconds": 841
+      },
+      {
+       "match_number": 71,
+       "opponent": "Steamhammer",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 83.77,
+       "seconds": 553
+      },
+      {
+       "match_number": 72,
+       "opponent": "Steamhammer",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 65.51,
+       "seconds": 655
+      },
+      {
+       "match_number": 73,
+       "opponent": "HladHammer",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.67,
+       "seconds": 947
+      },
+      {
+       "match_number": 74,
+       "opponent": "HladHammer",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.21,
+       "seconds": 1098
+      },
+      {
+       "match_number": 75,
+       "opponent": "BananaBrain",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 59.82,
+       "seconds": 640
+      },
+      {
+       "match_number": 76,
+       "opponent": "BananaBrain",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 64.04,
+       "seconds": 847
+      }
+     ],
+     "match_number": 68,
+     "opponent": "BananaBrain",
+     "map": "Destination",
+     "version": "c5",
+     "result": "loss",
+     "end": "stalemate_zero_units",
+     "frame": 17882,
+     "seconds": 751,
+     "l0_score": 65.99,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r07-m68-c5-bananabrain-loss",
+     "file": "reps/c-r07-m68-c5-bananabrain-loss.rep",
+     "bytes": 432573,
+     "sha256": "adabc0eb25c7a200afb875ab9d0bf1a5b5fbd997b28893da659f62c4e81ffe34",
+     "actions": 10
+    },
+    {
+     "round": 8,
+     "tested": "c6",
+     "parent": "v3",
+     "decision": "rejected",
+     "reason": "regression_on_HladHammer",
+     "next_version": "v3",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 4,
+     "round_matches": [
+      {
+       "match_number": 77,
+       "opponent": "PylonPuller",
+       "version": "c6",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 80.8,
+       "seconds": 612
+      },
+      {
+       "match_number": 78,
+       "opponent": "Steamhammer",
+       "version": "c6",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 73.72,
+       "seconds": 1018
+      },
+      {
+       "match_number": 79,
+       "opponent": "HladHammer",
+       "version": "c6",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 92.74,
+       "seconds": 1512
+      },
+      {
+       "match_number": 80,
+       "opponent": "BananaBrain",
+       "version": "c6",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 78.58,
+       "seconds": 948
+      },
+      {
+       "match_number": 81,
+       "opponent": "PylonPuller",
+       "version": "c6",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 43.82,
+       "seconds": 524
+      },
+      {
+       "match_number": 82,
+       "opponent": "PylonPuller",
+       "version": "c6",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.41,
+       "seconds": 1329
+      },
+      {
+       "match_number": 83,
+       "opponent": "Steamhammer",
+       "version": "c6",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 58.02,
+       "seconds": 802
+      },
+      {
+       "match_number": 84,
+       "opponent": "Steamhammer",
+       "version": "c6",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 87.68,
+       "seconds": 1512
+      },
+      {
+       "match_number": 85,
+       "opponent": "HladHammer",
+       "version": "c6",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 91.02,
+       "seconds": 1174
+      },
+      {
+       "match_number": 86,
+       "opponent": "HladHammer",
+       "version": "c6",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 91.98,
+       "seconds": 1512
+      },
+      {
+       "match_number": 87,
+       "opponent": "BananaBrain",
+       "version": "c6",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 50.52,
+       "seconds": 602
+      },
+      {
+       "match_number": 88,
+       "opponent": "BananaBrain",
+       "version": "c6",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 15.16,
+       "seconds": 277
+      }
+     ],
+     "match_number": 85,
+     "opponent": "HladHammer",
+     "map": "Destination",
+     "version": "c6",
+     "result": "win",
+     "end": "natural",
+     "frame": 27964,
+     "seconds": 1174,
+     "l0_score": 91.02,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r08-m85-c6-hladhammer-win",
+     "file": "reps/c-r08-m85-c6-hladhammer-win.rep",
+     "bytes": 221009,
+     "sha256": "f26c2c28ebd0ffae9bf5ae18c8d39831f54b987fbe5e54e7ed08780543c554d4",
+     "actions": 7
+    },
+    {
+     "round": 8,
+     "tested": "c6",
+     "parent": "v3",
+     "decision": "rejected",
+     "reason": "regression_on_HladHammer",
+     "next_version": "v3",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 4,
+     "round_matches": [
+      {
+       "match_number": 77,
+       "opponent": "PylonPuller",
+       "version": "c6",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 80.8,
+       "seconds": 612
+      },
+      {
+       "match_number": 78,
+       "opponent": "Steamhammer",
+       "version": "c6",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 73.72,
+       "seconds": 1018
+      },
+      {
+       "match_number": 79,
+       "opponent": "HladHammer",
+       "version": "c6",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 92.74,
+       "seconds": 1512
+      },
+      {
+       "match_number": 80,
+       "opponent": "BananaBrain",
+       "version": "c6",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 78.58,
+       "seconds": 948
+      },
+      {
+       "match_number": 81,
+       "opponent": "PylonPuller",
+       "version": "c6",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 43.82,
+       "seconds": 524
+      },
+      {
+       "match_number": 82,
+       "opponent": "PylonPuller",
+       "version": "c6",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.41,
+       "seconds": 1329
+      },
+      {
+       "match_number": 83,
+       "opponent": "Steamhammer",
+       "version": "c6",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 58.02,
+       "seconds": 802
+      },
+      {
+       "match_number": 84,
+       "opponent": "Steamhammer",
+       "version": "c6",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 87.68,
+       "seconds": 1512
+      },
+      {
+       "match_number": 85,
+       "opponent": "HladHammer",
+       "version": "c6",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 91.02,
+       "seconds": 1174
+      },
+      {
+       "match_number": 86,
+       "opponent": "HladHammer",
+       "version": "c6",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 91.98,
+       "seconds": 1512
+      },
+      {
+       "match_number": 87,
+       "opponent": "BananaBrain",
+       "version": "c6",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 50.52,
+       "seconds": 602
+      },
+      {
+       "match_number": 88,
+       "opponent": "BananaBrain",
+       "version": "c6",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 15.16,
+       "seconds": 277
+      }
+     ],
+     "match_number": 84,
+     "opponent": "Steamhammer",
+     "map": "Destination",
+     "version": "c6",
+     "result": "draw",
+     "end": "max_frames",
+     "frame": 36003,
+     "seconds": 1512,
+     "l0_score": 87.68,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r08-m84-c6-steamhammer-draw",
+     "file": "reps/c-r08-m84-c6-steamhammer-draw.rep",
+     "bytes": 393785,
+     "sha256": "f229b0d4d570398b9e3c2e2c6d63b3452fec4ecc98b698eb5e78b2431065463c",
+     "actions": 12
+    },
+    {
+     "round": 9,
+     "tested": "c7",
+     "parent": "v3",
+     "decision": "promoted",
+     "reason": "win_rate_improved",
+     "next_version": "v4",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 8,
+     "round_matches": [
+      {
+       "match_number": 89,
+       "opponent": "PylonPuller",
+       "version": "c7",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 81.97,
+       "seconds": 1099
+      },
+      {
+       "match_number": 90,
+       "opponent": "Steamhammer",
+       "version": "c7",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 52.46,
+       "seconds": 514
+      },
+      {
+       "match_number": 91,
+       "opponent": "HladHammer",
+       "version": "c7",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.49,
+       "seconds": 720
+      },
+      {
+       "match_number": 92,
+       "opponent": "BananaBrain",
+       "version": "c7",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 53.47,
+       "seconds": 580
+      },
+      {
+       "match_number": 93,
+       "opponent": "PylonPuller",
+       "version": "c7",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 89.72,
+       "seconds": 862
+      },
+      {
+       "match_number": 94,
+       "opponent": "PylonPuller",
+       "version": "c7",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 43.69,
+       "seconds": 514
+      },
+      {
+       "match_number": 95,
+       "opponent": "Steamhammer",
+       "version": "c7",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 91.52,
+       "seconds": 681
+      },
+      {
+       "match_number": 96,
+       "opponent": "Steamhammer",
+       "version": "c7",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 90.87,
+       "seconds": 1169
+      },
+      {
+       "match_number": 97,
+       "opponent": "HladHammer",
+       "version": "c7",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.97,
+       "seconds": 919
+      },
+      {
+       "match_number": 98,
+       "opponent": "HladHammer",
+       "version": "c7",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 71.12,
+       "seconds": 512
+      },
+      {
+       "match_number": 99,
+       "opponent": "BananaBrain",
+       "version": "c7",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 65.53,
+       "seconds": 741
+      },
+      {
+       "match_number": 100,
+       "opponent": "BananaBrain",
+       "version": "c7",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 52.78,
+       "seconds": 560
+      }
+     ],
+     "match_number": 95,
+     "opponent": "Steamhammer",
+     "map": "Destination",
+     "version": "c7",
+     "result": "win",
+     "end": "natural",
+     "frame": 16215,
+     "seconds": 681,
+     "l0_score": 91.52,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r09-m95-c7-steamhammer-win",
+     "file": "reps/c-r09-m95-c7-steamhammer-win.rep",
+     "bytes": 152778,
+     "sha256": "09f63d99e31a5b78993acc61f79c6228bfd7b2faae6f3fd8f62317b4471ce910",
+     "actions": 5
+    },
+    {
+     "round": 9,
+     "tested": "c7",
+     "parent": "v3",
+     "decision": "promoted",
+     "reason": "win_rate_improved",
+     "next_version": "v4",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 8,
+     "round_matches": [
+      {
+       "match_number": 89,
+       "opponent": "PylonPuller",
+       "version": "c7",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 81.97,
+       "seconds": 1099
+      },
+      {
+       "match_number": 90,
+       "opponent": "Steamhammer",
+       "version": "c7",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 52.46,
+       "seconds": 514
+      },
+      {
+       "match_number": 91,
+       "opponent": "HladHammer",
+       "version": "c7",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.49,
+       "seconds": 720
+      },
+      {
+       "match_number": 92,
+       "opponent": "BananaBrain",
+       "version": "c7",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 53.47,
+       "seconds": 580
+      },
+      {
+       "match_number": 93,
+       "opponent": "PylonPuller",
+       "version": "c7",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 89.72,
+       "seconds": 862
+      },
+      {
+       "match_number": 94,
+       "opponent": "PylonPuller",
+       "version": "c7",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 43.69,
+       "seconds": 514
+      },
+      {
+       "match_number": 95,
+       "opponent": "Steamhammer",
+       "version": "c7",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 91.52,
+       "seconds": 681
+      },
+      {
+       "match_number": 96,
+       "opponent": "Steamhammer",
+       "version": "c7",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 90.87,
+       "seconds": 1169
+      },
+      {
+       "match_number": 97,
+       "opponent": "HladHammer",
+       "version": "c7",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.97,
+       "seconds": 919
+      },
+      {
+       "match_number": 98,
+       "opponent": "HladHammer",
+       "version": "c7",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 71.12,
+       "seconds": 512
+      },
+      {
+       "match_number": 99,
+       "opponent": "BananaBrain",
+       "version": "c7",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 65.53,
+       "seconds": 741
+      },
+      {
+       "match_number": 100,
+       "opponent": "BananaBrain",
+       "version": "c7",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 52.78,
+       "seconds": 560
+      }
+     ],
+     "match_number": 99,
+     "opponent": "BananaBrain",
+     "map": "Destination",
+     "version": "c7",
+     "result": "loss",
+     "end": "stalemate_zero_units",
+     "frame": 17644,
+     "seconds": 741,
+     "l0_score": 65.53,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r09-m99-c7-bananabrain-loss",
+     "file": "reps/c-r09-m99-c7-bananabrain-loss.rep",
+     "bytes": 431428,
+     "sha256": "4810f1c0a92d7e6554dfbaed82b9184765bdd82185588faf081c36d6722cf455",
+     "actions": 10
+    },
+    {
+     "round": 10,
+     "tested": "c8",
+     "parent": "v4",
+     "decision": "rejected",
+     "reason": "regression_on_Steamhammer",
+     "next_version": "v4",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 11,
+     "round_matches": [
+      {
+       "match_number": 101,
+       "opponent": "PylonPuller",
+       "version": "c8",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 90.28,
+       "seconds": 659
+      },
+      {
+       "match_number": 102,
+       "opponent": "Steamhammer",
+       "version": "c8",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 75.96,
+       "seconds": 1230
+      },
+      {
+       "match_number": 103,
+       "opponent": "HladHammer",
+       "version": "c8",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 83.95,
+       "seconds": 1217
+      },
+      {
+       "match_number": 104,
+       "opponent": "BananaBrain",
+       "version": "c8",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 29.67,
+       "seconds": 363
+      },
+      {
+       "match_number": 105,
+       "opponent": "PylonPuller",
+       "version": "c8",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 79.35,
+       "seconds": 540
+      },
+      {
+       "match_number": 106,
+       "opponent": "PylonPuller",
+       "version": "c8",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 89.99,
+       "seconds": 931
+      },
+      {
+       "match_number": 107,
+       "opponent": "Steamhammer",
+       "version": "c8",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 72.31,
+       "seconds": 852
+      },
+      {
+       "match_number": 108,
+       "opponent": "Steamhammer",
+       "version": "c8",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 65.23,
+       "seconds": 897
+      },
+      {
+       "match_number": 109,
+       "opponent": "HladHammer",
+       "version": "c8",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 85.07,
+       "seconds": 1512
+      },
+      {
+       "match_number": 110,
+       "opponent": "HladHammer",
+       "version": "c8",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.55,
+       "seconds": 988
+      },
+      {
+       "match_number": 111,
+       "opponent": "BananaBrain",
+       "version": "c8",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 63.85,
+       "seconds": 696
+      },
+      {
+       "match_number": 112,
+       "opponent": "BananaBrain",
+       "version": "c8",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 46.38,
+       "seconds": 610
+      }
+     ],
+     "match_number": 101,
+     "opponent": "PylonPuller",
+     "map": "Destination",
+     "version": "c8",
+     "result": "win",
+     "end": "natural",
+     "frame": 15688,
+     "seconds": 659,
+     "l0_score": 90.28,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r10-m101-c8-pylonpuller-win",
+     "file": "reps/c-r10-m101-c8-pylonpuller-win.rep",
+     "bytes": 105770,
+     "sha256": "6a0bc21532dbb36239c4888f2e214a0ae742422234cbfdd96b9cdb00f24e6f71",
+     "actions": 2
+    },
+    {
+     "round": 10,
+     "tested": "c8",
+     "parent": "v4",
+     "decision": "rejected",
+     "reason": "regression_on_Steamhammer",
+     "next_version": "v4",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 11,
+     "round_matches": [
+      {
+       "match_number": 101,
+       "opponent": "PylonPuller",
+       "version": "c8",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 90.28,
+       "seconds": 659
+      },
+      {
+       "match_number": 102,
+       "opponent": "Steamhammer",
+       "version": "c8",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 75.96,
+       "seconds": 1230
+      },
+      {
+       "match_number": 103,
+       "opponent": "HladHammer",
+       "version": "c8",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 83.95,
+       "seconds": 1217
+      },
+      {
+       "match_number": 104,
+       "opponent": "BananaBrain",
+       "version": "c8",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 29.67,
+       "seconds": 363
+      },
+      {
+       "match_number": 105,
+       "opponent": "PylonPuller",
+       "version": "c8",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 79.35,
+       "seconds": 540
+      },
+      {
+       "match_number": 106,
+       "opponent": "PylonPuller",
+       "version": "c8",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 89.99,
+       "seconds": 931
+      },
+      {
+       "match_number": 107,
+       "opponent": "Steamhammer",
+       "version": "c8",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 72.31,
+       "seconds": 852
+      },
+      {
+       "match_number": 108,
+       "opponent": "Steamhammer",
+       "version": "c8",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 65.23,
+       "seconds": 897
+      },
+      {
+       "match_number": 109,
+       "opponent": "HladHammer",
+       "version": "c8",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 85.07,
+       "seconds": 1512
+      },
+      {
+       "match_number": 110,
+       "opponent": "HladHammer",
+       "version": "c8",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.55,
+       "seconds": 988
+      },
+      {
+       "match_number": 111,
+       "opponent": "BananaBrain",
+       "version": "c8",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 63.85,
+       "seconds": 696
+      },
+      {
+       "match_number": 112,
+       "opponent": "BananaBrain",
+       "version": "c8",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 46.38,
+       "seconds": 610
+      }
+     ],
+     "match_number": 109,
+     "opponent": "HladHammer",
+     "map": "Destination",
+     "version": "c8",
+     "result": "draw",
+     "end": "max_frames",
+     "frame": 36003,
+     "seconds": 1512,
+     "l0_score": 85.07,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r10-m109-c8-hladhammer-draw",
+     "file": "reps/c-r10-m109-c8-hladhammer-draw.rep",
+     "bytes": 420383,
+     "sha256": "0c784ca3e4a1f0d05a76e2f7b02b402506e7215bd31ac5e5e0baf9533c1f8777",
+     "actions": 9
+    },
+    {
+     "round": 11,
+     "tested": "v4",
+     "parent": "v3",
+     "decision": "baseline",
+     "reason": null,
+     "next_version": "v4",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 8,
+     "round_matches": [
+      {
+       "match_number": 113,
+       "opponent": "PylonPuller",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.45,
+       "seconds": 858
+      },
+      {
+       "match_number": 114,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 48.46,
+       "seconds": 596
+      },
+      {
+       "match_number": 115,
+       "opponent": "HladHammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 31.04,
+       "seconds": 549
+      },
+      {
+       "match_number": 116,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 52.97,
+       "seconds": 611
+      }
+     ],
+     "match_number": 113,
+     "opponent": "PylonPuller",
+     "map": "Destination",
+     "version": "v4",
+     "result": "win",
+     "end": "natural",
+     "frame": 20431,
+     "seconds": 858,
+     "l0_score": 85.45,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r11-m113-v4-pylonpuller-win",
+     "file": "reps/c-r11-m113-v4-pylonpuller-win.rep",
+     "bytes": 137897,
+     "sha256": "9cdf96601734042a8029408bf5421c50aff36480ff5be6879f009f9e27f7897f",
+     "actions": 7
+    },
+    {
+     "round": 11,
+     "tested": "v4",
+     "parent": "v3",
+     "decision": "baseline",
+     "reason": null,
+     "next_version": "v4",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 8,
+     "round_matches": [
+      {
+       "match_number": 113,
+       "opponent": "PylonPuller",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.45,
+       "seconds": 858
+      },
+      {
+       "match_number": 114,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 48.46,
+       "seconds": 596
+      },
+      {
+       "match_number": 115,
+       "opponent": "HladHammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 31.04,
+       "seconds": 549
+      },
+      {
+       "match_number": 116,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 52.97,
+       "seconds": 611
+      }
+     ],
+     "match_number": 116,
+     "opponent": "BananaBrain",
+     "map": "Destination",
+     "version": "v4",
+     "result": "loss",
+     "end": "natural",
+     "frame": 14541,
+     "seconds": 611,
+     "l0_score": 52.97,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r11-m116-v4-bananabrain-loss",
+     "file": "reps/c-r11-m116-v4-bananabrain-loss.rep",
+     "bytes": 239815,
+     "sha256": "e01cf79f74e76ea51ed8d94c84a264ab3205fa1a2a99a122af7b4a29d1a80041",
+     "actions": 7
+    },
+    {
+     "round": 12,
+     "tested": "c9",
+     "parent": "v4",
+     "decision": "rejected",
+     "reason": "regression_on_Steamhammer",
+     "next_version": "v4",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 16,
+     "round_matches": [
+      {
+       "match_number": 117,
+       "opponent": "PylonPuller",
+       "version": "c9",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.85,
+       "seconds": 672
+      },
+      {
+       "match_number": 118,
+       "opponent": "Steamhammer",
+       "version": "c9",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 45.75,
+       "seconds": 635
+      },
+      {
+       "match_number": 119,
+       "opponent": "HladHammer",
+       "version": "c9",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.56,
+       "seconds": 734
+      },
+      {
+       "match_number": 120,
+       "opponent": "BananaBrain",
+       "version": "c9",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 41.58,
+       "seconds": 561
+      },
+      {
+       "match_number": 121,
+       "opponent": "PylonPuller",
+       "version": "c9",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.83,
+       "seconds": 878
+      },
+      {
+       "match_number": 122,
+       "opponent": "PylonPuller",
+       "version": "c9",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 40.71,
+       "seconds": 499
+      },
+      {
+       "match_number": 123,
+       "opponent": "Steamhammer",
+       "version": "c9",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 73.32,
+       "seconds": 1512
+      },
+      {
+       "match_number": 124,
+       "opponent": "Steamhammer",
+       "version": "c9",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 66.36,
+       "seconds": 842
+      },
+      {
+       "match_number": 125,
+       "opponent": "HladHammer",
+       "version": "c9",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 83.6,
+       "seconds": 607
+      },
+      {
+       "match_number": 126,
+       "opponent": "HladHammer",
+       "version": "c9",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 86.62,
+       "seconds": 1512
+      },
+      {
+       "match_number": 127,
+       "opponent": "BananaBrain",
+       "version": "c9",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 44.48,
+       "seconds": 564
+      },
+      {
+       "match_number": 128,
+       "opponent": "BananaBrain",
+       "version": "c9",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 54.58,
+       "seconds": 660
+      }
+     ],
+     "match_number": 121,
+     "opponent": "PylonPuller",
+     "map": "Destination",
+     "version": "c9",
+     "result": "win",
+     "end": "natural",
+     "frame": 20896,
+     "seconds": 878,
+     "l0_score": 88.83,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r12-m121-c9-pylonpuller-win",
+     "file": "reps/c-r12-m121-c9-pylonpuller-win.rep",
+     "bytes": 133490,
+     "sha256": "9a5b50076b8362ef7bdac79824bfd925e4875d781d08cc30140d859bc43e6f6b",
+     "actions": 5
+    },
+    {
+     "round": 12,
+     "tested": "c9",
+     "parent": "v4",
+     "decision": "rejected",
+     "reason": "regression_on_Steamhammer",
+     "next_version": "v4",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 16,
+     "round_matches": [
+      {
+       "match_number": 117,
+       "opponent": "PylonPuller",
+       "version": "c9",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.85,
+       "seconds": 672
+      },
+      {
+       "match_number": 118,
+       "opponent": "Steamhammer",
+       "version": "c9",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 45.75,
+       "seconds": 635
+      },
+      {
+       "match_number": 119,
+       "opponent": "HladHammer",
+       "version": "c9",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.56,
+       "seconds": 734
+      },
+      {
+       "match_number": 120,
+       "opponent": "BananaBrain",
+       "version": "c9",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 41.58,
+       "seconds": 561
+      },
+      {
+       "match_number": 121,
+       "opponent": "PylonPuller",
+       "version": "c9",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.83,
+       "seconds": 878
+      },
+      {
+       "match_number": 122,
+       "opponent": "PylonPuller",
+       "version": "c9",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 40.71,
+       "seconds": 499
+      },
+      {
+       "match_number": 123,
+       "opponent": "Steamhammer",
+       "version": "c9",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 73.32,
+       "seconds": 1512
+      },
+      {
+       "match_number": 124,
+       "opponent": "Steamhammer",
+       "version": "c9",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 66.36,
+       "seconds": 842
+      },
+      {
+       "match_number": 125,
+       "opponent": "HladHammer",
+       "version": "c9",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 83.6,
+       "seconds": 607
+      },
+      {
+       "match_number": 126,
+       "opponent": "HladHammer",
+       "version": "c9",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 86.62,
+       "seconds": 1512
+      },
+      {
+       "match_number": 127,
+       "opponent": "BananaBrain",
+       "version": "c9",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 44.48,
+       "seconds": 564
+      },
+      {
+       "match_number": 128,
+       "opponent": "BananaBrain",
+       "version": "c9",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 54.58,
+       "seconds": 660
+      }
+     ],
+     "match_number": 126,
+     "opponent": "HladHammer",
+     "map": "Destination",
+     "version": "c9",
+     "result": "draw",
+     "end": "max_frames",
+     "frame": 36003,
+     "seconds": 1512,
+     "l0_score": 86.62,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r12-m126-c9-hladhammer-draw",
+     "file": "reps/c-r12-m126-c9-hladhammer-draw.rep",
+     "bytes": 320826,
+     "sha256": "40dee02ff8c44529587a3b2b7be97d1267b8662abb71e7a891f162671731e597",
+     "actions": 14
+    },
+    {
+     "round": 13,
+     "tested": "v4",
+     "parent": "v3",
+     "decision": "baseline",
+     "reason": null,
+     "next_version": "v4",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 8,
+     "round_matches": [
+      {
+       "match_number": 129,
+       "opponent": "PylonPuller",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.0,
+       "seconds": 850
+      },
+      {
+       "match_number": 130,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 55.61,
+       "seconds": 529
+      },
+      {
+       "match_number": 131,
+       "opponent": "HladHammer",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.35,
+       "seconds": 1193
+      },
+      {
+       "match_number": 132,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 53.61,
+       "seconds": 635
+      }
+     ],
+     "match_number": 129,
+     "opponent": "PylonPuller",
+     "map": "Destination",
+     "version": "v4",
+     "result": "win",
+     "end": "natural",
+     "frame": 20245,
+     "seconds": 850,
+     "l0_score": 88.0,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r13-m129-v4-pylonpuller-win",
+     "file": "reps/c-r13-m129-v4-pylonpuller-win.rep",
+     "bytes": 127185,
+     "sha256": "f113f336bd3af9862edd2a207217334210285a8c5e1dc33a70e889d015d7b3e8",
+     "actions": 5
+    },
+    {
+     "round": 13,
+     "tested": "v4",
+     "parent": "v3",
+     "decision": "baseline",
+     "reason": null,
+     "next_version": "v4",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 8,
+     "round_matches": [
+      {
+       "match_number": 129,
+       "opponent": "PylonPuller",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.0,
+       "seconds": 850
+      },
+      {
+       "match_number": 130,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 55.61,
+       "seconds": 529
+      },
+      {
+       "match_number": 131,
+       "opponent": "HladHammer",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.35,
+       "seconds": 1193
+      },
+      {
+       "match_number": 132,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 53.61,
+       "seconds": 635
+      }
+     ],
+     "match_number": 130,
+     "opponent": "Steamhammer",
+     "map": "Destination",
+     "version": "v4",
+     "result": "loss",
+     "end": "stalemate_zero_units",
+     "frame": 12602,
+     "seconds": 529,
+     "l0_score": 55.61,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r13-m130-v4-steamhammer-loss",
+     "file": "reps/c-r13-m130-v4-steamhammer-loss.rep",
+     "bytes": 110899,
+     "sha256": "66b83ed54b5852264335364a9bfed818e33b3263bc1ac92d70bc38b1c87e47cd",
+     "actions": 4
+    },
+    {
+     "round": 14,
+     "tested": "c10",
+     "parent": "v4",
+     "decision": "rejected",
+     "reason": "regression_on_HladHammer",
+     "next_version": "v4",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 22,
+     "round_matches": [
+      {
+       "match_number": 133,
+       "opponent": "PylonPuller",
+       "version": "c10",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 89.05,
+       "seconds": 1034
+      },
+      {
+       "match_number": 134,
+       "opponent": "Steamhammer",
+       "version": "c10",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 73.51,
+       "seconds": 807
+      },
+      {
+       "match_number": 135,
+       "opponent": "HladHammer",
+       "version": "c10",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 63.9,
+       "seconds": 1008
+      },
+      {
+       "match_number": 136,
+       "opponent": "BananaBrain",
+       "version": "c10",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 69.35,
+       "seconds": 801
+      },
+      {
+       "match_number": 137,
+       "opponent": "PylonPuller",
+       "version": "c10",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.99,
+       "seconds": 606
+      },
+      {
+       "match_number": 138,
+       "opponent": "PylonPuller",
+       "version": "c10",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.51,
+       "seconds": 697
+      },
+      {
+       "match_number": 139,
+       "opponent": "Steamhammer",
+       "version": "c10",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 44.91,
+       "seconds": 557
+      },
+      {
+       "match_number": 140,
+       "opponent": "Steamhammer",
+       "version": "c10",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 70.85,
+       "seconds": 867
+      },
+      {
+       "match_number": 141,
+       "opponent": "HladHammer",
+       "version": "c10",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.35,
+       "seconds": 1285
+      },
+      {
+       "match_number": 142,
+       "opponent": "HladHammer",
+       "version": "c10",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 66.19,
+       "seconds": 1210
+      },
+      {
+       "match_number": 143,
+       "opponent": "BananaBrain",
+       "version": "c10",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 30.3,
+       "seconds": 469
+      },
+      {
+       "match_number": 144,
+       "opponent": "BananaBrain",
+       "version": "c10",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 39.73,
+       "seconds": 524
+      }
+     ],
+     "match_number": 133,
+     "opponent": "PylonPuller",
+     "map": "Destination",
+     "version": "c10",
+     "result": "win",
+     "end": "natural",
+     "frame": 24616,
+     "seconds": 1034,
+     "l0_score": 89.05,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r14-m133-c10-pylonpuller-win",
+     "file": "reps/c-r14-m133-c10-pylonpuller-win.rep",
+     "bytes": 185834,
+     "sha256": "8f3e908e7a52e547ad8f72578caacda728f5d7a1e8ca870bd0f102ba4f76ebc5",
+     "actions": 10
+    },
+    {
+     "round": 14,
+     "tested": "c10",
+     "parent": "v4",
+     "decision": "rejected",
+     "reason": "regression_on_HladHammer",
+     "next_version": "v4",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 22,
+     "round_matches": [
+      {
+       "match_number": 133,
+       "opponent": "PylonPuller",
+       "version": "c10",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 89.05,
+       "seconds": 1034
+      },
+      {
+       "match_number": 134,
+       "opponent": "Steamhammer",
+       "version": "c10",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 73.51,
+       "seconds": 807
+      },
+      {
+       "match_number": 135,
+       "opponent": "HladHammer",
+       "version": "c10",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 63.9,
+       "seconds": 1008
+      },
+      {
+       "match_number": 136,
+       "opponent": "BananaBrain",
+       "version": "c10",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 69.35,
+       "seconds": 801
+      },
+      {
+       "match_number": 137,
+       "opponent": "PylonPuller",
+       "version": "c10",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.99,
+       "seconds": 606
+      },
+      {
+       "match_number": 138,
+       "opponent": "PylonPuller",
+       "version": "c10",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.51,
+       "seconds": 697
+      },
+      {
+       "match_number": 139,
+       "opponent": "Steamhammer",
+       "version": "c10",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 44.91,
+       "seconds": 557
+      },
+      {
+       "match_number": 140,
+       "opponent": "Steamhammer",
+       "version": "c10",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 70.85,
+       "seconds": 867
+      },
+      {
+       "match_number": 141,
+       "opponent": "HladHammer",
+       "version": "c10",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.35,
+       "seconds": 1285
+      },
+      {
+       "match_number": 142,
+       "opponent": "HladHammer",
+       "version": "c10",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 66.19,
+       "seconds": 1210
+      },
+      {
+       "match_number": 143,
+       "opponent": "BananaBrain",
+       "version": "c10",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 30.3,
+       "seconds": 469
+      },
+      {
+       "match_number": 144,
+       "opponent": "BananaBrain",
+       "version": "c10",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 39.73,
+       "seconds": 524
+      }
+     ],
+     "match_number": 134,
+     "opponent": "Steamhammer",
+     "map": "Destination",
+     "version": "c10",
+     "result": "loss",
+     "end": "stalemate_zero_units",
+     "frame": 19203,
+     "seconds": 807,
+     "l0_score": 73.51,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r14-m134-c10-steamhammer-loss",
+     "file": "reps/c-r14-m134-c10-steamhammer-loss.rep",
+     "bytes": 304975,
+     "sha256": "756a2bac4ea100628b31c42c1a90cf259780607dd1e6e884e771a8cadf9f11bf",
+     "actions": 7
+    },
+    {
+     "round": 15,
+     "tested": "v4",
+     "parent": "v3",
+     "decision": "baseline",
+     "reason": null,
+     "next_version": "v4",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 8,
+     "round_matches": [
+      {
+       "match_number": 145,
+       "opponent": "PylonPuller",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.24,
+       "seconds": 681
+      },
+      {
+       "match_number": 146,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 38.22,
+       "seconds": 512
+      },
+      {
+       "match_number": 147,
+       "opponent": "HladHammer",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 89.92,
+       "seconds": 939
+      },
+      {
+       "match_number": 148,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 60.32,
+       "seconds": 1028
+      }
+     ],
+     "match_number": 147,
+     "opponent": "HladHammer",
+     "map": "Destination",
+     "version": "v4",
+     "result": "win",
+     "end": "natural",
+     "frame": 22353,
+     "seconds": 939,
+     "l0_score": 89.92,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r15-m147-v4-hladhammer-win",
+     "file": "reps/c-r15-m147-v4-hladhammer-win.rep",
+     "bytes": 222179,
+     "sha256": "1b2899724748e96a997c72f5de8e45b7b65ca0533ac5e90b15e43d3c7deef9ca",
+     "actions": 5
+    },
+    {
+     "round": 15,
+     "tested": "v4",
+     "parent": "v3",
+     "decision": "baseline",
+     "reason": null,
+     "next_version": "v4",
+     "changed_files": [
+      "MacroBot.cpp"
+     ],
+     "cpp_changed_lines": 8,
+     "round_matches": [
+      {
+       "match_number": 145,
+       "opponent": "PylonPuller",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.24,
+       "seconds": 681
+      },
+      {
+       "match_number": 146,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 38.22,
+       "seconds": 512
+      },
+      {
+       "match_number": 147,
+       "opponent": "HladHammer",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 89.92,
+       "seconds": 939
+      },
+      {
+       "match_number": 148,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 60.32,
+       "seconds": 1028
+      }
+     ],
+     "match_number": 148,
+     "opponent": "BananaBrain",
+     "map": "Destination",
+     "version": "v4",
+     "result": "loss",
+     "end": "stalemate_zero_units",
+     "frame": 24483,
+     "seconds": 1028,
+     "l0_score": 60.32,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "c-r15-m148-v4-bananabrain-loss",
+     "file": "reps/c-r15-m148-v4-bananabrain-loss.rep",
+     "bytes": 523675,
+     "sha256": "109ae878843eaff00a384114b1df439691d6104a4cbc26b283c8e61a7d74a461",
+     "actions": 12
+    }
+   ]
+  },
+  {
+   "id": "d",
+   "kind": "ledger",
+   "command_mode": "tool_bus",
+   "rounds": 7,
+   "total_matches": 80,
+   "parallel": 2,
+   "map": "Destination",
+   "opponents": [
+    "PylonPuller",
+    "Steamhammer",
+    "HladHammer",
+    "BananaBrain"
+   ],
+   "live_model": "claude-opus-5-5",
+   "review_model": "claude-opus-5-5",
+   "items": [
+    {
+     "round": 1,
+     "tested": "v1",
+     "parent": null,
+     "decision": "baseline",
+     "reason": null,
+     "next_version": "v1",
+     "changed_files": [],
+     "cpp_changed_lines": 0,
+     "round_matches": [
+      {
+       "match_number": 1,
+       "opponent": "PylonPuller",
+       "version": "v1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 74.51,
+       "seconds": 512
+      },
+      {
+       "match_number": 2,
+       "opponent": "PylonPuller",
+       "version": "v1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 84.24,
+       "seconds": 862
+      },
+      {
+       "match_number": 3,
+       "opponent": "PylonPuller",
+       "version": "v1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 83.47,
+       "seconds": 1082
+      },
+      {
+       "match_number": 4,
+       "opponent": "Steamhammer",
+       "version": "v1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.53,
+       "seconds": 602
+      },
+      {
+       "match_number": 5,
+       "opponent": "Steamhammer",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 42.29,
+       "seconds": 494
+      },
+      {
+       "match_number": 6,
+       "opponent": "Steamhammer",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 37.38,
+       "seconds": 484
+      },
+      {
+       "match_number": 7,
+       "opponent": "HladHammer",
+       "version": "v1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.13,
+       "seconds": 619
+      },
+      {
+       "match_number": 8,
+       "opponent": "HladHammer",
+       "version": "v1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.2,
+       "seconds": 599
+      },
+      {
+       "match_number": 9,
+       "opponent": "HladHammer",
+       "version": "v1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 87.64,
+       "seconds": 1105
+      },
+      {
+       "match_number": 10,
+       "opponent": "BananaBrain",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 46.29,
+       "seconds": 469
+      },
+      {
+       "match_number": 11,
+       "opponent": "BananaBrain",
+       "version": "v1",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 44.98,
+       "seconds": 534
+      },
+      {
+       "match_number": 12,
+       "opponent": "BananaBrain",
+       "version": "v1",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 55.43,
+       "seconds": 599
+      }
+     ],
+     "match_number": 9,
+     "opponent": "HladHammer",
+     "map": "Destination",
+     "version": "v1",
+     "result": "win",
+     "end": "natural",
+     "frame": 26321,
+     "seconds": 1105,
+     "l0_score": 87.64,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "d-r01-m9-v1-hladhammer-win",
+     "file": "reps/d-r01-m9-v1-hladhammer-win.rep",
+     "bytes": 264745,
+     "sha256": "710fe4c6c853e58f33a02260db63493690b85d2a36ca66545410d360671d9909",
+     "actions": 9
+    },
+    {
+     "round": 1,
+     "tested": "v1",
+     "parent": null,
+     "decision": "baseline",
+     "reason": null,
+     "next_version": "v1",
+     "changed_files": [],
+     "cpp_changed_lines": 0,
+     "round_matches": [
+      {
+       "match_number": 1,
+       "opponent": "PylonPuller",
+       "version": "v1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 74.51,
+       "seconds": 512
+      },
+      {
+       "match_number": 2,
+       "opponent": "PylonPuller",
+       "version": "v1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 84.24,
+       "seconds": 862
+      },
+      {
+       "match_number": 3,
+       "opponent": "PylonPuller",
+       "version": "v1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 83.47,
+       "seconds": 1082
+      },
+      {
+       "match_number": 4,
+       "opponent": "Steamhammer",
+       "version": "v1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.53,
+       "seconds": 602
+      },
+      {
+       "match_number": 5,
+       "opponent": "Steamhammer",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 42.29,
+       "seconds": 494
+      },
+      {
+       "match_number": 6,
+       "opponent": "Steamhammer",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 37.38,
+       "seconds": 484
+      },
+      {
+       "match_number": 7,
+       "opponent": "HladHammer",
+       "version": "v1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.13,
+       "seconds": 619
+      },
+      {
+       "match_number": 8,
+       "opponent": "HladHammer",
+       "version": "v1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.2,
+       "seconds": 599
+      },
+      {
+       "match_number": 9,
+       "opponent": "HladHammer",
+       "version": "v1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 87.64,
+       "seconds": 1105
+      },
+      {
+       "match_number": 10,
+       "opponent": "BananaBrain",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 46.29,
+       "seconds": 469
+      },
+      {
+       "match_number": 11,
+       "opponent": "BananaBrain",
+       "version": "v1",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 44.98,
+       "seconds": 534
+      },
+      {
+       "match_number": 12,
+       "opponent": "BananaBrain",
+       "version": "v1",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 55.43,
+       "seconds": 599
+      }
+     ],
+     "match_number": 12,
+     "opponent": "BananaBrain",
+     "map": "Destination",
+     "version": "v1",
+     "result": "loss",
+     "end": "natural",
+     "frame": 14262,
+     "seconds": 599,
+     "l0_score": 55.43,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "d-r01-m12-v1-bananabrain-loss",
+     "file": "reps/d-r01-m12-v1-bananabrain-loss.rep",
+     "bytes": 348888,
+     "sha256": "9238561a28f837c84348d06b3420e018cf260eb4f272246e14018e7cc4cc363c",
+     "actions": 3
+    },
+    {
+     "round": 2,
+     "tested": "c1",
+     "parent": "v1",
+     "decision": "rejected",
+     "reason": "regression_on_PylonPuller",
+     "next_version": "v1",
+     "changed_files": [
+      "MacroBot.cpp",
+      "build_config.json",
+      "strategy.md"
+     ],
+     "cpp_changed_lines": 12,
+     "round_matches": [
+      {
+       "match_number": 13,
+       "opponent": "PylonPuller",
+       "version": "c1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 40.83,
+       "seconds": 514
+      },
+      {
+       "match_number": 14,
+       "opponent": "Steamhammer",
+       "version": "c1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 80.14,
+       "seconds": 582
+      },
+      {
+       "match_number": 15,
+       "opponent": "HladHammer",
+       "version": "c1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.82,
+       "seconds": 1057
+      },
+      {
+       "match_number": 16,
+       "opponent": "BananaBrain",
+       "version": "c1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 77.16,
+       "seconds": 1114
+      },
+      {
+       "match_number": 17,
+       "opponent": "PylonPuller",
+       "version": "c1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 83.38,
+       "seconds": 690
+      },
+      {
+       "match_number": 18,
+       "opponent": "PylonPuller",
+       "version": "c1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 48.04,
+       "seconds": 580
+      },
+      {
+       "match_number": 19,
+       "opponent": "Steamhammer",
+       "version": "c1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.48,
+       "seconds": 717
+      },
+      {
+       "match_number": 20,
+       "opponent": "Steamhammer",
+       "version": "c1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 91.57,
+       "seconds": 1064
+      },
+      {
+       "match_number": 21,
+       "opponent": "HladHammer",
+       "version": "c1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 87.7,
+       "seconds": 1052
+      },
+      {
+       "match_number": 22,
+       "opponent": "HladHammer",
+       "version": "c1",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 83.42,
+       "seconds": 1512
+      },
+      {
+       "match_number": 23,
+       "opponent": "BananaBrain",
+       "version": "c1",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 46.83,
+       "seconds": 592
+      },
+      {
+       "match_number": 24,
+       "opponent": "BananaBrain",
+       "version": "c1",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 42.64,
+       "seconds": 546
+      }
+     ],
+     "match_number": 20,
+     "opponent": "Steamhammer",
+     "map": "Destination",
+     "version": "c1",
+     "result": "win",
+     "end": "natural",
+     "frame": 25329,
+     "seconds": 1064,
+     "l0_score": 91.57,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "d-r02-m20-c1-steamhammer-win",
+     "file": "reps/d-r02-m20-c1-steamhammer-win.rep",
+     "bytes": 343635,
+     "sha256": "d0f31f4a2b745fad245ef2d12ebe731846e251af14d2e9cca6c2f70717603b5f",
+     "actions": 13
+    },
+    {
+     "round": 2,
+     "tested": "c1",
+     "parent": "v1",
+     "decision": "rejected",
+     "reason": "regression_on_PylonPuller",
+     "next_version": "v1",
+     "changed_files": [
+      "MacroBot.cpp",
+      "build_config.json",
+      "strategy.md"
+     ],
+     "cpp_changed_lines": 12,
+     "round_matches": [
+      {
+       "match_number": 13,
+       "opponent": "PylonPuller",
+       "version": "c1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 40.83,
+       "seconds": 514
+      },
+      {
+       "match_number": 14,
+       "opponent": "Steamhammer",
+       "version": "c1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 80.14,
+       "seconds": 582
+      },
+      {
+       "match_number": 15,
+       "opponent": "HladHammer",
+       "version": "c1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.82,
+       "seconds": 1057
+      },
+      {
+       "match_number": 16,
+       "opponent": "BananaBrain",
+       "version": "c1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 77.16,
+       "seconds": 1114
+      },
+      {
+       "match_number": 17,
+       "opponent": "PylonPuller",
+       "version": "c1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 83.38,
+       "seconds": 690
+      },
+      {
+       "match_number": 18,
+       "opponent": "PylonPuller",
+       "version": "c1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 48.04,
+       "seconds": 580
+      },
+      {
+       "match_number": 19,
+       "opponent": "Steamhammer",
+       "version": "c1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.48,
+       "seconds": 717
+      },
+      {
+       "match_number": 20,
+       "opponent": "Steamhammer",
+       "version": "c1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 91.57,
+       "seconds": 1064
+      },
+      {
+       "match_number": 21,
+       "opponent": "HladHammer",
+       "version": "c1",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 87.7,
+       "seconds": 1052
+      },
+      {
+       "match_number": 22,
+       "opponent": "HladHammer",
+       "version": "c1",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 83.42,
+       "seconds": 1512
+      },
+      {
+       "match_number": 23,
+       "opponent": "BananaBrain",
+       "version": "c1",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 46.83,
+       "seconds": 592
+      },
+      {
+       "match_number": 24,
+       "opponent": "BananaBrain",
+       "version": "c1",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 42.64,
+       "seconds": 546
+      }
+     ],
+     "match_number": 22,
+     "opponent": "HladHammer",
+     "map": "Destination",
+     "version": "c1",
+     "result": "draw",
+     "end": "max_frames",
+     "frame": 36003,
+     "seconds": 1512,
+     "l0_score": 83.42,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "d-r02-m22-c1-hladhammer-draw",
+     "file": "reps/d-r02-m22-c1-hladhammer-draw.rep",
+     "bytes": 482239,
+     "sha256": "729ed9d4dd67f44194e2d609c4aa76220799294ecd2083a3b0c93c2e5ce00cc9",
+     "actions": 11
+    },
+    {
+     "round": 3,
+     "tested": "c2",
+     "parent": "v1",
+     "decision": "rejected",
+     "reason": "screen_rejected",
+     "next_version": "v1",
+     "changed_files": [
+      "MacroBot.cpp",
+      "build_config.json"
+     ],
+     "cpp_changed_lines": 4,
+     "round_matches": [
+      {
+       "match_number": 25,
+       "opponent": "PylonPuller",
+       "version": "c2",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 82.92,
+       "seconds": 1479
+      },
+      {
+       "match_number": 26,
+       "opponent": "Steamhammer",
+       "version": "c2",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 64.46,
+       "seconds": 928
+      },
+      {
+       "match_number": 27,
+       "opponent": "HladHammer",
+       "version": "c2",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 5.34,
+       "seconds": 308
+      },
+      {
+       "match_number": 28,
+       "opponent": "BananaBrain",
+       "version": "c2",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 40.31,
+       "seconds": 509
+      }
+     ],
+     "match_number": 25,
+     "opponent": "PylonPuller",
+     "map": "Destination",
+     "version": "c2",
+     "result": "win",
+     "end": "natural",
+     "frame": 35218,
+     "seconds": 1479,
+     "l0_score": 82.92,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "d-r03-m25-c2-pylonpuller-win",
+     "file": "reps/d-r03-m25-c2-pylonpuller-win.rep",
+     "bytes": 169775,
+     "sha256": "127bc3fa15fc966c9adb8a6004e7b9a206afa3345a605e4ad69b556c69886138",
+     "actions": 14
+    },
+    {
+     "round": 3,
+     "tested": "c2",
+     "parent": "v1",
+     "decision": "rejected",
+     "reason": "screen_rejected",
+     "next_version": "v1",
+     "changed_files": [
+      "MacroBot.cpp",
+      "build_config.json"
+     ],
+     "cpp_changed_lines": 4,
+     "round_matches": [
+      {
+       "match_number": 25,
+       "opponent": "PylonPuller",
+       "version": "c2",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 82.92,
+       "seconds": 1479
+      },
+      {
+       "match_number": 26,
+       "opponent": "Steamhammer",
+       "version": "c2",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 64.46,
+       "seconds": 928
+      },
+      {
+       "match_number": 27,
+       "opponent": "HladHammer",
+       "version": "c2",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 5.34,
+       "seconds": 308
+      },
+      {
+       "match_number": 28,
+       "opponent": "BananaBrain",
+       "version": "c2",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 40.31,
+       "seconds": 509
+      }
+     ],
+     "match_number": 26,
+     "opponent": "Steamhammer",
+     "map": "Destination",
+     "version": "c2",
+     "result": "loss",
+     "end": "stalemate_one_army_or_less",
+     "frame": 22085,
+     "seconds": 928,
+     "l0_score": 64.46,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "d-r03-m26-c2-steamhammer-loss",
+     "file": "reps/d-r03-m26-c2-steamhammer-loss.rep",
+     "bytes": 325220,
+     "sha256": "46e5d4a714d2de8d741e66b8c005746aa979aa3c073c5d2dd155e38b58cf7170",
+     "actions": 9
+    },
+    {
+     "round": 4,
+     "tested": "c3",
+     "parent": "v1",
+     "decision": "rejected",
+     "reason": "posterior_rejected",
+     "next_version": "v1",
+     "changed_files": [
+      "MacroBot.cpp",
+      "build_config.json",
+      "strategy.md"
+     ],
+     "cpp_changed_lines": 22,
+     "round_matches": [
+      {
+       "match_number": 29,
+       "opponent": "PylonPuller",
+       "version": "c3",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.97,
+       "seconds": 922
+      },
+      {
+       "match_number": 30,
+       "opponent": "Steamhammer",
+       "version": "c3",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 56.03,
+       "seconds": 611
+      },
+      {
+       "match_number": 31,
+       "opponent": "HladHammer",
+       "version": "c3",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 91.06,
+       "seconds": 927
+      },
+      {
+       "match_number": 32,
+       "opponent": "BananaBrain",
+       "version": "c3",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 55.77,
+       "seconds": 796
+      },
+      {
+       "match_number": 33,
+       "opponent": "PylonPuller",
+       "version": "c3",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 91.67,
+       "seconds": 951
+      },
+      {
+       "match_number": 34,
+       "opponent": "PylonPuller",
+       "version": "c3",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 84.12,
+       "seconds": 689
+      },
+      {
+       "match_number": 35,
+       "opponent": "Steamhammer",
+       "version": "c3",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 60.48,
+       "seconds": 721
+      },
+      {
+       "match_number": 36,
+       "opponent": "Steamhammer",
+       "version": "c3",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 84.67,
+       "seconds": 1512
+      },
+      {
+       "match_number": 37,
+       "opponent": "HladHammer",
+       "version": "c3",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 81.35,
+       "seconds": 566
+      },
+      {
+       "match_number": 38,
+       "opponent": "HladHammer",
+       "version": "c3",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.71,
+       "seconds": 952
+      },
+      {
+       "match_number": 39,
+       "opponent": "BananaBrain",
+       "version": "c3",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 53.19,
+       "seconds": 633
+      },
+      {
+       "match_number": 40,
+       "opponent": "BananaBrain",
+       "version": "c3",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 46.04,
+       "seconds": 670
+      }
+     ],
+     "match_number": 33,
+     "opponent": "PylonPuller",
+     "map": "Destination",
+     "version": "c3",
+     "result": "win",
+     "end": "natural",
+     "frame": 22632,
+     "seconds": 951,
+     "l0_score": 91.67,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "d-r04-m33-c3-pylonpuller-win",
+     "file": "reps/d-r04-m33-c3-pylonpuller-win.rep",
+     "bytes": 158698,
+     "sha256": "09862e301bed69352a6a68823c688b2c019b3c2d9953731c98d4e71da0f73c2f",
+     "actions": 7
+    },
+    {
+     "round": 4,
+     "tested": "c3",
+     "parent": "v1",
+     "decision": "rejected",
+     "reason": "posterior_rejected",
+     "next_version": "v1",
+     "changed_files": [
+      "MacroBot.cpp",
+      "build_config.json",
+      "strategy.md"
+     ],
+     "cpp_changed_lines": 22,
+     "round_matches": [
+      {
+       "match_number": 29,
+       "opponent": "PylonPuller",
+       "version": "c3",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.97,
+       "seconds": 922
+      },
+      {
+       "match_number": 30,
+       "opponent": "Steamhammer",
+       "version": "c3",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 56.03,
+       "seconds": 611
+      },
+      {
+       "match_number": 31,
+       "opponent": "HladHammer",
+       "version": "c3",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 91.06,
+       "seconds": 927
+      },
+      {
+       "match_number": 32,
+       "opponent": "BananaBrain",
+       "version": "c3",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 55.77,
+       "seconds": 796
+      },
+      {
+       "match_number": 33,
+       "opponent": "PylonPuller",
+       "version": "c3",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 91.67,
+       "seconds": 951
+      },
+      {
+       "match_number": 34,
+       "opponent": "PylonPuller",
+       "version": "c3",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 84.12,
+       "seconds": 689
+      },
+      {
+       "match_number": 35,
+       "opponent": "Steamhammer",
+       "version": "c3",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 60.48,
+       "seconds": 721
+      },
+      {
+       "match_number": 36,
+       "opponent": "Steamhammer",
+       "version": "c3",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 84.67,
+       "seconds": 1512
+      },
+      {
+       "match_number": 37,
+       "opponent": "HladHammer",
+       "version": "c3",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 81.35,
+       "seconds": 566
+      },
+      {
+       "match_number": 38,
+       "opponent": "HladHammer",
+       "version": "c3",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.71,
+       "seconds": 952
+      },
+      {
+       "match_number": 39,
+       "opponent": "BananaBrain",
+       "version": "c3",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 53.19,
+       "seconds": 633
+      },
+      {
+       "match_number": 40,
+       "opponent": "BananaBrain",
+       "version": "c3",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 46.04,
+       "seconds": 670
+      }
+     ],
+     "match_number": 36,
+     "opponent": "Steamhammer",
+     "map": "Destination",
+     "version": "c3",
+     "result": "draw",
+     "end": "max_frames",
+     "frame": 36005,
+     "seconds": 1512,
+     "l0_score": 84.67,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "d-r04-m36-c3-steamhammer-draw",
+     "file": "reps/d-r04-m36-c3-steamhammer-draw.rep",
+     "bytes": 410686,
+     "sha256": "46df49b1195a64a282be91aa9fed21124e0583bf03f293f9b02e784b0553b7bf",
+     "actions": 13
+    },
+    {
+     "round": 5,
+     "tested": "c4",
+     "parent": "v1",
+     "decision": "rejected",
+     "reason": "regression_on_HladHammer",
+     "next_version": "v1",
+     "changed_files": [
+      "observer.py",
+      "rules.py",
+      "strategy.md"
+     ],
+     "cpp_changed_lines": 0,
+     "round_matches": [
+      {
+       "match_number": 41,
+       "opponent": "PylonPuller",
+       "version": "c4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.5,
+       "seconds": 991
+      },
+      {
+       "match_number": 42,
+       "opponent": "Steamhammer",
+       "version": "c4",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 92.73,
+       "seconds": 1512
+      },
+      {
+       "match_number": 43,
+       "opponent": "HladHammer",
+       "version": "c4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 87.87,
+       "seconds": 775
+      },
+      {
+       "match_number": 44,
+       "opponent": "BananaBrain",
+       "version": "c4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 62.96,
+       "seconds": 721
+      },
+      {
+       "match_number": 45,
+       "opponent": "PylonPuller",
+       "version": "c4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 93.05,
+       "seconds": 871
+      },
+      {
+       "match_number": 46,
+       "opponent": "PylonPuller",
+       "version": "c4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 87.69,
+       "seconds": 895
+      },
+      {
+       "match_number": 47,
+       "opponent": "Steamhammer",
+       "version": "c4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 76.27,
+       "seconds": 1008
+      },
+      {
+       "match_number": 48,
+       "opponent": "Steamhammer",
+       "version": "c4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 50.26,
+       "seconds": 580
+      },
+      {
+       "match_number": 49,
+       "opponent": "HladHammer",
+       "version": "c4",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 69.65,
+       "seconds": 1124
+      },
+      {
+       "match_number": 50,
+       "opponent": "HladHammer",
+       "version": "c4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 68.81,
+       "seconds": 1260
+      },
+      {
+       "match_number": 51,
+       "opponent": "BananaBrain",
+       "version": "c4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 64.82,
+       "seconds": 750
+      },
+      {
+       "match_number": 52,
+       "opponent": "BananaBrain",
+       "version": "c4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 62.1,
+       "seconds": 953
+      }
+     ],
+     "match_number": 45,
+     "opponent": "PylonPuller",
+     "map": "Destination",
+     "version": "c4",
+     "result": "win",
+     "end": "natural",
+     "frame": 20741,
+     "seconds": 871,
+     "l0_score": 93.05,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "d-r05-m45-c4-pylonpuller-win",
+     "file": "reps/d-r05-m45-c4-pylonpuller-win.rep",
+     "bytes": 138824,
+     "sha256": "aa021684dd660dbf58e5cd8a0ebc9b21af9b2c5ccab8992668acc6d2242c34b8",
+     "actions": 7
+    },
+    {
+     "round": 5,
+     "tested": "c4",
+     "parent": "v1",
+     "decision": "rejected",
+     "reason": "regression_on_HladHammer",
+     "next_version": "v1",
+     "changed_files": [
+      "observer.py",
+      "rules.py",
+      "strategy.md"
+     ],
+     "cpp_changed_lines": 0,
+     "round_matches": [
+      {
+       "match_number": 41,
+       "opponent": "PylonPuller",
+       "version": "c4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.5,
+       "seconds": 991
+      },
+      {
+       "match_number": 42,
+       "opponent": "Steamhammer",
+       "version": "c4",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 92.73,
+       "seconds": 1512
+      },
+      {
+       "match_number": 43,
+       "opponent": "HladHammer",
+       "version": "c4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 87.87,
+       "seconds": 775
+      },
+      {
+       "match_number": 44,
+       "opponent": "BananaBrain",
+       "version": "c4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 62.96,
+       "seconds": 721
+      },
+      {
+       "match_number": 45,
+       "opponent": "PylonPuller",
+       "version": "c4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 93.05,
+       "seconds": 871
+      },
+      {
+       "match_number": 46,
+       "opponent": "PylonPuller",
+       "version": "c4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 87.69,
+       "seconds": 895
+      },
+      {
+       "match_number": 47,
+       "opponent": "Steamhammer",
+       "version": "c4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 76.27,
+       "seconds": 1008
+      },
+      {
+       "match_number": 48,
+       "opponent": "Steamhammer",
+       "version": "c4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 50.26,
+       "seconds": 580
+      },
+      {
+       "match_number": 49,
+       "opponent": "HladHammer",
+       "version": "c4",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 69.65,
+       "seconds": 1124
+      },
+      {
+       "match_number": 50,
+       "opponent": "HladHammer",
+       "version": "c4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 68.81,
+       "seconds": 1260
+      },
+      {
+       "match_number": 51,
+       "opponent": "BananaBrain",
+       "version": "c4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 64.82,
+       "seconds": 750
+      },
+      {
+       "match_number": 52,
+       "opponent": "BananaBrain",
+       "version": "c4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 62.1,
+       "seconds": 953
+      }
+     ],
+     "match_number": 42,
+     "opponent": "Steamhammer",
+     "map": "Destination",
+     "version": "c4",
+     "result": "draw",
+     "end": "max_frames",
+     "frame": 36005,
+     "seconds": 1512,
+     "l0_score": 92.73,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "d-r05-m42-c4-steamhammer-draw",
+     "file": "reps/d-r05-m42-c4-steamhammer-draw.rep",
+     "bytes": 414425,
+     "sha256": "06becefbe7db2ed20d942995b69ea9944a5bdeee3b4e3bfba8de47c5ff35a995",
+     "actions": 5
+    },
+    {
+     "round": 6,
+     "tested": "c5",
+     "parent": "v1",
+     "decision": "rejected",
+     "reason": "posterior_futile",
+     "next_version": "v1",
+     "changed_files": [
+      "MacroBot.cpp",
+      "strategy.md"
+     ],
+     "cpp_changed_lines": 8,
+     "round_matches": [
+      {
+       "match_number": 53,
+       "opponent": "PylonPuller",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.97,
+       "seconds": 663
+      },
+      {
+       "match_number": 54,
+       "opponent": "Steamhammer",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 68.12,
+       "seconds": 1053
+      },
+      {
+       "match_number": 55,
+       "opponent": "HladHammer",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 84.56,
+       "seconds": 1152
+      },
+      {
+       "match_number": 56,
+       "opponent": "BananaBrain",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 50.9,
+       "seconds": 625
+      },
+      {
+       "match_number": 57,
+       "opponent": "PylonPuller",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 41.64,
+       "seconds": 519
+      },
+      {
+       "match_number": 58,
+       "opponent": "PylonPuller",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.76,
+       "seconds": 931
+      },
+      {
+       "match_number": 59,
+       "opponent": "Steamhammer",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 89.31,
+       "seconds": 813
+      },
+      {
+       "match_number": 60,
+       "opponent": "Steamhammer",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 89.82,
+       "seconds": 650
+      },
+      {
+       "match_number": 61,
+       "opponent": "HladHammer",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.73,
+       "seconds": 849
+      },
+      {
+       "match_number": 62,
+       "opponent": "HladHammer",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 74.09,
+       "seconds": 543
+      },
+      {
+       "match_number": 63,
+       "opponent": "BananaBrain",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 69.29,
+       "seconds": 822
+      },
+      {
+       "match_number": 64,
+       "opponent": "BananaBrain",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 69.21,
+       "seconds": 807
+      },
+      {
+       "match_number": 65,
+       "opponent": "PylonPuller",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 91.05,
+       "seconds": 965
+      },
+      {
+       "match_number": 66,
+       "opponent": "PylonPuller",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 80.97,
+       "seconds": 768
+      },
+      {
+       "match_number": 67,
+       "opponent": "PylonPuller",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 55.82,
+       "seconds": 731
+      },
+      {
+       "match_number": 68,
+       "opponent": "Steamhammer",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 62.13,
+       "seconds": 761
+      }
+     ],
+     "match_number": 65,
+     "opponent": "PylonPuller",
+     "map": "Destination",
+     "version": "c5",
+     "result": "win",
+     "end": "natural",
+     "frame": 22973,
+     "seconds": 965,
+     "l0_score": 91.05,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "d-r06-m65-c5-pylonpuller-win",
+     "file": "reps/d-r06-m65-c5-pylonpuller-win.rep",
+     "bytes": 166775,
+     "sha256": "2042cd037a2d75bbc60e6a3e397053f7bdbc6b8392eef901af516d005de0ec4d",
+     "actions": 7
+    },
+    {
+     "round": 6,
+     "tested": "c5",
+     "parent": "v1",
+     "decision": "rejected",
+     "reason": "posterior_futile",
+     "next_version": "v1",
+     "changed_files": [
+      "MacroBot.cpp",
+      "strategy.md"
+     ],
+     "cpp_changed_lines": 8,
+     "round_matches": [
+      {
+       "match_number": 53,
+       "opponent": "PylonPuller",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.97,
+       "seconds": 663
+      },
+      {
+       "match_number": 54,
+       "opponent": "Steamhammer",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 68.12,
+       "seconds": 1053
+      },
+      {
+       "match_number": 55,
+       "opponent": "HladHammer",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 84.56,
+       "seconds": 1152
+      },
+      {
+       "match_number": 56,
+       "opponent": "BananaBrain",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 50.9,
+       "seconds": 625
+      },
+      {
+       "match_number": 57,
+       "opponent": "PylonPuller",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 41.64,
+       "seconds": 519
+      },
+      {
+       "match_number": 58,
+       "opponent": "PylonPuller",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.76,
+       "seconds": 931
+      },
+      {
+       "match_number": 59,
+       "opponent": "Steamhammer",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 89.31,
+       "seconds": 813
+      },
+      {
+       "match_number": 60,
+       "opponent": "Steamhammer",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 89.82,
+       "seconds": 650
+      },
+      {
+       "match_number": 61,
+       "opponent": "HladHammer",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.73,
+       "seconds": 849
+      },
+      {
+       "match_number": 62,
+       "opponent": "HladHammer",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 74.09,
+       "seconds": 543
+      },
+      {
+       "match_number": 63,
+       "opponent": "BananaBrain",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 69.29,
+       "seconds": 822
+      },
+      {
+       "match_number": 64,
+       "opponent": "BananaBrain",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 69.21,
+       "seconds": 807
+      },
+      {
+       "match_number": 65,
+       "opponent": "PylonPuller",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 91.05,
+       "seconds": 965
+      },
+      {
+       "match_number": 66,
+       "opponent": "PylonPuller",
+       "version": "c5",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 80.97,
+       "seconds": 768
+      },
+      {
+       "match_number": 67,
+       "opponent": "PylonPuller",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 55.82,
+       "seconds": 731
+      },
+      {
+       "match_number": 68,
+       "opponent": "Steamhammer",
+       "version": "c5",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 62.13,
+       "seconds": 761
+      }
+     ],
+     "match_number": 63,
+     "opponent": "BananaBrain",
+     "map": "Destination",
+     "version": "c5",
+     "result": "loss",
+     "end": "stalemate_zero_units",
+     "frame": 19563,
+     "seconds": 822,
+     "l0_score": 69.29,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "d-r06-m63-c5-bananabrain-loss",
+     "file": "reps/d-r06-m63-c5-bananabrain-loss.rep",
+     "bytes": 425514,
+     "sha256": "e61469dffda8f5343745e4b7735662b519502c0d532a13446c0f475796084e79",
+     "actions": 3
+    },
+    {
+     "round": 7,
+     "tested": "c6",
+     "parent": "v1",
+     "decision": "stopped",
+     "reason": null,
+     "next_version": "v1",
+     "changed_files": [
+      "MacroBot.cpp",
+      "strategy.md",
+      "tools.py"
+     ],
+     "cpp_changed_lines": 11,
+     "round_matches": [
+      {
+       "match_number": 69,
+       "opponent": "PylonPuller",
+       "version": "c6",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.32,
+       "seconds": 958
+      },
+      {
+       "match_number": 70,
+       "opponent": "Steamhammer",
+       "version": "c6",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 90.86,
+       "seconds": 815
+      },
+      {
+       "match_number": 71,
+       "opponent": "HladHammer",
+       "version": "c6",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 91.7,
+       "seconds": 704
+      },
+      {
+       "match_number": 72,
+       "opponent": "BananaBrain",
+       "version": "c6",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 49.55,
+       "seconds": 539
+      },
+      {
+       "match_number": 73,
+       "opponent": "PylonPuller",
+       "version": "c6",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 61.13,
+       "seconds": 756
+      },
+      {
+       "match_number": 74,
+       "opponent": "PylonPuller",
+       "version": "c6",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 52.45,
+       "seconds": 665
+      },
+      {
+       "match_number": 75,
+       "opponent": "Steamhammer",
+       "version": "c6",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 68.99,
+       "seconds": 958
+      },
+      {
+       "match_number": 76,
+       "opponent": "Steamhammer",
+       "version": "c6",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 57.29,
+       "seconds": 544
+      },
+      {
+       "match_number": 77,
+       "opponent": "HladHammer",
+       "version": "c6",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.29,
+       "seconds": 1161
+      },
+      {
+       "match_number": 78,
+       "opponent": "HladHammer",
+       "version": "c6",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 83.79,
+       "seconds": 1345
+      },
+      {
+       "match_number": 79,
+       "opponent": "BananaBrain",
+       "version": "c6",
+       "result": "draw",
+       "end": "manual_stop",
+       "l0_score": 34.03,
+       "seconds": 309
+      },
+      {
+       "match_number": 80,
+       "opponent": "BananaBrain",
+       "version": "c6",
+       "result": "draw",
+       "end": "manual_stop",
+       "l0_score": 27.57,
+       "seconds": 309
+      }
+     ],
+     "match_number": 71,
+     "opponent": "HladHammer",
+     "map": "Destination",
+     "version": "c6",
+     "result": "win",
+     "end": "natural",
+     "frame": 16773,
+     "seconds": 704,
+     "l0_score": 91.7,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "d-r07-m71-c6-hladhammer-win",
+     "file": "reps/d-r07-m71-c6-hladhammer-win.rep",
+     "bytes": 128132,
+     "sha256": "ef021a5e007da14410b09f576ce65771674e96b21e9b031522e18684940232ce",
+     "actions": 5
+    },
+    {
+     "round": 7,
+     "tested": "c6",
+     "parent": "v1",
+     "decision": "stopped",
+     "reason": null,
+     "next_version": "v1",
+     "changed_files": [
+      "MacroBot.cpp",
+      "strategy.md",
+      "tools.py"
+     ],
+     "cpp_changed_lines": 11,
+     "round_matches": [
+      {
+       "match_number": 69,
+       "opponent": "PylonPuller",
+       "version": "c6",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 88.32,
+       "seconds": 958
+      },
+      {
+       "match_number": 70,
+       "opponent": "Steamhammer",
+       "version": "c6",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 90.86,
+       "seconds": 815
+      },
+      {
+       "match_number": 71,
+       "opponent": "HladHammer",
+       "version": "c6",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 91.7,
+       "seconds": 704
+      },
+      {
+       "match_number": 72,
+       "opponent": "BananaBrain",
+       "version": "c6",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 49.55,
+       "seconds": 539
+      },
+      {
+       "match_number": 73,
+       "opponent": "PylonPuller",
+       "version": "c6",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 61.13,
+       "seconds": 756
+      },
+      {
+       "match_number": 74,
+       "opponent": "PylonPuller",
+       "version": "c6",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 52.45,
+       "seconds": 665
+      },
+      {
+       "match_number": 75,
+       "opponent": "Steamhammer",
+       "version": "c6",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 68.99,
+       "seconds": 958
+      },
+      {
+       "match_number": 76,
+       "opponent": "Steamhammer",
+       "version": "c6",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 57.29,
+       "seconds": 544
+      },
+      {
+       "match_number": 77,
+       "opponent": "HladHammer",
+       "version": "c6",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 85.29,
+       "seconds": 1161
+      },
+      {
+       "match_number": 78,
+       "opponent": "HladHammer",
+       "version": "c6",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 83.79,
+       "seconds": 1345
+      },
+      {
+       "match_number": 79,
+       "opponent": "BananaBrain",
+       "version": "c6",
+       "result": "draw",
+       "end": "manual_stop",
+       "l0_score": 34.03,
+       "seconds": 309
+      },
+      {
+       "match_number": 80,
+       "opponent": "BananaBrain",
+       "version": "c6",
+       "result": "draw",
+       "end": "manual_stop",
+       "l0_score": 27.57,
+       "seconds": 309
+      }
+     ],
+     "match_number": 75,
+     "opponent": "Steamhammer",
+     "map": "Destination",
+     "version": "c6",
+     "result": "loss",
+     "end": "stalemate_zero_units",
+     "frame": 22802,
+     "seconds": 958,
+     "l0_score": 68.99,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "d-r07-m75-c6-steamhammer-loss",
+     "file": "reps/d-r07-m75-c6-steamhammer-loss.rep",
+     "bytes": 342232,
+     "sha256": "1e244e73730c0f32e803bbc18aa70460968740cf3fa538493beb28f4368e7224",
+     "actions": 10
+    }
+   ]
+  },
+  {
+   "id": "e",
+   "kind": "benchmarks",
+   "command_mode": "tool_bus",
+   "groups": 3,
+   "total_matches": 18,
+   "map": "Destination",
+   "opponents": [
+    "Steamhammer",
+    "BananaBrain",
+    "McRave"
+   ],
+   "live_model": "claude-opus-5-5",
+   "review_model": null,
+   "items": [
+    {
+     "group": "llm-on",
+     "llm_disabled": false,
+     "tested": "v4",
+     "round_matches": [
+      {
+       "match_number": 1,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.49,
+       "seconds": 1389
+      },
+      {
+       "match_number": 2,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 49.3,
+       "seconds": 534
+      },
+      {
+       "match_number": 3,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 59.89,
+       "seconds": 842
+      },
+      {
+       "match_number": 4,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 63.74,
+       "seconds": 686
+      },
+      {
+       "match_number": 5,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 38.91,
+       "seconds": 504
+      },
+      {
+       "match_number": 6,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 63.53,
+       "seconds": 918
+      }
+     ],
+     "match_number": 1,
+     "opponent": "Steamhammer",
+     "map": "Destination",
+     "version": "v4",
+     "result": "win",
+     "end": "natural",
+     "frame": 33079,
+     "seconds": 1389,
+     "l0_score": 86.49,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "e-llm-on-m1-v4-steamhammer-win",
+     "file": "reps/e-llm-on-m1-v4-steamhammer-win.rep",
+     "bytes": 351531,
+     "sha256": "0917584ee1bbb42cbf86aa9cd0e58e567481d0d2465d384edee76c794048ec60",
+     "actions": 9
+    },
+    {
+     "group": "llm-on",
+     "llm_disabled": false,
+     "tested": "v4",
+     "round_matches": [
+      {
+       "match_number": 1,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.49,
+       "seconds": 1389
+      },
+      {
+       "match_number": 2,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 49.3,
+       "seconds": 534
+      },
+      {
+       "match_number": 3,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 59.89,
+       "seconds": 842
+      },
+      {
+       "match_number": 4,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 63.74,
+       "seconds": 686
+      },
+      {
+       "match_number": 5,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 38.91,
+       "seconds": 504
+      },
+      {
+       "match_number": 6,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 63.53,
+       "seconds": 918
+      }
+     ],
+     "match_number": 2,
+     "opponent": "BananaBrain",
+     "map": "Destination",
+     "version": "v4",
+     "result": "loss",
+     "end": "stalemate_one_army_or_less",
+     "frame": 12723,
+     "seconds": 534,
+     "l0_score": 49.3,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "e-llm-on-m2-v4-bananabrain-loss",
+     "file": "reps/e-llm-on-m2-v4-bananabrain-loss.rep",
+     "bytes": 183632,
+     "sha256": "96dc0b9401e0b6f65271db1afb239b918947ad5493877ccde77e1ecb099fe496",
+     "actions": 4
+    },
+    {
+     "group": "llm-on",
+     "llm_disabled": false,
+     "tested": "v4",
+     "round_matches": [
+      {
+       "match_number": 1,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.49,
+       "seconds": 1389
+      },
+      {
+       "match_number": 2,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 49.3,
+       "seconds": 534
+      },
+      {
+       "match_number": 3,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 59.89,
+       "seconds": 842
+      },
+      {
+       "match_number": 4,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 63.74,
+       "seconds": 686
+      },
+      {
+       "match_number": 5,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 38.91,
+       "seconds": 504
+      },
+      {
+       "match_number": 6,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 63.53,
+       "seconds": 918
+      }
+     ],
+     "match_number": 3,
+     "opponent": "Steamhammer",
+     "map": "Destination",
+     "version": "v4",
+     "result": "loss",
+     "end": "stalemate_zero_units",
+     "frame": 20044,
+     "seconds": 842,
+     "l0_score": 59.89,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "e-llm-on-m3-v4-steamhammer-loss",
+     "file": "reps/e-llm-on-m3-v4-steamhammer-loss.rep",
+     "bytes": 270054,
+     "sha256": "e0486921c18ff6e28bfb2f7a95dd6291cc91afab40fe3bd7073cc5c96b6e168e",
+     "actions": 10
+    },
+    {
+     "group": "llm-on",
+     "llm_disabled": false,
+     "tested": "v4",
+     "round_matches": [
+      {
+       "match_number": 1,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.49,
+       "seconds": 1389
+      },
+      {
+       "match_number": 2,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 49.3,
+       "seconds": 534
+      },
+      {
+       "match_number": 3,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 59.89,
+       "seconds": 842
+      },
+      {
+       "match_number": 4,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 63.74,
+       "seconds": 686
+      },
+      {
+       "match_number": 5,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 38.91,
+       "seconds": 504
+      },
+      {
+       "match_number": 6,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 63.53,
+       "seconds": 918
+      }
+     ],
+     "match_number": 4,
+     "opponent": "BananaBrain",
+     "map": "Destination",
+     "version": "v4",
+     "result": "loss",
+     "end": "stalemate_zero_units",
+     "frame": 16325,
+     "seconds": 686,
+     "l0_score": 63.74,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "e-llm-on-m4-v4-bananabrain-loss",
+     "file": "reps/e-llm-on-m4-v4-bananabrain-loss.rep",
+     "bytes": 360376,
+     "sha256": "88c300a51e1ba6ee5a7488f08a294bda979fa870eb25608b6531ce2c5a605a7d",
+     "actions": 6
+    },
+    {
+     "group": "llm-on",
+     "llm_disabled": false,
+     "tested": "v4",
+     "round_matches": [
+      {
+       "match_number": 1,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.49,
+       "seconds": 1389
+      },
+      {
+       "match_number": 2,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 49.3,
+       "seconds": 534
+      },
+      {
+       "match_number": 3,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 59.89,
+       "seconds": 842
+      },
+      {
+       "match_number": 4,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 63.74,
+       "seconds": 686
+      },
+      {
+       "match_number": 5,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 38.91,
+       "seconds": 504
+      },
+      {
+       "match_number": 6,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 63.53,
+       "seconds": 918
+      }
+     ],
+     "match_number": 5,
+     "opponent": "Steamhammer",
+     "map": "Destination",
+     "version": "v4",
+     "result": "loss",
+     "end": "natural",
+     "frame": 11999,
+     "seconds": 504,
+     "l0_score": 38.91,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "e-llm-on-m5-v4-steamhammer-loss",
+     "file": "reps/e-llm-on-m5-v4-steamhammer-loss.rep",
+     "bytes": 117216,
+     "sha256": "ab03212fea7ff8f8f0312f33a1fb729c16df8912656e844970a000a660a17ef5",
+     "actions": 3
+    },
+    {
+     "group": "llm-on",
+     "llm_disabled": false,
+     "tested": "v4",
+     "round_matches": [
+      {
+       "match_number": 1,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 86.49,
+       "seconds": 1389
+      },
+      {
+       "match_number": 2,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 49.3,
+       "seconds": 534
+      },
+      {
+       "match_number": 3,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 59.89,
+       "seconds": 842
+      },
+      {
+       "match_number": 4,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 63.74,
+       "seconds": 686
+      },
+      {
+       "match_number": 5,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 38.91,
+       "seconds": 504
+      },
+      {
+       "match_number": 6,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 63.53,
+       "seconds": 918
+      }
+     ],
+     "match_number": 6,
+     "opponent": "BananaBrain",
+     "map": "Destination",
+     "version": "v4",
+     "result": "loss",
+     "end": "natural",
+     "frame": 21857,
+     "seconds": 918,
+     "l0_score": 63.53,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "e-llm-on-m6-v4-bananabrain-loss",
+     "file": "reps/e-llm-on-m6-v4-bananabrain-loss.rep",
+     "bytes": 594420,
+     "sha256": "05aa554ad05fbc499c7cade7f7d56d1b4a9fb3ae3ac34be38ee23e027151e2aa",
+     "actions": 10
+    },
+    {
+     "group": "llm-off",
+     "llm_disabled": true,
+     "tested": "v4",
+     "round_matches": [
+      {
+       "match_number": 1,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 90.7,
+       "seconds": 917
+      },
+      {
+       "match_number": 2,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 53.75,
+       "seconds": 585
+      },
+      {
+       "match_number": 3,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 90.48,
+       "seconds": 710
+      },
+      {
+       "match_number": 4,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 47.16,
+       "seconds": 586
+      },
+      {
+       "match_number": 5,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 24.47,
+       "seconds": 363
+      },
+      {
+       "match_number": 6,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 61.17,
+       "seconds": 711
+      }
+     ],
+     "match_number": 1,
+     "opponent": "Steamhammer",
+     "map": "Destination",
+     "version": "v4",
+     "result": "win",
+     "end": "natural",
+     "frame": 21826,
+     "seconds": 917,
+     "l0_score": 90.7,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "e-llm-off-m1-v4-steamhammer-win",
+     "file": "reps/e-llm-off-m1-v4-steamhammer-win.rep",
+     "bytes": 261940,
+     "sha256": "4932e48d8244c8f2c361af4c396a6a663fe9d5c5328113bbcf6e39cfc3a473bb",
+     "actions": 1
+    },
+    {
+     "group": "llm-off",
+     "llm_disabled": true,
+     "tested": "v4",
+     "round_matches": [
+      {
+       "match_number": 1,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 90.7,
+       "seconds": 917
+      },
+      {
+       "match_number": 2,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 53.75,
+       "seconds": 585
+      },
+      {
+       "match_number": 3,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 90.48,
+       "seconds": 710
+      },
+      {
+       "match_number": 4,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 47.16,
+       "seconds": 586
+      },
+      {
+       "match_number": 5,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 24.47,
+       "seconds": 363
+      },
+      {
+       "match_number": 6,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 61.17,
+       "seconds": 711
+      }
+     ],
+     "match_number": 2,
+     "opponent": "BananaBrain",
+     "map": "Destination",
+     "version": "v4",
+     "result": "loss",
+     "end": "stalemate_zero_units",
+     "frame": 13923,
+     "seconds": 585,
+     "l0_score": 53.75,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "e-llm-off-m2-v4-bananabrain-loss",
+     "file": "reps/e-llm-off-m2-v4-bananabrain-loss.rep",
+     "bytes": 330790,
+     "sha256": "875043a1252a0a20e93d6c7ea0ebf5bb5074937b2e89996e3620dab3a987930e",
+     "actions": 1
+    },
+    {
+     "group": "llm-off",
+     "llm_disabled": true,
+     "tested": "v4",
+     "round_matches": [
+      {
+       "match_number": 1,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 90.7,
+       "seconds": 917
+      },
+      {
+       "match_number": 2,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 53.75,
+       "seconds": 585
+      },
+      {
+       "match_number": 3,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 90.48,
+       "seconds": 710
+      },
+      {
+       "match_number": 4,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 47.16,
+       "seconds": 586
+      },
+      {
+       "match_number": 5,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 24.47,
+       "seconds": 363
+      },
+      {
+       "match_number": 6,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 61.17,
+       "seconds": 711
+      }
+     ],
+     "match_number": 3,
+     "opponent": "Steamhammer",
+     "map": "Destination",
+     "version": "v4",
+     "result": "win",
+     "end": "natural",
+     "frame": 16897,
+     "seconds": 710,
+     "l0_score": 90.48,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "e-llm-off-m3-v4-steamhammer-win",
+     "file": "reps/e-llm-off-m3-v4-steamhammer-win.rep",
+     "bytes": 180582,
+     "sha256": "603a132ab117efe464889b1af68ccd8da3e053234ef84e488927bd2030266c40",
+     "actions": 0
+    },
+    {
+     "group": "llm-off",
+     "llm_disabled": true,
+     "tested": "v4",
+     "round_matches": [
+      {
+       "match_number": 1,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 90.7,
+       "seconds": 917
+      },
+      {
+       "match_number": 2,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 53.75,
+       "seconds": 585
+      },
+      {
+       "match_number": 3,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 90.48,
+       "seconds": 710
+      },
+      {
+       "match_number": 4,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 47.16,
+       "seconds": 586
+      },
+      {
+       "match_number": 5,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 24.47,
+       "seconds": 363
+      },
+      {
+       "match_number": 6,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 61.17,
+       "seconds": 711
+      }
+     ],
+     "match_number": 4,
+     "opponent": "BananaBrain",
+     "map": "Destination",
+     "version": "v4",
+     "result": "loss",
+     "end": "natural",
+     "frame": 13952,
+     "seconds": 586,
+     "l0_score": 47.16,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "e-llm-off-m4-v4-bananabrain-loss",
+     "file": "reps/e-llm-off-m4-v4-bananabrain-loss.rep",
+     "bytes": 223398,
+     "sha256": "87591fa28016ba1d5fdd11ae6d38b214dade76789286d3dd8738765c4ba981d0",
+     "actions": 2
+    },
+    {
+     "group": "llm-off",
+     "llm_disabled": true,
+     "tested": "v4",
+     "round_matches": [
+      {
+       "match_number": 1,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 90.7,
+       "seconds": 917
+      },
+      {
+       "match_number": 2,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 53.75,
+       "seconds": 585
+      },
+      {
+       "match_number": 3,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 90.48,
+       "seconds": 710
+      },
+      {
+       "match_number": 4,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 47.16,
+       "seconds": 586
+      },
+      {
+       "match_number": 5,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 24.47,
+       "seconds": 363
+      },
+      {
+       "match_number": 6,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 61.17,
+       "seconds": 711
+      }
+     ],
+     "match_number": 5,
+     "opponent": "Steamhammer",
+     "map": "Destination",
+     "version": "v4",
+     "result": "loss",
+     "end": "stalemate_one_army_or_less",
+     "frame": 8645,
+     "seconds": 363,
+     "l0_score": 24.47,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "e-llm-off-m5-v4-steamhammer-loss",
+     "file": "reps/e-llm-off-m5-v4-steamhammer-loss.rep",
+     "bytes": 84845,
+     "sha256": "b40fb034d0a809f5c3f76592c26065466320902cee4c44a60d2df135d558a537",
+     "actions": 0
+    },
+    {
+     "group": "llm-off",
+     "llm_disabled": true,
+     "tested": "v4",
+     "round_matches": [
+      {
+       "match_number": 1,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 90.7,
+       "seconds": 917
+      },
+      {
+       "match_number": 2,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 53.75,
+       "seconds": 585
+      },
+      {
+       "match_number": 3,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "win",
+       "end": "natural",
+       "l0_score": 90.48,
+       "seconds": 710
+      },
+      {
+       "match_number": 4,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 47.16,
+       "seconds": 586
+      },
+      {
+       "match_number": 5,
+       "opponent": "Steamhammer",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 24.47,
+       "seconds": 363
+      },
+      {
+       "match_number": 6,
+       "opponent": "BananaBrain",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_one_army_or_less",
+       "l0_score": 61.17,
+       "seconds": 711
+      }
+     ],
+     "match_number": 6,
+     "opponent": "BananaBrain",
+     "map": "Destination",
+     "version": "v4",
+     "result": "loss",
+     "end": "stalemate_one_army_or_less",
+     "frame": 16922,
+     "seconds": 711,
+     "l0_score": 61.17,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "e-llm-off-m6-v4-bananabrain-loss",
+     "file": "reps/e-llm-off-m6-v4-bananabrain-loss.rep",
+     "bytes": 407319,
+     "sha256": "fe2692c2a9d3f8b2d76d4bf3cf25afe3375eec3b250e405f6a4d9813ad075951",
+     "actions": 1
+    },
+    {
+     "group": "mcrave",
+     "llm_disabled": false,
+     "tested": "v1",
+     "round_matches": [
+      {
+       "match_number": 1,
+       "opponent": "McRave",
+       "version": "v1",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 89.57,
+       "seconds": 1512
+      },
+      {
+       "match_number": 2,
+       "opponent": "McRave",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 72.91,
+       "seconds": 1119
+      },
+      {
+       "match_number": 3,
+       "opponent": "McRave",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 67.36,
+       "seconds": 837
+      },
+      {
+       "match_number": 4,
+       "opponent": "McRave",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 76.46,
+       "seconds": 1053
+      },
+      {
+       "match_number": 5,
+       "opponent": "McRave",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 77.07,
+       "seconds": 1386
+      },
+      {
+       "match_number": 6,
+       "opponent": "McRave",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 66.29,
+       "seconds": 822
+      }
+     ],
+     "match_number": 1,
+     "opponent": "McRave",
+     "map": "Destination",
+     "version": "v1",
+     "result": "draw",
+     "end": "max_frames",
+     "frame": 36003,
+     "seconds": 1512,
+     "l0_score": 89.57,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "e-mcrave-m1-v1-mcrave-draw",
+     "file": "reps/e-mcrave-m1-v1-mcrave-draw.rep",
+     "bytes": 756446,
+     "sha256": "2c22370b907d797e3b9840db44bc315e32a8e4d3af621b2b46308e84031e6d30",
+     "actions": 12
+    },
+    {
+     "group": "mcrave",
+     "llm_disabled": false,
+     "tested": "v4",
+     "round_matches": [
+      {
+       "match_number": 1,
+       "opponent": "McRave",
+       "version": "v1",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 89.57,
+       "seconds": 1512
+      },
+      {
+       "match_number": 2,
+       "opponent": "McRave",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 72.91,
+       "seconds": 1119
+      },
+      {
+       "match_number": 3,
+       "opponent": "McRave",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 67.36,
+       "seconds": 837
+      },
+      {
+       "match_number": 4,
+       "opponent": "McRave",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 76.46,
+       "seconds": 1053
+      },
+      {
+       "match_number": 5,
+       "opponent": "McRave",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 77.07,
+       "seconds": 1386
+      },
+      {
+       "match_number": 6,
+       "opponent": "McRave",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 66.29,
+       "seconds": 822
+      }
+     ],
+     "match_number": 2,
+     "opponent": "McRave",
+     "map": "Destination",
+     "version": "v4",
+     "result": "loss",
+     "end": "stalemate_zero_units",
+     "frame": 26644,
+     "seconds": 1119,
+     "l0_score": 72.91,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "e-mcrave-m2-v4-mcrave-loss",
+     "file": "reps/e-mcrave-m2-v4-mcrave-loss.rep",
+     "bytes": 1380720,
+     "sha256": "42bec26d20382379691d6fe3b31789bcea652b39bc5b00b8753e7ac1b19b1e85",
+     "actions": 15
+    },
+    {
+     "group": "mcrave",
+     "llm_disabled": false,
+     "tested": "v1",
+     "round_matches": [
+      {
+       "match_number": 1,
+       "opponent": "McRave",
+       "version": "v1",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 89.57,
+       "seconds": 1512
+      },
+      {
+       "match_number": 2,
+       "opponent": "McRave",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 72.91,
+       "seconds": 1119
+      },
+      {
+       "match_number": 3,
+       "opponent": "McRave",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 67.36,
+       "seconds": 837
+      },
+      {
+       "match_number": 4,
+       "opponent": "McRave",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 76.46,
+       "seconds": 1053
+      },
+      {
+       "match_number": 5,
+       "opponent": "McRave",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 77.07,
+       "seconds": 1386
+      },
+      {
+       "match_number": 6,
+       "opponent": "McRave",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 66.29,
+       "seconds": 822
+      }
+     ],
+     "match_number": 3,
+     "opponent": "McRave",
+     "map": "Destination",
+     "version": "v1",
+     "result": "loss",
+     "end": "stalemate_zero_units",
+     "frame": 19926,
+     "seconds": 837,
+     "l0_score": 67.36,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "e-mcrave-m3-v1-mcrave-loss",
+     "file": "reps/e-mcrave-m3-v1-mcrave-loss.rep",
+     "bytes": 527278,
+     "sha256": "a8f6825faf8710c542bcdf4bf4b58c36e72c170e621e60f26f8af19b97173b95",
+     "actions": 8
+    },
+    {
+     "group": "mcrave",
+     "llm_disabled": false,
+     "tested": "v4",
+     "round_matches": [
+      {
+       "match_number": 1,
+       "opponent": "McRave",
+       "version": "v1",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 89.57,
+       "seconds": 1512
+      },
+      {
+       "match_number": 2,
+       "opponent": "McRave",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 72.91,
+       "seconds": 1119
+      },
+      {
+       "match_number": 3,
+       "opponent": "McRave",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 67.36,
+       "seconds": 837
+      },
+      {
+       "match_number": 4,
+       "opponent": "McRave",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 76.46,
+       "seconds": 1053
+      },
+      {
+       "match_number": 5,
+       "opponent": "McRave",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 77.07,
+       "seconds": 1386
+      },
+      {
+       "match_number": 6,
+       "opponent": "McRave",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 66.29,
+       "seconds": 822
+      }
+     ],
+     "match_number": 4,
+     "opponent": "McRave",
+     "map": "Destination",
+     "version": "v4",
+     "result": "loss",
+     "end": "stalemate_zero_units",
+     "frame": 25083,
+     "seconds": 1053,
+     "l0_score": 76.46,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "e-mcrave-m4-v4-mcrave-loss",
+     "file": "reps/e-mcrave-m4-v4-mcrave-loss.rep",
+     "bytes": 1125581,
+     "sha256": "a4a7436da029c962f62cd276ef8a3526cadcfb3c0f462b60dcbde760731cf6c1",
+     "actions": 13
+    },
+    {
+     "group": "mcrave",
+     "llm_disabled": false,
+     "tested": "v1",
+     "round_matches": [
+      {
+       "match_number": 1,
+       "opponent": "McRave",
+       "version": "v1",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 89.57,
+       "seconds": 1512
+      },
+      {
+       "match_number": 2,
+       "opponent": "McRave",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 72.91,
+       "seconds": 1119
+      },
+      {
+       "match_number": 3,
+       "opponent": "McRave",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 67.36,
+       "seconds": 837
+      },
+      {
+       "match_number": 4,
+       "opponent": "McRave",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 76.46,
+       "seconds": 1053
+      },
+      {
+       "match_number": 5,
+       "opponent": "McRave",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 77.07,
+       "seconds": 1386
+      },
+      {
+       "match_number": 6,
+       "opponent": "McRave",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 66.29,
+       "seconds": 822
+      }
+     ],
+     "match_number": 5,
+     "opponent": "McRave",
+     "map": "Destination",
+     "version": "v1",
+     "result": "loss",
+     "end": "stalemate_zero_units",
+     "frame": 33002,
+     "seconds": 1386,
+     "l0_score": 77.07,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "e-mcrave-m5-v1-mcrave-loss",
+     "file": "reps/e-mcrave-m5-v1-mcrave-loss.rep",
+     "bytes": 1496881,
+     "sha256": "1ff6e387c8f3072a414a67c136ae2ccfc12e1688d99481a89cece4da19a712d2",
+     "actions": 16
+    },
+    {
+     "group": "mcrave",
+     "llm_disabled": false,
+     "tested": "v4",
+     "round_matches": [
+      {
+       "match_number": 1,
+       "opponent": "McRave",
+       "version": "v1",
+       "result": "draw",
+       "end": "max_frames",
+       "l0_score": 89.57,
+       "seconds": 1512
+      },
+      {
+       "match_number": 2,
+       "opponent": "McRave",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 72.91,
+       "seconds": 1119
+      },
+      {
+       "match_number": 3,
+       "opponent": "McRave",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 67.36,
+       "seconds": 837
+      },
+      {
+       "match_number": 4,
+       "opponent": "McRave",
+       "version": "v4",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 76.46,
+       "seconds": 1053
+      },
+      {
+       "match_number": 5,
+       "opponent": "McRave",
+       "version": "v1",
+       "result": "loss",
+       "end": "stalemate_zero_units",
+       "l0_score": 77.07,
+       "seconds": 1386
+      },
+      {
+       "match_number": 6,
+       "opponent": "McRave",
+       "version": "v4",
+       "result": "loss",
+       "end": "natural",
+       "l0_score": 66.29,
+       "seconds": 822
+      }
+     ],
+     "match_number": 6,
+     "opponent": "McRave",
+     "map": "Destination",
+     "version": "v4",
+     "result": "loss",
+     "end": "natural",
+     "frame": 19563,
+     "seconds": 822,
+     "l0_score": 66.29,
+     "self_name": "StarterBot",
+     "opponent_name": "UAlbertaBot",
+     "race": "Protoss",
+     "opponent_race": "Protoss",
+     "id": "e-mcrave-m6-v4-mcrave-loss",
+     "file": "reps/e-mcrave-m6-v4-mcrave-loss.rep",
+     "bytes": 518951,
+     "sha256": "fe9b05b54f2f7f97dbf90692466249d4ddffabde46a0f69d06fd531e5c775bee",
+     "actions": 10
     }
    ]
   }

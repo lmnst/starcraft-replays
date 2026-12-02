@@ -44,6 +44,9 @@
 .mc-panel h4:first-child{margin-top:0}
 .mc-cmd{line-height:1.55}
 .mc-key{display:inline-block;min-width:22px;text-align:center;font:600 12px monospace;color:#101515;border-radius:3px;padding:1px 6px;margin-right:6px;vertical-align:baseline}
+.mc-tool{display:inline-block;font:600 11.5px system-ui,sans-serif;color:#101515;border-radius:3px;padding:1px 6px;margin-right:6px;vertical-align:baseline}
+.mc-sibling-link{color:var(--accent);text-decoration:none;font-size:12px}
+.mc-sibling-link:hover{text-decoration:underline}
 .mc-src{display:inline-block;font:11px monospace;padding:1px 6px;border-radius:3px;border:1px solid var(--line);color:var(--muted);margin-left:6px}
 .mc-src.llm{border-color:#536d7d;color:#a8d0e6}
 .mc-src.rule{border-color:#786a48;color:#e4c887}

@@ -1,0 +1,1 @@
+{"end_frame":16922,"events":[{"frame":14768,"kind":"tool","source":"rule:undetected_enemy_observer","tool":"anti_cloak","args":{"level":"observer"},"status":"order_ack","trigger":"","reason":"undetected enemy at frame 14760"},{"frame":16920,"kind":"cutoff","source":"engine","reason":"stalemate_one_army_or_less"}],"tasks":[],"marshal":[[14768,0,-1,0,2,1,0,1,0,0,0,0,-1,-1]]}

@@ -17,6 +17,30 @@ const KEYS = {
        '6': 'Clear enemy main', '7': 'Area patrol guard', '8': 'Rally in place', '9': 'Safe retreat & regroup', '0': 'Recall all to defend', '-': 'Reset to bot control'}
 };
 
+const TOOL_COLORS = {
+  set_posture: '#e15759',
+  set_expansion: '#59a14f',
+  set_composition: '#4e79a7',
+  tech_pivot: '#b07aa1',
+  anti_cloak: '#edc948',
+  anti_rush: '#f28e2b',
+  clear_rush: '#76b7b2',
+  cannon_insurance: '#ff9da7'
+};
+
+const TOOLS = {
+  zh: {
+    set_posture: '姿态调整', set_expansion: '开矿控制', set_composition: '兵种配比',
+    tech_pivot: '科技转向', anti_cloak: '反隐部署', anti_rush: '防快攻',
+    clear_rush: '解除防快攻', cannon_insurance: '炮台保险'
+  },
+  en: {
+    set_posture: 'Set posture', set_expansion: 'Expansion', set_composition: 'Composition',
+    tech_pivot: 'Tech pivot', anti_cloak: 'Anti-cloak', anti_rush: 'Anti-rush',
+    clear_rush: 'Clear rush', cannon_insurance: 'Cannon insurance'
+  }
+};
+
 const ACTIONS = {
   zh: {attack: '进攻主基地', expansion: '攻分矿', hold: '固守', defend: '全军回防', rally: '集结', retreat: '撤退', clear_enemies: '区域警戒', baseline: 'Bot 自动控制'},
   en: {attack: 'Attack main', expansion: 'Attack expansion', hold: 'Hold', defend: 'Defend base', rally: 'Rally', retreat: 'Retreat', clear_enemies: 'Area guard', baseline: 'Bot auto control'}
@@ -76,24 +100,41 @@ const UNIT_ZH = {
 const T = {
   en: {
     title: 'Model commander iteration',
-    intro: 'A language model commands our Protoss bot live through the same keyboard command layer used by human commanders. After each round it reviews the match logs and edits the bot\u2019s policy, then the next round tests the new version. One original replay is published per round.',
+    intro: 'A language model commands our Protoss bot live and iterates on the bot after each round. This page collects selected original replays and in-game command logs from each batch and benchmark.',
     iterSummary: 'Iteration notes (Chinese)',
-    runA: 'Run 1', runB: 'Run 2',
-    runDesc: r => `${r.rounds} rounds · ${r.matches_per_round} matches per round (${r.parallel} in parallel) · ${r.map}`,
-    runNoteA: 'Each round plays 2 matches; after the round the model revises the version or keeps it.',
-    runNoteB: 'Each round tests the candidate version plus one re-check of the current champion; the candidate is promoted or rejected by result.',
+    runs: {a: 'Run 1', b: 'Run 2', c: 'Run 3', d: 'Run 4', e: 'Benchmarks'},
+    runDesc: r => {
+      if (r.kind === 'benchmarks') return `${r.groups} groups · ${r.total_matches} matches · ${r.map}`;
+      if (r.matches_per_round) return `${r.rounds} rounds · ${r.matches_per_round} matches per round (${r.parallel} in parallel) · ${r.map}`;
+      return `${r.rounds} rounds · ${r.total_matches} matches (${r.parallel} in parallel) · ${r.map}`;
+    },
+    runNote: {
+      a: 'Each round plays 2 matches; after the round the model revises the version or keeps it.',
+      b: 'Each round tests the candidate version plus one re-check of the current champion; the candidate is promoted or rejected by result.',
+      c: 'Decoupled strategic orders + C++ execution across 4 opponents; 2 selected replays per round.',
+      d: 'Seeded from Run 3 champion v4 with posterior adjudication and doctrine replay checks; 2 selected replays per round.',
+      e: 'Standalone evaluations: v4 LLM on/off ablation (Steamhammer, BananaBrain) and v1 vs v4 blind test against McRave.'
+    },
+    groups: {'llm-on': 'Ablation · LLM on', 'llm-off': 'Ablation · LLM off', 'mcrave': 'Blind · McRave'},
+    groupFact: 'Group',
+    modelsNone: 'None (C++ + rules)',
     round: 'Round', vs: 'vs', watch: 'Watch replay →', back: '← All rounds',
     win: 'Win', loss: 'Loss', draw: 'Inconclusive',
     end: {natural: 'game ended', stalemate_zero_units: 'cut off: no army left', stalemate_one_army_or_less: 'cut off: army ≤ 1', max_frames: 'cut off: 36,000-frame cap', manual_stop: 'stopped manually', cutoff: 'cut off'},
-    decision: {baseline: 'Baseline', promoted: 'Promoted', rejected: 'Rejected', revised: 'Revised', kept: 'Kept'},
-    reason: {win_rate_improved: 'win rate improved', score_improved: 'score improved', win_rate_lower: 'win rate lower', insufficient_improvement: 'insufficient improvement', single_opponent_score_drop: 'score dropped on one opponent'},
+    decision: {baseline: 'Baseline', promoted: 'Promoted', rejected: 'Rejected', revised: 'Revised', kept: 'Kept', stopped: 'Stopped'},
+    reason: {
+      win_rate_improved: 'win rate improved', score_improved: 'score improved', win_rate_lower: 'win rate lower',
+      insufficient_improvement: 'insufficient improvement', single_opponent_score_drop: 'score dropped on one opponent',
+      screen_rejected: 'screen rejected', posterior_rejected: 'posterior below threshold', posterior_futile: 'top-up futile',
+      bootstrap_smoke_passed: 'smoke passed'
+    },
     regression: o => `regression vs ${o}`,
     tested: 'Version tested', parent: 'Parent', outcome: 'Round outcome', changed: 'Changed', score: 'L0 score', duration: 'Length', models: 'Models',
-    actionsCount: n => `${n} actions`,
+    actionsCount: n => `${n} orders`,
     becomes: v => `→ ${v}`,
     viewAll: 'Full map', viewSelf: 'Our vision', fullscreen: 'Fullscreen', exitFullscreen: 'Exit fullscreen',
     loading: 'Loading replay…', ready: 'Replay ready',
-    panelCmd: 'Current action', panelTask: 'Active task', panelProd: 'Building / Producing', panelRecent: 'Recent actions',
+    panelCmd: 'Current action', panelTask: 'Active state', panelProd: 'Building / Producing', panelRecent: 'Recent actions',
     prevCmd: '◀ Prev action', nextCmd: 'Next action ▶', play: 'Play', pause: 'Pause', speed: 'Speed',
     cmdPos: (i, n) => `Action ${i} / ${n}`,
     noCmdYet: 'No command yet — bot is running on its own.',
@@ -105,52 +146,93 @@ const T = {
     keepLabel: 'Keep current plan', cutoffLabel: 'Match cut off', failedLabel: 'Model call failed',
     latestCheck: (t, r) => `Latest check (${t}, keep current): ${r}`,
     logTitle: 'Action timeline', showKeep: 'Show "keep current" checks',
-    logNote: (keys, total) => `${keys} command(s) issued (${total} total checks). Click any row to jump the replay to that moment.`,
+    logNote: (keys, total) => `${keys} order(s) issued (${total} total checks). Click any row to jump the replay to that moment.`,
     controls: 'Click inside the player or use the buttons above. Space: pause / resume · A / D: speed · Arrow keys: camera · Click any action row to seek.',
-    roundTable: 'All matches in this round', match: 'Match', opponent: 'Opponent', result: 'Result', shown: 'shown', champion: 'champion re-check',
+    roundTable: 'All matches in this round', groupTable: 'All matches in this group',
+    match: 'Match', opponent: 'Opponent', result: 'Result', shown: 'shown', openMatch: 'watch →', champion: 'champion re-check',
     files: it => `Original replay: ${it.file.split('/').pop()} · ${(it.bytes / 1024).toFixed(0)} KB · SHA256 ${it.sha256.slice(0, 16)}…`,
     missing: 'Replay unavailable', loadError: 'The page could not load.',
     footer: 'Model commander experiment · data from local native match logs',
     count: n => `${n} replays`,
+    posture: {0: 'auto', 1: 'defend', 2: 'attack'},
+    expand: {0: 'auto', 1: 'fast', 2: 'hold'},
+    tech: {reaver: 'Reaver', legs: 'Zealot speed', weapons: 'Weapons', observer: 'Observer'},
+    cloakLevel: {observer: 'Observer', full: 'Full detection'},
+    until: c => `until ${c}`,
+    bases: n => `${n} bases`,
+    antiRush: 'Anti-rush', cloakFlag: 'Anti-cloak', obsFlag: 'Observer', cannonFlag: 'Cannons',
+    reaverFlag: 'Reaver', legsFlag: 'Speed', weaponsFlag: 'Weapons',
+    ratio: n => `Dragoon:Zealot ${n}:1`,
+    reaversMax: n => `Reavers ≤${n}`,
+    on: 'enable', off: 'disable', withCannon: 'with cannon', noCannon: 'units only',
   },
   zh: {
     title: '模型指挥迭代',
-    intro: '由大模型通过与人类指挥相同的按键指挥层实时指挥我方神族 bot；每轮结束后，模型复盘对局日志并修改 bot 策略，下一轮测试新版本。每一轮公开一局原始回放。',
+    intro: '由大模型实时指挥我方神族 bot，每轮结束后复盘对局日志并迭代版本，下一轮测试新版本。页面收录各批迭代与对照评测的精选原始回放与局内指令记录。',
     iterSummary: '迭代过程',
-    runA: '第一批', runB: '第二批',
-    runDesc: r => `${r.rounds} 轮 · 每轮 ${r.matches_per_round} 局（${r.parallel} 局并行）· ${r.map}`,
-    runNoteA: '每轮 2 局，轮后由模型决定修改版本或保持不变。',
-    runNoteB: '每轮由候选版本对阵，并复测一局当前冠军版本；按结果晋升或淘汰候选版本。',
+    runs: {a: '第一批', b: '第二批', c: '第三批', d: '第四批', e: '专项对照'},
+    runDesc: r => {
+      if (r.kind === 'benchmarks') return `${r.groups} 组对照 · 共 ${r.total_matches} 局 · ${r.map}`;
+      if (r.matches_per_round) return `${r.rounds} 轮 · 每轮 ${r.matches_per_round} 局（${r.parallel} 局并行）· ${r.map}`;
+      return `${r.rounds} 轮 · 共 ${r.total_matches} 局（${r.parallel} 局并行）· ${r.map}`;
+    },
+    runNote: {
+      a: '每轮 2 局，轮后由模型决定修改版本或保持不变。',
+      b: '每轮由候选版本对阵，并复测一局当前冠军版本；按结果晋升或淘汰候选版本。',
+      c: '切换为高低层解耦指令模式（战略指令 + 底层 C++ 执行），固定测试 4 个对手，每轮精选 2 局回放。',
+      d: '沿用第三批冠军 v4 起步，引入后验概率裁决与高层策略重放校验，每轮精选 2 局回放。',
+      e: '独立对照评测：v4 开关大模型消融（Steamhammer / BananaBrain 各 3 局）与 v1 / v4 对阵 McRave 盲测（各 3 局）。'
+    },
+    groups: {'llm-on': '消融 · 开 LLM', 'llm-off': '消融 · 关 LLM', 'mcrave': '盲测 · McRave'},
+    groupFact: '评测分组',
+    modelsNone: '无（纯 C++ + 规则）',
     round: '第', roundSuffix: '轮', vs: '对阵', watch: '观看回放 →', back: '← 全部轮次',
     win: '胜', loss: '负', draw: '未分胜负',
     end: {natural: '自然结束', stalemate_zero_units: '判停：我方无部队', stalemate_one_army_or_less: '判停：部队 ≤ 1', max_frames: '判停：达到 36000 帧上限', manual_stop: '手动停止', cutoff: '判停'},
-    decision: {baseline: '基线', promoted: '晋升', rejected: '淘汰', revised: '修改', kept: '保持'},
-    reason: {win_rate_improved: '胜率提升', score_improved: '得分提升', win_rate_lower: '胜率下降', insufficient_improvement: '提升不足', single_opponent_score_drop: '单个对手得分下降'},
+    decision: {baseline: '基线', promoted: '晋升', rejected: '淘汰', revised: '修改', kept: '保持', stopped: '手动停止'},
+    reason: {
+      win_rate_improved: '胜率提升', score_improved: '得分提升', win_rate_lower: '胜率下降',
+      insufficient_improvement: '提升不足', single_opponent_score_drop: '单个对手得分下降',
+      screen_rejected: '初筛未通过', posterior_rejected: '后验未达标', posterior_futile: '补局无望',
+      bootstrap_smoke_passed: '冒烟通过'
+    },
     regression: o => `对 ${o} 退步`,
     tested: '测试版本', parent: '父版本', outcome: '本轮结论', changed: '改动', score: 'L0 得分', duration: '时长', models: '模型',
-    actionsCount: n => `${n} 次操作`,
+    actionsCount: n => `${n} 次指令`,
     becomes: v => `→ ${v}`,
     viewAll: '全局视角', viewSelf: '我方视角', fullscreen: '全屏', exitFullscreen: '退出全屏',
     loading: '正在载入回放…', ready: '回放已就绪',
-    panelCmd: '当前操作', panelTask: '指挥层正在执行', panelProd: '正在建造 / 生产', panelRecent: '最近操作',
-    prevCmd: '◀ 上一操作', nextCmd: '下一操作 ▶', play: '播放', pause: '暂停', speed: '速度',
-    cmdPos: (i, n) => `操作 ${i} / ${n}`,
+    panelCmd: '当前指令', panelTask: '当前状态', panelProd: '正在建造 / 生产', panelRecent: '最近指令',
+    prevCmd: '◀ 上一指令', nextCmd: '下一指令 ▶', play: '播放', pause: '暂停', speed: '速度',
+    cmdPos: (i, n) => `指令 ${i} / ${n}`,
     noCmdYet: '尚未下达指令，部队由 bot 自动控制。',
-    noTask: '当前无接管任务，部队由 bot 自动控制。',
+    noTask: '当前无覆盖状态，由底层 bot 自动控制。',
     noRecent: '暂无', none: '无', prodLoading: '播放器载入中…',
     ours: '我方', unitsCount: n => `${n} 个单位`, arrived: n => `已到位 ${n}`,
     ago: s => `${s} 秒前`, frame: '帧',
     srcLlm: '大模型', srcRule: r => `规则 (${r})`, srcEngine: '系统',
     keepLabel: '保持当前策略', cutoffLabel: '对局判停', failedLabel: '模型调用失败',
     latestCheck: (t, r) => `最近检查（${t} · 保持当前）：${r}`,
-    logTitle: '操作时间线', showKeep: '显示“保持当前”检查',
+    logTitle: '指令时间线', showKeep: '显示“保持当前”检查',
     logNote: (keys, total) => `共下达 ${keys} 次指令（含保持当前共 ${total} 次检查）。点击任意一条即可跳转到回放对应时刻。`,
-    controls: '点击下方操作记录或按钮可直达对应帧。Space：暂停 / 继续 · A / D：倍速 · 方向键：镜头 · 点击声音按钮开启音效。',
-    roundTable: '本轮全部对局', match: '局号', opponent: '对手', result: '结果', shown: '本页回放', champion: '冠军复测',
+    controls: '点击下方指令记录或按钮可直达对应帧。Space：暂停 / 继续 · A / D：倍速 · 方向键：镜头 · 点击声音按钮开启音效。',
+    roundTable: '本轮全部对局', groupTable: '本组全部对局',
+    match: '局号', opponent: '对手', result: '结果', shown: '本页回放', openMatch: '观看 →', champion: '冠军复测',
     files: it => `原始回放：${it.file.split('/').pop()} · ${(it.bytes / 1024).toFixed(0)} KB · SHA256 ${it.sha256.slice(0, 16)}…`,
     missing: '这场回放暂不可用', loadError: '页面加载失败',
     footer: '模型指挥实验 · 数据来自本地原版对局日志',
     count: n => `${n} 局回放`,
+    posture: {0: '自动', 1: '防守', 2: '进攻'},
+    expand: {0: '自动', 1: '速开', 2: '暂停'},
+    tech: {reaver: '金甲', legs: '叉速', weapons: '攻防', observer: '叮当'},
+    cloakLevel: {observer: '叮当', full: '全面反隐'},
+    until: c => `至 ${c}`,
+    bases: n => `${n} 矿`,
+    antiRush: '防快攻', cloakFlag: '反隐', obsFlag: '补叮当', cannonFlag: '补炮台',
+    reaverFlag: '金甲线', legsFlag: '提速', weaponsFlag: '攻防',
+    ratio: n => `龙骑:叉 ${n}:1`,
+    reaversMax: n => `金甲≤${n}`,
+    on: '开启', off: '关闭', withCannon: '补炮台', noCannon: '纯出兵',
   }
 };
 
@@ -160,11 +242,14 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const clockSec = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const clockFrame = f => clockSec(Math.max(0, Math.floor(f * SEC_PER_FRAME)));
 const roundLabel = n => lang === 'zh' ? `${t().round} ${n} ${t().roundSuffix}` : `${t().round} ${n}`;
-const runLabel = r => r.id === 'a' ? t().runA : t().runB;
+const runLabel = r => t().runs[r.id] || r.id;
+const groupLabel = g => t().groups[g] || g;
 const resultText = r => t()[r];
 const endText = e => t().end[e] || e;
 const keyName = k => KEYS[lang][k] || k;
 const keyColor = k => KEY_COLORS[k] || '#9aa8a0';
+const toolName = name => TOOLS[lang][name] || name;
+const toolColor = name => TOOL_COLORS[name] || '#86bcb6';
 const actionName = a => ACTIONS[lang][a] || a;
 const phaseName = p => PHASES[lang][p] || p;
 
@@ -189,17 +274,54 @@ function reasonText(reason) {
   return t().reason[reason] || reason;
 }
 
-function decisionText(it) {
+function decisionText(it, compact) {
+  if (!it.decision) return '';
   const d = t().decision[it.decision] || it.decision;
-  if (it.decision === 'promoted') return `${d} ${t().becomes(it.next_version)}${it.reason ? ' · ' + reasonText(it.reason) : ''}`;
-  if (it.decision === 'rejected') return `${d}${it.reason ? ' · ' + reasonText(it.reason) : ''}`;
+  if (it.decision === 'promoted') return `${d} ${t().becomes(it.next_version)}${!compact && it.reason ? ' · ' + reasonText(it.reason) : ''}`;
+  if (it.decision === 'rejected') return `${d}${!compact && it.reason ? ' · ' + reasonText(it.reason) : ''}`;
   if (it.decision === 'revised') return `${d} ${t().becomes(it.next_version)}`;
-  if (it.decision === 'kept') return `${d} ${it.next_version}`;
+  if (it.decision === 'kept') return `${d} ${t().next_version}`;
   return d;
 }
 
+function formatToolArgs(tool, args) {
+  if (!args || !Object.keys(args).length) return '';
+  const parts = [];
+  if (tool === 'set_posture') {
+    if (args.mode) parts.push(t().posture[args.mode === 'defend' ? 1 : (args.mode === 'attack' ? 2 : 0)] || args.mode);
+    if (args.duration_frames) parts.push(`${Math.round(args.duration_frames * SEC_PER_FRAME)}s`);
+    if (args.min_army != null) parts.push(`≥${args.min_army}`);
+  } else if (tool === 'set_expansion') {
+    if (args.mode) parts.push(t().expand[args.mode === 'fast' ? 1 : (args.mode === 'hold' ? 2 : 0)] || args.mode);
+    if (args.bases != null) parts.push(t().bases(args.bases));
+  } else if (tool === 'set_composition') {
+    if (args.dragoons_per_zealot != null) parts.push(t().ratio(args.dragoons_per_zealot));
+    if (args.zealot_floor != null) parts.push(`Z≥${args.zealot_floor}`);
+    if (args.reavers_max != null) parts.push(t().reaversMax(args.reavers_max));
+    if (args.observers != null) parts.push(`${t().obsFlag} ${args.observers}`);
+  } else if (tool === 'tech_pivot') {
+    if (args.enable != null) parts.push(args.enable ? t().on : t().off);
+    if (args.target) parts.push(t().tech[args.target] || args.target);
+  } else if (tool === 'anti_cloak') {
+    if (args.level) parts.push(t().cloakLevel[args.level] || args.level);
+  } else if (tool === 'anti_rush') {
+    if (args.cannon != null) parts.push(args.cannon ? t().withCannon : t().noCannon);
+  } else {
+    for (const [k, v] of Object.entries(args)) parts.push(`${k}=${v}`);
+  }
+  return parts.join(' · ');
+}
+
+function eventBadgeHtml(ev) {
+  if (ev.kind === 'key') {
+    return `<span class="mc-key" style="background:${keyColor(ev.key)}">${esc(ev.key)}</span><b>${esc(keyName(ev.key))}</b>`;
+  }
+  const argText = formatToolArgs(ev.tool, ev.args);
+  return `<span class="mc-tool" style="background:${toolColor(ev.tool)}">${esc(toolName(ev.tool))}</span>${argText ? `<b>${esc(argText)}</b>` : ''}`;
+}
+
 function link(id) { const p = new URLSearchParams(); if (id) p.set('id', id); p.set('lang', lang); return './?' + p; }
-function keyEvents() { return detail ? detail.events.filter(e => e.kind === 'key') : []; }
+function actionEvents() { return detail ? detail.events.filter(e => e.kind === 'key' || e.kind === 'tool') : []; }
 
 function renderLibrary() {
   const root = $('mc-runs'); root.replaceChildren();
@@ -207,19 +329,27 @@ function renderLibrary() {
     const sec = el('section', 'mc-run');
     const head = el('div', 'mc-run-head');
     head.append(el('h2', null, runLabel(r)), el('p', 'mc-run-desc', `${t().runDesc(r)} · ${t().count(r.items.length)}`));
-    sec.append(head, el('p', 'mc-run-note', r.id === 'a' ? t().runNoteA : t().runNoteB));
+    sec.append(head);
+    const note = t().runNote[r.id];
+    if (note) sec.append(el('p', 'mc-run-note', note));
     const grid = el('div', 'mc-cards');
+    const multiPick = r.id === 'c' || r.id === 'd';
     for (const it of r.items) {
       const a = el('a', 'card mc-card'); a.href = link(it.id);
       const top = el('div', 'card-top');
-      top.append(el('span', 'mc-round', roundLabel(it.round)), el('span', `badge ${it.result}`, resultText(it.result)));
+      const tagText = r.kind === 'benchmarks'
+        ? groupLabel(it.group)
+        : (multiPick ? `${roundLabel(it.round)} · #${it.match_number}` : roundLabel(it.round));
+      top.append(el('span', 'mc-round', tagText), el('span', `badge ${it.result}`, resultText(it.result)));
       const body = el('div', 'card-body');
       body.append(el('h3', null, `${it.tested} ${t().vs} ${it.opponent}`));
       const meta = [clockSec(it.seconds), endText(it.end)];
       if (it.actions != null) meta.push(t().actionsCount(it.actions));
       if (it.l0_score != null) meta.push(`L0 ${it.l0_score}`);
       body.append(el('p', 'mc-card-meta', meta.join(' · ')));
-      body.append(el('p', `mc-decision d-${it.decision}`, decisionText(it)));
+      if (it.decision) {
+        body.append(el('p', `mc-decision d-${it.decision}`, decisionText(it, multiPick)));
+      }
       body.append(el('span', 'watch', t().watch));
       a.append(top, body); grid.append(a);
     }
@@ -229,26 +359,48 @@ function renderLibrary() {
 
 function renderDetailStatic() {
   $('mc-back').href = link();
-  $('mc-eyebrow').textContent = `${runLabel(run)} · ${roundLabel(item.round)}`;
+  const isBm = run.kind === 'benchmarks';
+  $('mc-eyebrow').textContent = isBm
+    ? `${runLabel(run)} · ${groupLabel(item.group)}`
+    : `${runLabel(run)} · ${roundLabel(item.round)}`;
   $('mc-title').textContent = `${item.tested} ${t().vs} ${item.opponent} · ${resultText(item.result)}`;
   $('mc-meta').textContent = `${item.map} · ${item.race} vs ${item.opponent_race} · ${clockSec(item.seconds)} · ${endText(item.end)}`;
   const facts = $('mc-facts'); facts.replaceChildren();
   const fact = (k, v) => { if (v == null || v === '') return; const d = el('div', 'mc-fact'); d.append(el('span', null, k), el('strong', null, v)); facts.append(d); };
   fact(t().tested, item.tested);
+  if (isBm) fact(t().groupFact, groupLabel(item.group));
   if (item.parent && item.parent !== item.tested) fact(t().parent, item.parent);
-  fact(t().outcome, decisionText(item));
+  if (item.decision) fact(t().outcome, decisionText(item, false));
   if (item.changed_files?.length) fact(t().changed, item.changed_files.join(', ') + (item.cpp_changed_lines ? ` (Δ${item.cpp_changed_lines} C++)` : ''));
   if (item.l0_score != null) fact(t().score, String(item.l0_score));
-  fact(t().models, run.live_model === run.review_model ? run.live_model : `${run.live_model} / ${run.review_model}`);
+  const modelText = item.llm_disabled
+    ? t().modelsNone
+    : (!run.review_model || run.live_model === run.review_model ? run.live_model : `${run.live_model} / ${run.review_model}`);
+  fact(t().models, modelText);
 
+  const tableHeading = document.querySelector('[data-i18n="roundTable"]');
+  if (tableHeading) tableHeading.textContent = isBm ? t().groupTable : t().roundTable;
   const table = $('mc-round'); table.replaceChildren();
   const hr = el('tr'); [t().match, t().opponent, t().result, t().duration, t().score, ''].forEach(h => hr.append(el('th', null, h))); table.append(hr);
   for (const m of item.round_matches) {
     const tr = el('tr'); if (m.match_number === item.match_number) tr.className = 'shown';
-    tr.append(el('td', null, `#${m.match_number}`), el('td', null, m.opponent),
+    const noteCell = el('td', 'muted');
+    if (m.match_number === item.match_number) {
+      noteCell.textContent = t().shown;
+    } else {
+      const sibling = run.items.find(x => x.match_number === m.match_number && (isBm ? x.group === item.group : x.round === item.round));
+      if (sibling) {
+        const a = el('a', 'mc-sibling-link', t().openMatch);
+        a.href = link(sibling.id);
+        noteCell.append(a);
+      } else if (!isBm && m.version && m.version !== item.tested) {
+        noteCell.textContent = `${m.version} · ${t().champion}`;
+      }
+    }
+    tr.append(el('td', null, `#${m.match_number}`), el('td', null, isBm ? `${m.version} · ${m.opponent}` : m.opponent),
       el('td', `r-${m.result}`, `${resultText(m.result)} · ${endText(m.end)}`), el('td', null, clockSec(m.seconds)),
       el('td', null, m.l0_score != null ? String(m.l0_score) : '—'),
-      el('td', 'muted', m.match_number === item.match_number ? t().shown : (m.version && m.version !== item.tested ? `${m.version} · ${t().champion}` : '')));
+      noteCell);
     table.append(tr);
   }
   $('mc-files').textContent = t().files(item);
@@ -262,9 +414,9 @@ function renderLog() {
   const list = $('mc-log'); list.replaceChildren();
   if (!detail) return;
   const showKeep = $('mc-show-keep').checked;
-  const keys = keyEvents();
-  $('mc-log-note').textContent = t().logNote(keys.length, detail.events.length);
-  const rows = showKeep ? detail.events : detail.events.filter(e => e.kind === 'key' || e.kind === 'cutoff');
+  const acts = actionEvents();
+  $('mc-log-note').textContent = t().logNote(acts.length, detail.events.length);
+  const rows = showKeep ? detail.events : detail.events.filter(e => e.kind === 'key' || e.kind === 'tool' || e.kind === 'cutoff');
   rows.forEach((ev, idx) => {
     const li = el('li', 'mc-entry' + (ev.kind === 'keep' ? ' is-keep' : ''));
     li.dataset.frame = ev.frame;
@@ -272,8 +424,8 @@ function renderLog() {
     const time = el('div', 'mc-entry-time', clockFrame(ev.frame));
     const body = el('div');
     const head = el('div', 'mc-entry-head');
-    if (ev.kind === 'key') {
-      head.innerHTML = `<span class="mc-key" style="background:${keyColor(ev.key)}">${esc(ev.key)}</span><b>${esc(keyName(ev.key))}</b>${sourceTag(ev.source)}${ev.units != null ? `<span class="mc-muted mc-small"> · ${esc(t().unitsCount(ev.units))}</span>` : ''}`;
+    if (ev.kind === 'key' || ev.kind === 'tool') {
+      head.innerHTML = `${eventBadgeHtml(ev)}${sourceTag(ev.source)}${ev.units != null ? `<span class="mc-muted mc-small"> · ${esc(t().unitsCount(ev.units))}</span>` : ''}`;
     } else if (ev.kind === 'keep') {
       head.innerHTML = `<span class="mc-muted">${esc(t().keepLabel)}</span>${sourceTag(ev.source)}`;
     } else if (ev.kind === 'cutoff') {
@@ -299,6 +451,32 @@ function highlightLog(f) {
   entries.forEach((li, i) => li.classList.toggle('active', i === active));
 }
 
+function renderMarshalState(f) {
+  const mi = lastAt(detail.marshal, f, x => x[0]);
+  const m = detail.marshal[mi];
+  if (!m) {
+    $('mc-task').innerHTML = `<span class="mc-muted">${esc(t().noTask)}</span>`;
+    return;
+  }
+  // [frame, posture, posture_until, expand, expand_target, rush, cloak_tech, obs, cannon, reaver_tech, legs, weapons, dragoons, reavers]
+  const tags = [];
+  if (m[1] > 0 && (m[2] < 0 || f < m[2])) {
+    const until = m[2] > 0 ? ` (${t().until(clockFrame(m[2]))})` : '';
+    tags.push(`<b>${esc(t().posture[m[1]] || m[1])}</b>${esc(until)}`);
+  }
+  if (m[3] > 0) tags.push(`${esc(t().expand[m[3]] || m[3])} ${esc(t().bases(m[4]))}`);
+  if (m[5]) tags.push(esc(t().antiRush));
+  if (m[6]) tags.push(esc(t().cloakFlag));
+  if (m[7]) tags.push(esc(t().obsFlag));
+  if (m[8]) tags.push(esc(t().cannonFlag));
+  if (m[9]) tags.push(esc(t().reaverFlag));
+  if (m[10]) tags.push(esc(t().legsFlag));
+  if (m[11]) tags.push(esc(t().weaponsFlag));
+  if (m[12] >= 0) tags.push(esc(t().ratio(m[12])));
+  if (m[13] >= 0) tags.push(esc(t().reaversMax(m[13])));
+  $('mc-task').innerHTML = tags.length ? tags.join(' · ') : `<span class="mc-muted">${esc(t().noTask)}</span>`;
+}
+
 function renderFrame() {
   if (!item) return;
   const f = Math.max(0, Math.min(item.frame, Math.floor(st.frame)));
@@ -307,12 +485,12 @@ function renderFrame() {
   $('mc-clock').textContent = `${clockFrame(f)} / ${clockFrame(item.frame)} · ${t().frame} ${f}`;
   if (!detail) return;
 
-  const keys = keyEvents();
-  const ci = lastAt(keys, f, e => e.frame);
-  const c = keys[ci];
-  $('mc-cmd-pos').textContent = t().cmdPos(ci + 1, keys.length);
+  const acts = actionEvents();
+  const ci = lastAt(acts, f, e => e.frame);
+  const c = acts[ci];
+  $('mc-cmd-pos').textContent = t().cmdPos(ci + 1, acts.length);
 
-  // Latest keep_current check after the last key action
+  // Latest keep_current check after the last action
   const ei = lastAt(detail.events, f, e => e.frame);
   const latestEv = detail.events[ei];
   const keepNote = latestEv && latestEv.kind === 'keep' && (!c || latestEv.frame > c.frame) && latestEv.reason
@@ -321,34 +499,43 @@ function renderFrame() {
   if (c) {
     const ago = Math.max(0, Math.round((f - c.frame) * SEC_PER_FRAME));
     $('mc-last-cmd').innerHTML =
-      `<span class="mc-key" style="background:${keyColor(c.key)}">${esc(c.key)}</span><b>${esc(keyName(c.key))}</b>${sourceTag(c.source)}` +
+      `${eventBadgeHtml(c)}${sourceTag(c.source)}` +
       `<div class="mc-muted mc-small">${clockFrame(c.frame)} · ${esc(t().ago(ago))}${c.units != null ? ` · ${esc(t().unitsCount(c.units))}` : ''}</div>` +
       (c.reason ? `<p class="mc-reason">${esc(c.reason)}</p>` : '') + keepNote;
   } else {
     $('mc-last-cmd').innerHTML = `<span class="mc-muted">${esc(t().noCmdYet)}</span>` + keepNote;
   }
 
-  // Active battle task from commander-layer.jsonl
-  const ti = lastAt(detail.tasks, f, x => x[0]);
-  const tk = detail.tasks[ti];
-  const activeTask = tk && tk[1] > 0 && tk[2] !== 'baseline' && (f - tk[0] < 480);
-  if (activeTask) {
-    const phase = tk[3] ? ` · ${esc(phaseName(tk[3]))}` : '';
-    const extra = [t().unitsCount(tk[4]), tk[5] != null ? t().arrived(tk[5]) : null].filter(Boolean).join(' · ');
-    $('mc-task').innerHTML = `<b>${esc(actionName(tk[2]))}</b>${phase}<div class="mc-muted mc-small">${esc(extra)}</div>`;
+  // Active state: marshal_state (tool_bus) or battle_state (key layer)
+  if (detail.marshal && detail.marshal.length) {
+    renderMarshalState(f);
   } else {
-    $('mc-task').innerHTML = `<span class="mc-muted">${esc(t().noTask)}</span>`;
+    const ti = lastAt(detail.tasks, f, x => x[0]);
+    const tk = detail.tasks[ti];
+    const activeTask = tk && tk[1] > 0 && tk[2] !== 'baseline' && (f - tk[0] < 480);
+    if (activeTask) {
+      const phase = tk[3] ? ` · ${esc(phaseName(tk[3]))}` : '';
+      const extra = [t().unitsCount(tk[4]), tk[5] != null ? t().arrived(tk[5]) : null].filter(Boolean).join(' · ');
+      $('mc-task').innerHTML = `<b>${esc(actionName(tk[2]))}</b>${phase}<div class="mc-muted mc-small">${esc(extra)}</div>`;
+    } else {
+      $('mc-task').innerHTML = `<span class="mc-muted">${esc(t().noTask)}</span>`;
+    }
   }
 
-  // Recent key actions (clickable)
+  // Recent actions (clickable)
   const recent = $('mc-recent'); recent.replaceChildren();
-  const slice = keys.slice(Math.max(0, ci - 3), ci + 1).reverse();
+  const slice = acts.slice(Math.max(0, ci - 3), ci + 1).reverse();
   if (!slice.length) {
     recent.append(el('li', 'mc-muted', t().noRecent));
   } else {
     for (const x of slice) {
       const li = el('li');
-      li.innerHTML = `<span class="mc-key" style="background:${keyColor(x.key)}">${esc(x.key)}</span>${clockFrame(x.frame)} ${esc(keyName(x.key))}${sourceTag(x.source)}`;
+      if (x.kind === 'key') {
+        li.innerHTML = `<span class="mc-key" style="background:${keyColor(x.key)}">${esc(x.key)}</span>${clockFrame(x.frame)} ${esc(keyName(x.key))}${sourceTag(x.source)}`;
+      } else {
+        const argText = formatToolArgs(x.tool, x.args);
+        li.innerHTML = `<span class="mc-tool" style="background:${toolColor(x.tool)}">${esc(toolName(x.tool))}</span>${clockFrame(x.frame)}${argText ? ' ' + esc(argText) : ''}${sourceTag(x.source)}`;
+      }
       li.onclick = () => liveSeek(x.frame, true);
       recent.append(li);
     }
@@ -429,11 +616,11 @@ function liveSeek(f, pause) {
 }
 
 function jumpCmd(dir) {
-  const keys = keyEvents(), f = Math.round(st.frame);
-  if (!keys.length) return;
-  let i = dir > 0 ? keys.findIndex(e => e.frame > f) : lastAt(keys, f - 1, e => e.frame);
-  if (i < 0 || i >= keys.length) return;
-  liveSeek(keys[i].frame, true);
+  const acts = actionEvents(), f = Math.round(st.frame);
+  if (!acts.length) return;
+  let i = dir > 0 ? acts.findIndex(e => e.frame > f) : lastAt(acts, f - 1, e => e.frame);
+  if (i < 0 || i >= acts.length) return;
+  liveSeek(acts[i].frame, true);
 }
 
 function setPlaying(on) {
