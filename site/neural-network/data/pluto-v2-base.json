@@ -1,0 +1,92 @@
+[
+  {
+    "id": "pluto-v2-base-r1-m26-steamhammer-loss",
+    "file": "reps/pluto-v2-base-r1-m26-steamhammer-loss.rep",
+    "opponent": "Steamhammer",
+    "opponent_name": "Steamhammer",
+    "map": "Heartbreak Ridge",
+    "result": "loss",
+    "frame": 21206,
+    "seed": 261220026,
+    "sha256": "75d2c8220a58234dc18af92fe873d9ba4c5d199a19e08e5275e0e9b661e2b556",
+    "highlight": {
+      "zh": "接管后推理 1,853 次，未发出组命令。",
+      "en": "Pluto evaluated 1,853 times during takeover and issued no group orders."
+    }
+  },
+  {
+    "id": "pluto-v2-base-r2-m22-stardust-sourcerepaircandidate-loss",
+    "file": "reps/pluto-v2-base-r2-m22-stardust-sourcerepaircandidate-loss.rep",
+    "opponent": "Stardust",
+    "opponent_name": "Stardust",
+    "map": "Benzene",
+    "result": "loss",
+    "frame": 11596,
+    "seed": 261230022,
+    "sha256": "740e4db0ef7b6b6a1f7ef9d144d78a6a699d1908989c97485bc4d7de077f929d",
+    "highlight": {
+      "zh": "接管后推理 181 次，未发出组命令。",
+      "en": "Pluto evaluated 181 times during takeover and issued no group orders."
+    }
+  },
+  {
+    "id": "pluto-v2-base-r1-m06-hladhammer-loss",
+    "file": "reps/pluto-v2-base-r1-m06-hladhammer-loss.rep",
+    "opponent": "HladHammer",
+    "opponent_name": "HladHammer",
+    "map": "Destination",
+    "result": "loss",
+    "frame": 27003,
+    "seed": 261220006,
+    "sha256": "8242c612781ff7bbd5ef4328787f5cd2178a5d663d337d790b92852ecba79850",
+    "highlight": {
+      "zh": "推理 3,544 次，只发出了 3 条组移动命令。",
+      "en": "Only three group move orders across 3,544 decisions."
+    }
+  },
+  {
+    "id": "pluto-v2-base-r0-m11-mcrave-loss",
+    "file": "reps/pluto-v2-base-r0-m11-mcrave-loss.rep",
+    "opponent": "McRave",
+    "opponent_name": "McRave",
+    "map": "Heartbreak Ridge",
+    "result": "loss",
+    "frame": 17951,
+    "seed": 261201012,
+    "sha256": "392cd1679372d6f38810b260a979aed9c30a75f2150b2c35845b257938e8339f",
+    "highlight": {
+      "zh": "39 条组命令全部是移动。",
+      "en": "All 39 group orders were moves."
+    }
+  },
+  {
+    "id": "pluto-v2-base-r2-m18-pylonpuller-loss",
+    "file": "reps/pluto-v2-base-r2-m18-pylonpuller-loss.rep",
+    "opponent": "PylonPuller",
+    "opponent_name": "PylonPuller",
+    "map": "Destination",
+    "result": "loss",
+    "frame": 17269,
+    "seed": 261230018,
+    "sha256": "3dea0a979d4f817309bb1f616b251524a6d7c4a178b8bbc296fef0b1d5813ab3",
+    "highlight": {
+      "zh": "6 条组命令全部是移动。可观察部队在接战时的走位。",
+      "en": "All six group orders were moves. Watch the units reposition in combat."
+    }
+  },
+  {
+    "id": "pluto-v2-base-r1-m16-pylonpuller-win",
+    "file": "reps/pluto-v2-base-r1-m16-pylonpuller-win.rep",
+    "opponent": "PylonPuller",
+    "opponent_name": "PylonPuller",
+    "map": "Benzene",
+    "result": "win",
+    "frame": 30382,
+    "seed": 261220016,
+    "sha256": "647ca19f6c97a19a0f4aa3950a4950713e62209b7ffff721e01afebd4fde0440",
+    "highlight": {
+      "zh": "Pluto 发出 11 条组移动命令，最终获胜。",
+      "en": "Pluto issued 11 group move orders in this win."
+    }
+  }
+]

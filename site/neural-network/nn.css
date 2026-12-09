@@ -70,6 +70,17 @@ main { max-width: 1560px; }
   color: var(--muted);
 }
 
+/* Pluto replay list and player */
+.nn-pluto-jump { display: inline-block; margin-top: 10px; }
+.nn-pluto-wrap { margin-bottom: 32px; scroll-margin-top: 24px; }
+.nn-pluto-wrap h2 { margin: 0 0 8px; }
+.nn-pluto-wrap .nn-cards { margin: 14px 0; }
+.nn-pluto-wrap .nn-card h3 { min-width: 0; overflow-wrap: anywhere; }
+.nn-pluto-wrap .badge { flex: none; }
+.nn-pluto-pane { padding: 12px; }
+.nn-pluto-pane .nn-pane-head { padding: 0 0 10px; }
+.nn-pluto-pane .nn-pane-head h3 { margin: 0; font-size: 15px; }
+
 /* Three-stage training curriculum */
 .nn-stages-wrap {
   margin-bottom: 20px;

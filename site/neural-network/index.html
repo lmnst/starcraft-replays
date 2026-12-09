@@ -32,6 +32,7 @@
         <p class="nn-eyebrow" data-i18n="eyebrow">C++17 STANDALONE MICRO NETWORK · SAME-SEED A/B</p>
         <h1 data-i18n="title">Neural network micro comparison</h1>
         <p class="nn-intro" data-i18n="intro"></p>
+        <a class="nn-pluto-jump" href="#pluto-v2-base" data-i18n="plutoTitle">Pluto v2_base replays</a>
         <p class="nn-viz-cta">
           <a class="button" href="../micro-viz/?lang=zh" data-i18n="openMicroViz">Open per-unit highlight overlay viewer →</a>
         </p>
@@ -181,6 +182,22 @@
       </div>
 
       <p class="nn-help" data-i18n="help"></p>
+    </section>
+
+    <section class="nn-pluto-wrap" id="pluto-v2-base" aria-labelledby="pluto-heading">
+      <h2 id="pluto-heading" data-i18n="plutoTitle">Pluto v2_base replays</h2>
+      <p class="nn-help" data-i18n="plutoIntro">Five losses and one win from the C++ bot with Pluto v2_base.</p>
+      <div class="nn-cards" id="pluto-cards" role="group" aria-labelledby="pluto-heading"></div>
+      <p id="pluto-error" role="status" data-i18n="plutoError" hidden>Unable to load the Pluto replay list.</p>
+      <article class="nn-pane nn-pluto-pane" id="pluto-pane" hidden aria-labelledby="pluto-playing">
+        <div class="nn-pane-head">
+          <h3 id="pluto-playing"></h3>
+          <a id="pluto-download" data-i18n="plutoDownload" download>Download replay</a>
+        </div>
+        <div class="nn-screen">
+          <iframe id="pluto-viewer" title="Pluto v2_base replay" allow="autoplay; fullscreen" allowfullscreen></iframe>
+        </div>
+      </article>
     </section>
 
     <section class="nn-stages-wrap" aria-label="Training stages">

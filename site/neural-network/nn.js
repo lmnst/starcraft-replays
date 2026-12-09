@@ -7,6 +7,8 @@ let indexData = null;
 let selectedOpponent = 'ALL';
 let currentPair = null;
 let telemetry = null;
+let plutoItems = [];
+let currentPluto = null;
 
 const state = {
   view: 'all',
@@ -123,6 +125,10 @@ const T = {
     burstsSummary: (n, pct) => `${n} bursts · active ${(pct * 100).toFixed(1)}% of game`,
     burstChip: b => `${clockFrame(b.start)} · ${b.peak_units}u · ${b.decisions} dec`,
     help: 'Left: pure C++ RSI v3 Champion v4 baseline · Right: same bot + NeuralMicro. Switch "Full map / Our vision" to compare fog-of-war views; click any green engagement burst below the right player to jump both replays to the exact battle.',
+    plutoTitle: 'Pluto v2_base replays',
+    plutoIntro: 'Five losses and one win from C++ RSI v3 Champion v4 + Pluto v2_base. Select a match to watch the full replay.',
+    plutoDownload: 'Download replay',
+    plutoError: 'Unable to load the Pluto replay list.',
     loadError: 'Failed to load neural replay data',
     footer: 'Neural network micro experiment · 12 original OpenBW replays (6 matched A/B pairs) + 24-frame live telemetry',
   },
@@ -213,6 +219,10 @@ const T = {
     burstsSummary: (n, pct) => `共 ${n} 波主要交火 · 活跃占全场 ${(pct * 100).toFixed(1)}%`,
     burstChip: b => `${clockFrame(b.start)} · ${b.peak_units}单位 · ${b.decisions}次`,
     help: '左侧为原版 RSI v3 Champion v4，右侧为接入神经网络微操版。上方可一键切换「全局视角 / 我方视角」，点击右侧下方绿色交火片段可将左右回放同步跳转至同一波战斗时刻对比微操表现。',
+    plutoTitle: 'Pluto v2_base 完整回放',
+    plutoIntro: 'C++ RSI v3 Champion v4 + Pluto v2_base 的五局败局和一局胜局。选择对局即可观看完整回放。',
+    plutoDownload: '下载回放',
+    plutoError: 'Pluto 回放列表加载失败。',
     loadError: '神经网络回放数据加载失败',
     footer: '神族微操神经网络实验 · 12 份原始 OpenBW 回放（6 组同种子对照）+ 24 帧实时微操遥测',
   }
@@ -532,17 +542,81 @@ function renderPairStatic() {
   renderNeuralFrame();
 }
 
-function buildViewerUrl(repFile, sha, sideLabel) {
+function buildViewerUrl(repFile, sha, sideLabel, players = currentPair) {
   const v = new URL('../viewer/native.html', location.href);
   const rep = new URL(repFile, location.href);
   rep.searchParams.set('v', sha.slice(0, 12));
   v.searchParams.set('rep', rep.href);
   v.searchParams.set('lang', lang);
-  v.searchParams.set('nick1', currentPair.self_name);
+  v.searchParams.set('nick1', players.self_name);
   v.searchParams.set('name1', sideLabel);
-  v.searchParams.set('nick2', currentPair.opponent_name);
-  v.searchParams.set('name2', currentPair.opponent);
+  v.searchParams.set('nick2', players.opponent_name);
+  v.searchParams.set('name2', players.opponent);
   return v.href;
+}
+
+function plutoMatchTitle(item) {
+  return (lang === 'zh' ? '对 ' : 'vs ') + item.opponent + ' · ' + item.map;
+}
+
+function renderPluto() {
+  const cards = $('pluto-cards');
+  cards.replaceChildren();
+  for (const item of plutoItems) {
+    const selected = currentPluto === item;
+    const button = el('button', 'nn-card' + (selected ? ' selected' : ''));
+    button.type = 'button';
+    button.dataset.pluto = item.id;
+    button.setAttribute('aria-pressed', String(selected));
+    const top = el('div', 'nn-card-top');
+    top.append(el('h3', null, plutoMatchTitle(item)), el('span', 'badge ' + item.result, resText(item.result)));
+    button.append(top,
+      el('p', 'nn-card-meta', clockFrame(item.frame) + ' · ' + t().seed + ' ' + item.seed),
+      el('p', 'nn-card-tel', item.highlight[lang]));
+    button.onclick = () => selectPluto(item, true);
+    cards.append(button);
+  }
+  if (currentPluto) {
+    $('pluto-playing').textContent = plutoMatchTitle(currentPluto) + ' · ' + resText(currentPluto.result);
+    $('pluto-viewer').title = 'Pluto v2_base · ' + plutoMatchTitle(currentPluto);
+  }
+}
+
+function selectPluto(item, updateUrl) {
+  currentPluto = item;
+  if (updateUrl) {
+    const url = new URL(location.href);
+    url.searchParams.set('pluto', item.id);
+    url.searchParams.set('lang', lang);
+    history.replaceState(history.state, '', url);
+  }
+  $('pluto-pane').hidden = false;
+  $('pluto-download').href = item.file;
+  $('pluto-viewer').src = buildViewerUrl(item.file, item.sha256, 'Pluto v2_base', {
+    self_name: 'ModelBot', opponent_name: item.opponent_name, opponent: item.opponent,
+  });
+  renderPluto();
+  if (updateUrl) {
+    const button = $('pluto-cards').querySelector('.selected');
+    if (button) button.focus({ preventScroll: true });
+  }
+}
+
+async function loadPluto() {
+  try {
+    const response = await fetch('data/pluto-v2-base.json', { cache: 'no-cache' });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    plutoItems = await response.json();
+    const requested = new URLSearchParams(location.search).get('pluto');
+    const item = plutoItems.find(replay => replay.id === requested);
+    if (item) selectPluto(item, false);
+    else renderPluto();
+    return Boolean(item);
+  } catch (error) {
+    $('pluto-error').hidden = false;
+    console.error('Unable to load Pluto replays', error);
+    return false;
+  }
 }
 
 function loadBothPlayers() {
@@ -723,12 +797,14 @@ document.addEventListener('fullscreenchange', translate);
 document.addEventListener('site-language-change', e => {
   lang = e.detail;
   translate();
+  renderPluto();
 });
 
 async function boot() {
   const reqLang = new URLSearchParams(location.search).get('lang');
   lang = reqLang === 'zh' || reqLang === 'en' ? reqLang : (document.documentElement.lang === 'zh-CN' ? 'zh' : 'en');
   translate();
+  const pluto = loadPluto();
   try {
     const r = await fetch('data/index.json', { cache: 'no-cache' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -736,7 +812,7 @@ async function boot() {
     translate();
     const reqId = new URLSearchParams(location.search).get('id');
     const initial = (reqId && indexData.items.find(x => x.id === reqId)) ? reqId : indexData.items[0]?.id;
-    if (initial) await selectPair(initial, false);
+    if (initial && !(await pluto)) await selectPair(initial, false);
   } catch (err) {
     $('nn-error').hidden = false;
     $('nn-error-detail').textContent = String(err.message || err);
