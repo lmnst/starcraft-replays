@@ -5,12 +5,14 @@
     en: {
       library: 'Match library', room: 'Replay room', llm: 'LLM commander',
       human: 'Human commander', model: 'Model commander', neural: 'Neural network',
+      microviz: 'Micro viz',
       skip: 'Skip to content',
       navigation: 'Main navigation', switchTo: '中文', switchLang: 'zh-CN'
     },
     zh: {
       library: '比赛库', room: '对战效果', llm: 'LLM 指挥对比',
       human: '人类指挥', model: '模型指挥迭代', neural: '神经网络',
+      microviz: '微操高亮',
       skip: '跳到正文',
       navigation: '主导航', switchTo: 'English', switchLang: 'en'
     }

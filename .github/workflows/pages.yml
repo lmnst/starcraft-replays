@@ -30,6 +30,9 @@ jobs:
           node --check site/replay-room.js
           node --check site/credits.js
           node --check site/human-commander/hc.js
+          node --check site/navigation.js
+          node --check site/neural-network/nn.js
+          node --check site/micro-viz/app.js
           node --check site/viewer/pilot-bridge.js
           node --check site/viewer/archive-ui.js
           python scripts/build.py

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-nav-title="microviz">微操高亮 · Replay Archive</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="../navigation.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip">跳到正文</a>
+  <header class="site-header">
+    <a class="site-brand" href="../?lang=zh" data-nav>REPLAY ARCHIVE<span>STARCRAFT / BROOD WAR</span></a>
+    <nav aria-label="主导航">
+      <a href="../?lang=zh" data-nav="library">比赛库</a>
+      <a href="../replay-room.html?lang=zh" data-nav="room">对战效果</a>
+      <a href="../llm-vs-code/?lang=zh" data-nav="llm">LLM 指挥对比</a>
+      <a href="../human-commander/?lang=zh" data-nav="human">人类指挥</a>
+      <a href="../model-commander/?lang=zh" data-nav="model">模型指挥迭代</a>
+      <a href="../neural-network/?lang=zh" data-nav="neural">神经网络</a>
+      <a href="./?lang=zh" data-nav="microviz" aria-current="page">微操高亮</a>
+      <button id="language" type="button" lang="en">English</button>
+    </nav>
+  </header>
+
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <div class="brand-title">MICRO VIZ · 微操高亮</div>
+        <div class="brand-sub">单位控制来源 · 轨迹 · 集火 · 组命令 · 小旗子</div>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <label class="ctrl-group">
+        <span class="ctrl-label">回放</span>
+        <select id="match-select" class="select-match"></select>
+      </label>
+
+      <div class="seg-group" id="render-mode" role="group" aria-label="渲染模式">
+        <button type="button" data-mode="openbw" aria-pressed="true">星际原画 + 叠层</button>
+        <button type="button" data-mode="tactical" aria-pressed="false">纯战术地形图</button>
+      </div>
+
+      <div class="seg-group" id="owner-filter" role="group" aria-label="叠加视角">
+        <button type="button" data-owner="both" aria-pressed="true">双方</button>
+        <button type="button" data-owner="0" aria-pressed="false" id="btn-owner-0">P0</button>
+        <button type="button" data-owner="1" aria-pressed="false" id="btn-owner-1">P1</button>
+      </div>
+
+      <span class="provenance-pill" id="provenance-pill" title="控制来源标注依据">—</span>
+    </div>
+  </div>
+
+  <main id="main" class="workspace" tabindex="-1">
+    <section class="stage-col">
+      <div class="stage-banner">
+        <div class="players-strip" id="players-strip"></div>
+        <div class="stage-actions">
+          <button type="button" class="chip-btn" id="btn-fow" title="切换 OpenBW 战争迷雾">迷雾: 全局</button>
+          <button type="button" class="chip-btn" id="btn-follow-army" title="镜头对准当前交战主力">⌖ 镜头对齐主力</button>
+          <button type="button" class="chip-btn" id="btn-reset-cam" title="重置 2D 战术图缩放" hidden>重置视图</button>
+          <span class="status-badge" id="viewer-status">准备就绪</span>
+        </div>
+      </div>
+
+      <div class="viewport" id="viewport">
+        <!-- OpenBW Real Game Replay + Transparent Synchronized Overlay -->
+        <div class="openbw-wrap" id="openbw-wrap">
+          <iframe id="bw-frame" title="OpenBW Replay" allow="autoplay; fullscreen"></iframe>
+          <canvas id="overlay-canvas"></canvas>
+          <div class="openbw-hint" id="openbw-hint" hidden>正在加载 OpenBW WASM 与星际 MPQ 资源（首次约 90 MB）…</div>
+        </div>
+
+        <!-- Pure 2D Tactical Map Canvas (Zero MPQ fallback & Full-map inspection) -->
+        <div class="tactical-wrap" id="tactical-wrap" hidden>
+          <canvas id="tac-canvas"></canvas>
+          <div class="tac-tip" id="tac-tip" hidden></div>
+          <div class="tac-corner-help">滚轮缩放 · 拖拽平移 · 点击单位查看详情</div>
+        </div>
+
+        <!-- Compact floating legend -->
+        <div class="floating-legend" id="floating-legend">
+          <span class="leg"><i class="sw sw-nn"></i>NN / Pluto 主力</span>
+          <span class="leg"><i class="sw sw-aux"></i>Pluto 辅助</span>
+          <span class="leg"><i class="sw sw-code"></i>C++ 代码</span>
+          <span class="leg"><i class="sw sw-atk"></i>集火攻击</span>
+          <span class="leg"><i class="sw sw-mv"></i>走位 / 跟进</span>
+          <span class="leg"><i class="sw sw-amv"></i>A 地板</span>
+          <span class="leg"><i class="sw sw-grp"></i>组命令脉冲</span>
+          <span class="leg"><i class="sw sw-flag"></i>小旗子</span>
+        </div>
+      </div>
+
+      <!-- Playback controls + dual timeline chart -->
+      <div class="deck">
+        <div class="transport">
+          <button type="button" class="icon-btn primary" id="btn-play" title="播放 / 暂停 (Space)">▶ 播放</button>
+          <button type="button" class="icon-btn" id="btn-prev-step" title="退一步 -6 帧 (←)">−6f</button>
+          <button type="button" class="icon-btn" id="btn-next-step" title="进一步 +6 帧 (→)">+6f</button>
+          <button type="button" class="icon-btn" id="btn-prev-sk" title="上一波交火">◀ 上波</button>
+          <button type="button" class="icon-btn" id="btn-next-sk" title="下一波交火">下波 ▶</button>
+
+          <label class="speed-box">
+            <span>倍速</span>
+            <select id="speed-select">
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+              <option value="4">4×</option>
+              <option value="8">8×</option>
+            </select>
+          </label>
+
+          <input type="range" id="frame-slider" min="0" max="100" value="0" step="1" aria-label="帧进度">
+          <span class="clock" id="clock-text">0:00 / 0:00 · F0</span>
+        </div>
+
+        <div class="timeline-wrap">
+          <canvas id="timeline-canvas"></canvas>
+          <div class="timeline-caption">
+            <span id="tl-left">兵力造价 (矿+2×气) · 点击跳转</span>
+            <span id="tl-right"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="panel">
+        <div class="panel-title">叠加图层开关</div>
+        <div class="toggle-grid">
+          <label class="chk"><input type="checkbox" id="opt-ctrl" checked><span>控制来源高亮</span></label>
+          <label class="chk"><input type="checkbox" id="opt-trails" checked><span>移动轨迹尾迹</span></label>
+          <label class="chk"><input type="checkbox" id="opt-move" checked><span>走位意图箭头</span></label>
+          <label class="chk"><input type="checkbox" id="opt-attack" checked><span>集火攻击连线</span></label>
+          <label class="chk"><input type="checkbox" id="opt-group" checked><span>组命令脉冲</span></label>
+          <label class="chk"><input type="checkbox" id="opt-flag" checked><span>小旗子 (Flag)</span></label>
+          <label class="chk"><input type="checkbox" id="opt-radius" checked><span>448px 接管圈</span></label>
+          <label class="chk"><input type="checkbox" id="opt-deaths" checked><span>阵亡战损提示</span></label>
+          <label class="chk"><input type="checkbox" id="opt-probes"><span>8向地形探针</span></label>
+          <label class="chk"><input type="checkbox" id="opt-hp" checked><span>血盾条 (2D)</span></label>
+        </div>
+
+        <div class="slider-row">
+          <span>尾迹长度</span>
+          <input type="range" id="trail-len" min="0" max="120" step="6" value="48">
+          <span class="mono" id="trail-len-val">2.0s</span>
+        </div>
+
+        <div class="slider-row">
+          <span>小旗子视野</span>
+          <select id="flag-horizon" class="mini-select">
+            <option value="0">2s (48f)</option>
+            <option value="1">6s (144f)</option>
+            <option value="2" selected>10s (240f · v2默认)</option>
+            <option value="3">20s (480f)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">当前帧实时状态</div>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-k">NN / Pluto 控制</div>
+            <div class="kpi-v cyan" id="kpi-nn">0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-k">C++ 代码控制</div>
+            <div class="kpi-v amber" id="kpi-code">0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-k">集火攻击 / 走位</div>
+            <div class="kpi-v" id="kpi-mix">0 / 0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-k">A 地板 / Hold</div>
+            <div class="kpi-v" id="kpi-amv">0 / 0</div>
+          </div>
+        </div>
+        <div class="live-cmd-box" id="live-cmd-box">等待组命令事件…</div>
+      </div>
+
+      <div class="panel panel-unit" id="unit-panel">
+        <div class="panel-title">
+          <span>单位检查器</span>
+          <button type="button" class="link-btn" id="btn-clear-unit" hidden>清除</button>
+        </div>
+        <div class="unit-body" id="unit-body">切换到「纯战术地形图」点击任意单位，可查看 ID、血盾、CD、高地与地形探针。</div>
+      </div>
+
+      <div class="panel panel-skirmishes">
+        <div class="panel-title">
+          <span>关键交火片段</span>
+          <span class="mono muted" id="sk-count">0</span>
+        </div>
+        <div class="sk-list" id="sk-list"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast-error" id="error-banner" hidden></div>
+</body>
+</html>

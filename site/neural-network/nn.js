@@ -40,6 +40,7 @@ const T = {
     eyebrow: 'C++17 STANDALONE MICRO NETWORK · SAME-SEED A/B',
     title: 'Neural network micro comparison',
     intro: 'Side-by-side replays comparing the pure C++ baseline (RSI v3 Champion v4) on the left against the same bot augmented with our standalone Protoss micro neural network (MicroScorerNet, 233k params, 912.8 KB) on the right, using identical OpenBW seeds. The neural network takes over Zealot/Dragoon/DT/Archon focus-fire and equivariant movement within 448px of combat while keeping all macro logic unchanged.',
+    openMicroViz: 'Open per-unit highlight overlay viewer →',
     filterOpponent: 'Filter by opponent',
     stagesTitle: 'Three-stage training curriculum',
     stages: [
@@ -129,6 +130,7 @@ const T = {
     eyebrow: 'C++17 独立微操神经网络 · 同种子 A/B 对照',
     title: '神经网络微操实战对比',
     intro: '左侧为纯 C++ 底层基线（RSI v3 Champion v4），右侧为在保持运营/建造逻辑完全不变的前提下接入独立神族微操网络（MicroScorerNet，23.3 万参数 / 912.8 KB）的同种子对照回放。当狂热者/龙骑/隐刀/执政官 448px 内存在可攻击敌军时，神经网络以 4 帧周期实时接管集火与走位拉扯。',
+    openMicroViz: '打开逐单位高亮可视化回放器（NN / 代码 / 轨迹 / 集火 / 小旗子）→',
     filterOpponent: '按对手筛选',
     stagesTitle: '三阶段训练流程',
     stages: [

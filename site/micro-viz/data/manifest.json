@@ -1,0 +1,81 @@
+{
+  "schema_version": "pluto_viz_v1",
+  "items": [
+    {
+      "id": "pvp_20261203-121931_001_destination",
+      "title": "Pluto PvP · Destination (4Gate vs o:2Gate)",
+      "map": "Destination",
+      "mode": "pluto_pvp",
+      "ctrl_source": "all_pluto",
+      "end_frame": 24646,
+      "duration_sec": 1035,
+      "players": [
+        {
+          "owner": 0,
+          "name": "PlutoA",
+          "bo": "4Gate",
+          "result": "loss",
+          "color": "#38bdf8",
+          "start_x": 1056,
+          "start_y": 272,
+          "total_combat_cmds": 4080
+        },
+        {
+          "owner": 1,
+          "name": "PlutoB",
+          "bo": "o:2Gate",
+          "result": "win",
+          "color": "#fb7185",
+          "start_x": 2112,
+          "start_y": 3824,
+          "total_combat_cmds": 3427
+        }
+      ],
+      "skirmishes": 24,
+      "group_cmds": 1643,
+      "has_replay": true,
+      "replay_file": "reps/pvp_20261203-121931_001_destination.rep",
+      "viz_file": "pvp_20261203-121931_001_destination.viz.json.gz",
+      "viz_bytes": 756586,
+      "raw_bytes": 5172593
+    },
+    {
+      "id": "hladhammer-dest-r0-m06-nn",
+      "title": "MicroScorerNet vs HladHammer · Destination (448px 反推)",
+      "map": "Destination",
+      "mode": "hybrid_nn",
+      "ctrl_source": "radius_448_inferred",
+      "end_frame": 30630,
+      "duration_sec": 1286,
+      "players": [
+        {
+          "owner": 0,
+          "name": "HladHammer",
+          "bo": "",
+          "result": "",
+          "color": "#38bdf8",
+          "start_x": 1056,
+          "start_y": 272,
+          "total_combat_cmds": 5886
+        },
+        {
+          "owner": 1,
+          "name": "ModelBot",
+          "bo": "",
+          "result": "",
+          "color": "#fb7185",
+          "start_x": 2112,
+          "start_y": 3824,
+          "total_combat_cmds": 29810
+        }
+      ],
+      "skirmishes": 9,
+      "group_cmds": 22833,
+      "has_replay": true,
+      "replay_file": "reps/hladhammer-dest-r0-m06-nn.rep",
+      "viz_file": "hladhammer-dest-r0-m06-nn.viz.json.gz",
+      "viz_bytes": 1571054,
+      "raw_bytes": 12187000
+    }
+  ]
+}

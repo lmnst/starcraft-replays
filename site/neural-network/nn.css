@@ -26,6 +26,20 @@ main { max-width: 1560px; }
   line-height: 1.6;
   max-width: 760px;
 }
+.nn-viz-cta {
+  margin: 14px 0 0;
+}
+.nn-viz-cta .button {
+  display: inline-block;
+  font-size: 13px;
+  padding: 7px 14px;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.nn-viz-cta .button:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
 .nn-summary {
   display: flex;
   justify-content: flex-end;

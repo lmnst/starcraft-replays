@@ -38,6 +38,13 @@
 
 本次30局均通过无界面浏览器的实际回放引擎验证：我方／全局视野开关、播放暂停、首末按键跳转、存在Alt+8时的跳转及对局日志末尾帧。未使用截图或录屏。验证记录见 `verification/human-commander/`。
 
+## 微操高亮可视化模块（`micro-viz/`）
+
+`micro-viz/` 提供双模式微操可视化回放器（**OpenBW 星际原画 + 透明 Canvas 同步叠层**，以及零 MPQ 依赖的 **纯 2D 战术地形图**），支持高亮区分 `NN / Pluto` 与 `C++ 代码` 单位控制来源、移动轨迹尾迹、走位/集火连线、Pluto v2 组命令脉冲与小旗子（Rally Flag）。
+
+- 线上入口：`https://lmnst.github.io/starcraft-replays/micro-viz/`
+- 上传新回放、编译 OpenBW 提取器与 C++ 运行时侧车日志（`micro-viz.jsonl`）规范见 [`scripts/micro-viz/HANDOVER.md`](scripts/micro-viz/HANDOVER.md)。
+
 ## 构建和验证
 
 Linux / WSL，Python 3、Node、g++，无额外包：
