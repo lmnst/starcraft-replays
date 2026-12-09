@@ -127,6 +127,64 @@ main { max-width: 1560px; }
 .pluto-decision { margin: 8px 0 0; }
 .pluto-decision[hidden] { display: none; }
 
+/* Training arena rollouts */
+.nn-arena-wrap {
+  margin-bottom: 28px;
+  scroll-margin-top: 24px;
+}
+.nn-arena-head {
+  margin-bottom: 12px;
+}
+.nn-arena-head h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+}
+.nn-arena-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.nn-arena-wrap .nn-cards {
+  margin-bottom: 16px;
+}
+.nn-arena-wrap .nn-card h3 {
+  font-size: 15px;
+  line-height: 1.35;
+}
+.nn-arena-tag {
+  display: inline-block;
+  margin-top: 7px;
+  font: 11px monospace;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid #2b3833;
+  background: #121918;
+  color: var(--muted);
+  align-self: flex-start;
+}
+.nn-arena-tag.is-special {
+  color: var(--accent);
+  border-color: #4f6b46;
+  background: rgba(196, 219, 145, 0.12);
+}
+.nn-arena-pane {
+  padding: 14px;
+  border-color: #3d5246;
+}
+.nn-arena-pane .nn-pane-head {
+  padding: 0 0 8px;
+}
+.nn-arena-pane .nn-pane-head h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.nn-arena-pane a.nn-mini-btn {
+  text-decoration: none;
+}
+
 /* Three-stage training curriculum */
 .nn-stages-wrap {
   margin-bottom: 20px;

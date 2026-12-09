@@ -9,6 +9,13 @@ let currentPair = null;
 let telemetry = null;
 let plutoItems = [];
 let currentPluto = null;
+let arenaData = null;
+let selectedArenaScenario = 0;
+let currentArena = null;
+const arenaPlayer = {
+  view: 'all', speed: 1, viewer: null, frame: 0, playing: false,
+  viewApplied: null, liveSeek: null, target: null, raf: 0,
+};
 const plutoPlayer = {
   view: 'all', speed: 4, viewer: null, frame: 0, playing: false,
   liveSeek: null, target: null, focusFrame: null, raf: 0, segments: [], sampleKey: '',
@@ -48,6 +55,13 @@ const T = {
     intro: 'Side-by-side replays comparing the pure C++ baseline (RSI v3 Champion v4) on the left against the same bot augmented with our standalone Protoss micro neural network (MicroScorerNet, 233k params, 912.8 KB) on the right, using identical OpenBW seeds. The neural network takes over Zealot/Dragoon/DT/Archon focus-fire and equivariant movement within 448px of combat while keeping all macro logic unchanged.',
     openMicroViz: 'Open per-unit highlight overlay viewer →',
     filterOpponent: 'Filter by opponent',
+    arenaTitle: 'Training arena rollouts (12 replays · 6 scenarios)',
+    arenaFilter: 'Scenario',
+    arenaAll: 'All scenarios',
+    arenaCount: (shown, total) => `${shown} / ${total} arena replays`,
+    arenaError: 'Unable to load the training arena replay list.',
+    arenaShotsMoves: (shots, moves) => `${shots} shots · ${moves} moves`,
+    arenaRemain: (own, ene) => `End units ${own} vs ${ene}`,
     stagesTitle: 'Three-stage training curriculum',
     stages: [
       {
@@ -169,6 +183,13 @@ const T = {
     intro: '左侧为纯 C++ 底层基线（RSI v3 Champion v4），右侧为在保持运营/建造逻辑完全不变的前提下接入独立神族微操网络（MicroScorerNet，23.3 万参数 / 912.8 KB）的同种子对照回放。当狂热者/龙骑/隐刀/执政官 448px 内存在可攻击敌军时，神经网络以 4 帧周期实时接管集火与走位拉扯。',
     openMicroViz: '打开逐单位高亮可视化回放器（NN / 代码 / 轨迹 / 集火 / 小旗子）→',
     filterOpponent: '按对手筛选',
+    arenaTitle: '训练场 6 场景对战台回放（12 场）',
+    arenaFilter: '按场景筛选',
+    arenaAll: '全部场景',
+    arenaCount: (shown, total) => `已显示 ${shown} / ${total} 场训练场回放`,
+    arenaError: '训练场回放列表加载失败。',
+    arenaShotsMoves: (shots, moves) => `开火 ${shots} 次 · 走位 ${moves} 次`,
+    arenaRemain: (own, ene) => `终局剩余兵力 ${own} vs ${ene}`,
     stagesTitle: '三阶段训练流程',
     stages: [
       {
@@ -779,6 +800,176 @@ function selectPluto(item, updateUrl) {
   }
 }
 
+function filteredArenaItems() {
+  if (!arenaData) return [];
+  if (!selectedArenaScenario) return arenaData.items;
+  return arenaData.items.filter(it => it.scenario_id === selectedArenaScenario);
+}
+
+function renderArenaFilters() {
+  const box = $('arena-scenarios');
+  if (!box || !arenaData) return;
+  box.replaceChildren();
+  const counts = new Map();
+  for (const it of arenaData.items) counts.set(it.scenario_id, (counts.get(it.scenario_id) || 0) + 1);
+
+  const mkBtn = (scId, label) => {
+    const btn = el('button', null, label);
+    btn.type = 'button';
+    btn.setAttribute('aria-pressed', String(selectedArenaScenario === scId));
+    btn.onclick = () => {
+      selectedArenaScenario = scId;
+      renderArenaFilters();
+      renderArenaCards();
+    };
+    box.append(btn);
+  };
+
+  mkBtn(0, `${t().arenaAll} (${arenaData.items.length})`);
+  for (const sc of arenaData.scenarios) {
+    mkBtn(sc.id, `${sc[lang]} · ${counts.get(sc.id) || 0}`);
+  }
+  const vis = filteredArenaItems();
+  $('arena-count').textContent = t().arenaCount(vis.length, arenaData.items.length);
+}
+
+function renderArenaCards() {
+  const root = $('arena-cards');
+  if (!root || !arenaData) return;
+  root.replaceChildren();
+  $('arena-note').textContent = arenaData.distribution_note[lang];
+  for (const item of filteredArenaItems()) {
+    const selected = currentArena === item;
+    const btn = el('button', 'nn-card' + (selected ? ' selected' : ''));
+    btn.type = 'button';
+    btn.dataset.arena = item.id;
+    btn.setAttribute('aria-pressed', String(selected));
+    const top = el('div', 'nn-card-top');
+    const scLabel = lang === 'zh'
+      ? `场景${item.scenario_id} · Stage B ${item.stageB_weight} · ${item.units}`
+      : `S${item.scenario_id} · Stage B ${item.stageB_weight} · ${item.units}`;
+    top.append(
+      el('span', 'nn-card-round', scLabel),
+      el('span', 'badge ' + item.result, resText(item.result))
+    );
+    const title = el('h3', null, item.title[lang]);
+    const meta = el('p', 'nn-card-meta',
+      `${clockFrame(item.frame)} (${item.frame}f) · ${t().arenaShotsMoves(item.shots, item.moves)} · ${t().arenaRemain(item.end_own_cnt, item.end_enemy_cnt)}`);
+    const special = item.real_terrain || item.has_buildings;
+    const tag = el('span', 'nn-arena-tag' + (special ? ' is-special' : ''), item.terrain[lang]);
+    btn.append(top, title, meta, tag);
+    btn.onclick = () => selectArena(item, true);
+    root.append(btn);
+  }
+  if (currentArena) renderArenaHeader();
+}
+
+function renderArenaHeader() {
+  if (!currentArena) return;
+  $('arena-playing').textContent = currentArena.title[lang];
+  const badge = $('arena-result-badge');
+  badge.className = 'badge ' + currentArena.result;
+  badge.textContent = resText(currentArena.result);
+  $('arena-viewer').title = currentArena.title[lang];
+  $('arena-meta').textContent =
+    `${currentArena.file.split('/').pop()} · ${(currentArena.bytes / 1024).toFixed(1)} KB · `
+    + `${t().seed} ${currentArena.seed} · ${currentArena.units} · `
+    + `${t().arenaShotsMoves(currentArena.shots, currentArena.moves)} · `
+    + `${t().arenaRemain(currentArena.end_own_cnt, currentArena.end_enemy_cnt)} · `
+    + `SHA256 ${currentArena.sha256.slice(0, 12)}…`;
+}
+
+function renderArenaHud() {
+  if (!currentArena) return;
+  const { frame, playing, viewer } = arenaPlayer;
+  $('arena-play').textContent = playing ? t().pause : t().play;
+  $('arena-clock').textContent = `${clockFrame(frame)} / ${clockFrame(currentArena.frame)} · ${t().frame} ${frame}`;
+  $('arena-seek').value = frame;
+  $('arena-status').textContent = viewer ? t().ready : t().loading;
+}
+
+function pollArena(ts) {
+  arenaPlayer.raf = requestAnimationFrame(pollArena);
+  const w = viewerWindow('arena-viewer');
+  if (!w || !currentArena || w.location.href !== $('arena-viewer').src) return;
+  if (!arenaPlayer.viewer) {
+    arenaPlayer.viewer = w;
+    setWindowSpeed(w, arenaPlayer.speed);
+    $('arena-play').disabled = false;
+    $('arena-seek').disabled = false;
+  }
+  if (arenaPlayer.viewApplied !== arenaPlayer.view && applyViewToWindow(w, currentArena.left_name, arenaPlayer.view)) {
+    arenaPlayer.viewApplied = arenaPlayer.view;
+  }
+  if (arenaPlayer.liveSeek != null) {
+    w.pendingRequestedReplayFrame = arenaPlayer.liveSeek;
+    w.hold_viewer_main_loop_awake?.(2000);
+    w.resume_viewer_main_loop?.();
+    arenaPlayer.target = { frame: arenaPlayer.liveSeek, since: ts };
+    arenaPlayer.liveSeek = null;
+  }
+  const observed = Math.min(currentArena.frame, w._replay_get_value(2));
+  const target = arenaPlayer.target;
+  if (target && Math.abs(observed - target.frame) > 6 && ts - target.since < 20000) {
+    arenaPlayer.frame = target.frame;
+  } else {
+    arenaPlayer.target = null;
+    arenaPlayer.frame = observed;
+  }
+  const speed = String(w._replay_get_value(0));
+  if (Array.from($('arena-speed').options).some(o => o.value === speed)) {
+    $('arena-speed').value = speed;
+  }
+  arenaPlayer.playing = !w._replay_get_value(1);
+  renderArenaHud();
+}
+
+function selectArena(item, updateUrl) {
+  currentArena = item;
+  if (updateUrl) {
+    const url = new URL(location.href);
+    url.searchParams.set('arena', item.id);
+    url.searchParams.set('lang', lang);
+    history.replaceState(history.state, '', url);
+  }
+  $('arena-pane').hidden = false;
+  Object.assign(arenaPlayer, {
+    viewer: null, frame: 0, playing: false, viewApplied: null, liveSeek: null, target: null,
+  });
+  $('arena-seek').max = item.frame;
+  $('arena-play').disabled = true;
+  $('arena-seek').disabled = true;
+  $('arena-download').href = item.file;
+  $('arena-viewer').src = buildViewerUrl(item.file, item.sha256, item.left_label[lang], {
+    self_name: item.left_name,
+    opponent_name: item.right_name,
+    opponent: item.right_label[lang],
+  });
+  renderArenaCards();
+  renderArenaHud();
+  cancelAnimationFrame(arenaPlayer.raf);
+  arenaPlayer.raf = requestAnimationFrame(pollArena);
+  if (updateUrl) {
+    $('arena-pane').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+async function loadArena() {
+  try {
+    const r = await fetch('data/arena-replays.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    arenaData = await r.json();
+    renderArenaFilters();
+    renderArenaCards();
+    const reqArena = new URLSearchParams(location.search).get('arena');
+    const item = reqArena ? arenaData.items.find(x => x.id === reqArena) : null;
+    if (item) selectArena(item, false);
+  } catch (err) {
+    $('arena-error').hidden = false;
+    console.error('Unable to load arena replays', err);
+  }
+}
+
 async function loadPluto() {
   try {
     const response = await fetch('data/pluto-v2-base.json', { cache: 'no-cache' });
@@ -910,7 +1101,13 @@ function translate() {
   $('base-fs').textContent = t()[document.fullscreenElement === $('base-screen') ? 'exitFullscreen' : 'fullscreen'];
   $('nn-fs').textContent = t()[document.fullscreenElement === $('nn-screen') ? 'exitFullscreen' : 'fullscreen'];
   $('pluto-fs').textContent = t()[document.fullscreenElement === $('pluto-screen') ? 'exitFullscreen' : 'fullscreen'];
+  $('arena-fs').textContent = t()[document.fullscreenElement === $('arena-screen') ? 'exitFullscreen' : 'fullscreen'];
   renderStages();
+  if (arenaData) {
+    renderArenaFilters();
+    renderArenaCards();
+    if (currentArena) renderArenaHud();
+  }
   if (!indexData) return;
   renderSummary();
   renderFilters();
@@ -1015,6 +1212,29 @@ $('pluto-fs').onclick = async () => {
     else await $('pluto-screen').requestFullscreen();
   } catch {}
 };
+$('arena-view').onclick = e => {
+  const btn = e.target.closest('[data-view]');
+  if (!btn) return;
+  arenaPlayer.view = btn.dataset.view;
+  arenaPlayer.viewApplied = null;
+  for (const b of $('arena-view').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === btn));
+};
+$('arena-speed').onchange = e => {
+  arenaPlayer.speed = Number(e.target.value);
+  setWindowSpeed(arenaPlayer.viewer, arenaPlayer.speed);
+};
+$('arena-play').onclick = () => {
+  if (currentArena) setWindowPlaying(arenaPlayer.viewer, arenaPlayer, !arenaPlayer.playing, currentArena.frame);
+};
+$('arena-seek').oninput = e => {
+  arenaPlayer.liveSeek = Number(e.target.value);
+};
+$('arena-fs').onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await $('arena-screen').requestFullscreen();
+  } catch {}
+};
 document.addEventListener('fullscreenchange', translate);
 document.addEventListener('site-language-change', e => {
   lang = e.detail;
@@ -1027,6 +1247,7 @@ async function boot() {
   const reqLang = new URLSearchParams(location.search).get('lang');
   lang = reqLang === 'zh' || reqLang === 'en' ? reqLang : (document.documentElement.lang === 'zh-CN' ? 'zh' : 'en');
   translate();
+  loadArena();
   const pluto = loadPluto();
   try {
     const r = await fetch('data/index.json', { cache: 'no-cache' });

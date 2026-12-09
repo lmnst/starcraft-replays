@@ -185,6 +185,70 @@
       <p class="nn-help" data-i18n="help"></p>
     </section>
 
+    <section class="nn-arena-wrap" id="arena-replays" aria-labelledby="arena-heading">
+      <div class="nn-arena-head">
+        <div>
+          <h2 id="arena-heading" data-i18n="arenaTitle">Training arena rollouts (12 replays · 6 scenarios)</h2>
+          <p class="nn-arena-note" id="arena-note"></p>
+        </div>
+      </div>
+
+      <div class="nn-filter-bar" aria-label="Arena scenario filter">
+        <div class="nn-filter-group">
+          <span class="nn-filter-label" data-i18n="arenaFilter">Scenario</span>
+          <div class="nn-opponents" id="arena-scenarios" role="group"></div>
+        </div>
+        <div class="nn-filter-count" id="arena-count"></div>
+      </div>
+
+      <div class="nn-cards" id="arena-cards" role="group" aria-labelledby="arena-heading"></div>
+      <p id="arena-error" role="status" data-i18n="arenaError" hidden>Unable to load the training arena replay list.</p>
+
+      <article class="nn-pane nn-arena-pane" id="arena-pane" hidden aria-labelledby="arena-playing">
+        <div class="nn-toolbar">
+          <div class="nn-switch" id="arena-view" role="group" aria-label="Arena vision">
+            <button type="button" data-view="all" aria-pressed="true" data-i18n="viewAll">Full map</button>
+            <button type="button" data-view="self" aria-pressed="false" data-i18n="viewSelf">Our vision</button>
+          </div>
+          <div class="nn-sync-controls">
+            <label class="nn-speed">
+              <span data-i18n="speed">Speed</span>
+              <select id="arena-speed">
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+                <option value="4">4×</option>
+                <option value="8">8×</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="nn-pane-head">
+          <div class="nn-pane-title-row">
+            <h3 id="arena-playing"></h3>
+            <span class="badge" id="arena-result-badge"></span>
+            <span id="arena-status" class="nn-pane-status"></span>
+          </div>
+          <div class="nn-pane-actions">
+            <span id="arena-clock" class="nn-clock">0:00 / 0:00</span>
+            <a id="arena-download" class="nn-mini-btn" data-i18n="plutoDownload" download>Download replay</a>
+            <button type="button" class="nn-mini-btn" id="arena-fs" data-i18n="fullscreen">Fullscreen</button>
+          </div>
+        </div>
+
+        <div class="nn-screen" id="arena-screen">
+          <iframe id="arena-viewer" title="Training arena replay" allow="autoplay; fullscreen" allowfullscreen></iframe>
+        </div>
+
+        <div class="nn-pane-controls">
+          <button type="button" class="nn-mini-btn" id="arena-play" data-i18n="play" disabled>Play</button>
+          <input type="range" id="arena-seek" min="0" max="100" value="0" aria-label="Arena replay frame" disabled>
+        </div>
+
+        <div class="nn-pane-foot" id="arena-meta"></div>
+      </article>
+    </section>
+
     <section class="nn-stages-wrap" aria-label="Training stages">
       <div class="nn-stages-head">
         <h2 data-i18n="stagesTitle">Three-stage training curriculum</h2>
