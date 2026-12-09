@@ -7,18 +7,12 @@ let indexData = null;
 let selectedOpponent = 'ALL';
 let currentPair = null;
 let telemetry = null;
-let plutoItems = [];
-let currentPluto = null;
 let arenaData = null;
 let selectedArenaScenario = 0;
 let currentArena = null;
 const arenaPlayer = {
   view: 'all', speed: 1, viewer: null, frame: 0, playing: false,
   viewApplied: null, liveSeek: null, target: null, raf: 0,
-};
-const plutoPlayer = {
-  view: 'all', speed: 4, viewer: null, frame: 0, playing: false,
-  liveSeek: null, target: null, focusFrame: null, raf: 0, segments: [], sampleKey: '',
 };
 
 const state = {
@@ -54,6 +48,9 @@ const T = {
     title: 'Neural network micro comparison',
     intro: 'Side-by-side replays comparing the pure C++ baseline (RSI v3 Champion v4) on the left against the same bot augmented with our standalone Protoss micro neural network (MicroScorerNet, 233k params, 912.8 KB) on the right, using identical OpenBW seeds. The neural network takes over Zealot/Dragoon/DT/Archon focus-fire and equivariant movement within 448px of combat while keeping all macro logic unchanged.',
     openMicroViz: 'Open per-unit highlight overlay viewer →',
+    plutoMovedTitle: 'Pluto v2_base full replays (6 games · moved to Micro Viz)',
+    plutoMovedDesc: 'All 6 Pluto v2_base replays now use the unified Micro Viz overlay player with exact recorded sidecar highlighting (NN vs C++ code), movement trails, directional group-order callouts, rally flags, and 2D tactical map.',
+    plutoMovedAll: 'Open in Micro Viz →',
     filterOpponent: 'Filter by opponent',
     arenaTitle: 'Training arena rollouts (12 replays · 6 scenarios)',
     arenaFilter: 'Scenario',
@@ -143,37 +140,6 @@ const T = {
     burstsSummary: (n, pct) => `${n} bursts · active ${(pct * 100).toFixed(1)}% of game`,
     burstChip: b => `${clockFrame(b.start)} · ${b.peak_units}u · ${b.decisions} dec`,
     help: 'Left: pure C++ RSI v3 Champion v4 baseline · Right: same bot + NeuralMicro. Switch "Full map / Our vision" to compare fog-of-war views; click any green engagement burst below the right player to jump both replays to the exact battle.',
-    plutoTitle: 'Pluto v2_base replays',
-    plutoIntro: 'Five losses and one win from C++ RSI v3 Champion v4 + Pluto v2_base. Select a match to watch the full replay.',
-    plutoDownload: 'Download replay',
-    plutoView: 'Replay vision',
-    plutoHighlight: 'Highlight vision',
-    plutoFocus: 'Center on units',
-    plutoPreviousOrder: '◀ Previous order',
-    plutoNextOrder: 'Next order ▶',
-    plutoNoOrders: 'Pluto issued no group orders in this match',
-    plutoDirection: ['east','southeast','south','southwest','west','northwest','north','northeast'],
-    plutoDestination: (direction, x, y) => direction + ' · destination (' + x + ', ' + y + ')',
-    plutoAttackTarget: (id, x, y) => 'target unit #' + id + ' · (' + x + ', ' + y + ')',
-    plutoLegend: 'Blue rings: controlled · Yellow: selected · Dashed: rejected by the engine',
-    plutoDecisionLoading: 'Loading decision log…',
-    plutoDecisionUnavailable: 'Decision log unavailable',
-    plutoNoDecision: 'No takeover decision at this frame',
-    plutoDecisionActions: ['No order','Move','Attack unit','Attack move','Hold','Stop','Patrol'],
-    plutoDecisionLabel: (frame, controlled, group, accepted, action) =>
-      'Frame ' + frame + ' · Controlled ' + controlled + ' · Group ' + group + ' · ' + action + ' · Accepted ' + accepted + '/' + group,
-    plutoSeek: 'Replay progress',
-    plutoPrevious: '◀ Previous takeover',
-    plutoNext: 'Next takeover ▶',
-    plutoWindow: 'Last sampled action mix',
-    plutoSegments: 'Sampled takeover segments',
-    plutoSampling: 'Logs sampled about every 240 frames during takeover',
-    plutoActive: 'Inference recorded',
-    plutoStandby: 'No recent inference logged',
-    plutoNoSample: 'No samples yet',
-    plutoActions: (none, attack, move, other) => 'No order ' + none + ' · Attack ' + attack + ' · Move ' + move + ' · Other ' + other,
-    plutoOrders: (n, accepted) => n + ' group orders · ' + accepted + ' accepted unit orders',
-    plutoError: 'Unable to load the Pluto replay list.',
     loadError: 'Failed to load neural replay data',
     footer: 'Neural network micro experiment · 12 original OpenBW replays (6 matched A/B pairs) + 24-frame live telemetry',
   },
@@ -182,6 +148,9 @@ const T = {
     title: '神经网络微操实战对比',
     intro: '左侧为纯 C++ 底层基线（RSI v3 Champion v4），右侧为在保持运营/建造逻辑完全不变的前提下接入独立神族微操网络（MicroScorerNet，23.3 万参数 / 912.8 KB）的同种子对照回放。当狂热者/龙骑/隐刀/执政官 448px 内存在可攻击敌军时，神经网络以 4 帧周期实时接管集火与走位拉扯。',
     openMicroViz: '打开逐单位高亮可视化回放器（NN / 代码 / 轨迹 / 集火 / 小旗子）→',
+    plutoMovedTitle: 'Pluto v2_base 完整回放（6 局 · 已迁移至「微操高亮」）',
+    plutoMovedDesc: '全部 6 局已导入统一的「微操高亮」播放器，支持基于实测决策日志的精确 NN vs C++ 代码高亮、变色轨迹尾迹、组命令方向箭头、小旗子、时间轴定位与纯 2D 战术地形图。',
+    plutoMovedAll: '前往微操高亮观看 →',
     filterOpponent: '按对手筛选',
     arenaTitle: '训练场 6 场景对战台回放（12 场）',
     arenaFilter: '按场景筛选',
@@ -271,37 +240,6 @@ const T = {
     burstsSummary: (n, pct) => `共 ${n} 波主要交火 · 活跃占全场 ${(pct * 100).toFixed(1)}%`,
     burstChip: b => `${clockFrame(b.start)} · ${b.peak_units}单位 · ${b.decisions}次`,
     help: '左侧为原版 RSI v3 Champion v4，右侧为接入神经网络微操版。上方可一键切换「全局视角 / 我方视角」，点击右侧下方绿色交火片段可将左右回放同步跳转至同一波战斗时刻对比微操表现。',
-    plutoTitle: 'Pluto v2_base 完整回放',
-    plutoIntro: 'C++ RSI v3 Champion v4 + Pluto v2_base 的五局败局和一局胜局。选择对局即可观看完整回放。',
-    plutoDownload: '下载回放',
-    plutoView: '回放视角',
-    plutoHighlight: '高亮视角',
-    plutoFocus: '定位接管单位',
-    plutoPreviousOrder: '◀ 上一条指令',
-    plutoNextOrder: '下一条指令 ▶',
-    plutoNoOrders: 'Pluto 本局未发出组命令',
-    plutoDirection: ['东','东南','南','西南','西','西北','北','东北'],
-    plutoDestination: (direction, x, y) => '方向 ' + direction + ' · 目标点 (' + x + ', ' + y + ')',
-    plutoAttackTarget: (id, x, y) => '目标单位 #' + id + ' · (' + x + ', ' + y + ')',
-    plutoLegend: '蓝圈为接管单位 · 黄圈为本次选中的编队 · 虚线表示指令未被引擎接受',
-    plutoDecisionLoading: '正在加载逐步决策日志…',
-    plutoDecisionUnavailable: '逐步决策日志不可用',
-    plutoNoDecision: '当前帧没有接管决策',
-    plutoDecisionActions: ['不下命令','移动','攻击单位','攻击移动','原地坚守','停止','巡逻'],
-    plutoDecisionLabel: (frame, controlled, group, accepted, action) =>
-      '决策帧 ' + frame + ' · 接管 ' + controlled + ' · 编队 ' + group + ' · ' + action + ' · 引擎接受 ' + accepted + '/' + group,
-    plutoSeek: '回放进度',
-    plutoPrevious: '◀ 上一段接管',
-    plutoNext: '下一段接管 ▶',
-    plutoWindow: '最近采样窗口动作分布',
-    plutoSegments: '有推理记录的接管时段',
-    plutoSampling: '接管期间约每 240 帧采样',
-    plutoActive: '有微操推理记录',
-    plutoStandby: '近期无微操推理记录',
-    plutoNoSample: '尚无采样记录',
-    plutoActions: (none, attack, move, other) => '不下令 ' + none + ' · 攻击 ' + attack + ' · 移动 ' + move + ' · 其他 ' + other,
-    plutoOrders: (n, accepted) => '组命令 ' + n + ' 条 · 引擎接受 ' + accepted + ' 条单位指令',
-    plutoError: 'Pluto 回放列表加载失败。',
     loadError: '神经网络回放数据加载失败',
     footer: '神族微操神经网络实验 · 12 份原始 OpenBW 回放（6 组同种子对照）+ 24 帧实时微操遥测',
   }
@@ -621,183 +559,17 @@ function renderPairStatic() {
   renderNeuralFrame();
 }
 
-function buildViewerUrl(repFile, sha, sideLabel, players = currentPair) {
+function buildViewerUrl(repFile, sha, sideLabel, pair = currentPair) {
   const v = new URL('../viewer/native.html', location.href);
   const rep = new URL(repFile, location.href);
   rep.searchParams.set('v', sha.slice(0, 12));
   v.searchParams.set('rep', rep.href);
   v.searchParams.set('lang', lang);
-  v.searchParams.set('nick1', players.self_name);
+  v.searchParams.set('nick1', pair.self_name);
   v.searchParams.set('name1', sideLabel);
-  v.searchParams.set('nick2', players.opponent_name);
-  v.searchParams.set('name2', players.opponent);
+  v.searchParams.set('nick2', pair.opponent_name);
+  v.searchParams.set('name2', pair.opponent);
   return v.href;
-}
-
-function plutoMatchTitle(item) {
-  return (lang === 'zh' ? '对 ' : 'vs ') + item.opponent + ' · ' + item.map;
-}
-
-function renderPluto() {
-  const cards = $('pluto-cards');
-  cards.replaceChildren();
-  for (const item of plutoItems) {
-    const selected = currentPluto === item;
-    const button = el('button', 'nn-card' + (selected ? ' selected' : ''));
-    button.type = 'button';
-    button.dataset.pluto = item.id;
-    button.setAttribute('aria-pressed', String(selected));
-    const top = el('div', 'nn-card-top');
-    top.append(el('h3', null, plutoMatchTitle(item)), el('span', 'badge ' + item.result, resText(item.result)));
-    button.append(top,
-      el('p', 'nn-card-meta', clockFrame(item.frame) + ' · ' + t().seed + ' ' + item.seed),
-      el('p', 'nn-card-tel', item.highlight[lang]));
-    button.onclick = () => selectPluto(item, true);
-    cards.append(button);
-  }
-  if (currentPluto) {
-    $('pluto-playing').textContent = plutoMatchTitle(currentPluto) + ' · ' + resText(currentPluto.result);
-    $('pluto-viewer').title = 'Pluto v2_base · ' + plutoMatchTitle(currentPluto);
-  }
-}
-
-function plutoSegments(samples) {
-  const segments = [];
-  for (let i = 1; i < samples.length; i++) {
-    const previous = samples[i - 1], sample = samples[i];
-    const decisions = sample.kinds.reduce((sum, n, kind) => sum + n - previous.kinds[kind], 0);
-    if (!decisions) continue;
-    // Only mark time near a recorded sample when there is a longer gap in the log.
-    const start = Math.max(previous.frame, sample.frame - Math.min(240, decisions * 6));
-    const last = segments.at(-1);
-    if (last && start - last.end <= 24) last.end = sample.frame;
-    else segments.push({ start, end: sample.frame });
-  }
-  return segments;
-}
-
-function renderPlutoSegments() {
-  const marks = $('pluto-heatbar'), links = $('pluto-segments');
-  marks.replaceChildren();
-  links.replaceChildren();
-  for (const {start, end} of plutoPlayer.segments) {
-    const mark = el('span', 'nn-heat-seg');
-    mark.style.left = 100 * start / currentPluto.frame + '%';
-    mark.style.width = 100 * (end - start) / currentPluto.frame + '%';
-    marks.append(mark);
-    const button = el('button', 'nn-burst-btn', clockFrame(start) + '–' + clockFrame(end));
-    button.type = 'button';
-    button.dataset.frame = start;
-    button.onclick = () => { plutoPlayer.liveSeek = start; };
-    links.append(button);
-  }
-}
-
-function renderPlutoHud() {
-  const {frame, playing, viewer} = plutoPlayer;
-  $('pluto-play').textContent = playing ? t().pause : t().play;
-  $('pluto-clock').textContent = clockFrame(frame) + ' / ' + clockFrame(currentPluto.frame) + ' · ' + t().frame + ' ' + frame;
-  $('pluto-seek').value = frame;
-  $('pluto-status').textContent = viewer ? t().ready : t().loading;
-
-  const samples = currentPluto.samples;
-  const i = Math.max(0, lastAt(samples, frame, sample => sample.frame));
-  const sample = samples[i], previous = samples[Math.max(0, i-1)];
-  const recent = i > 0 && frame - sample.frame <= 240;
-  const key = [i, recent, lang].join(':');
-  if (key === plutoPlayer.sampleKey) return;
-  plutoPlayer.sampleKey = key;
-  const delta = sample.kinds.map((n, kind) => n - previous.kinds[kind]);
-  const decisions = delta.reduce((sum,n) => sum+n,0);
-  const attack = delta[2] + delta[3], move = delta[1], other = delta[4] + delta[5] + delta[6];
-  const active = recent && decisions > 0;
-  $('pluto-hud-state').textContent = active ? t().plutoActive : t().plutoStandby;
-  $('pluto-hud-state').className = 'nn-hud-state ' + (active ? 'is-on' : 'is-off');
-  $('pluto-hud-sample').textContent = i ? t().frame + ' ' + previous.frame + '–' + sample.frame : t().plutoNoSample;
-  $('pluto-hud-mix').textContent = i ? t().plutoActions(delta[0], attack, move, other) : t().plutoNoSample;
-  $('pluto-mix-atk').style.width = (decisions ? 100 * attack / decisions : 0) + '%';
-  $('pluto-mix-move').style.width = (decisions ? 100 * move / decisions : 0) + '%';
-  $('pluto-hud-total').textContent = sample.kinds.reduce((sum,n) => sum+n,0);
-  $('pluto-hud-orders').textContent = t().plutoOrders(sample.kinds.slice(1).reduce((sum,n) => sum+n,0), sample.accepted);
-}
-
-function pollPluto(ts) {
-  plutoPlayer.raf = requestAnimationFrame(pollPluto);
-  const w = viewerWindow('pluto-viewer');
-  if (!w || w.location.href !== $('pluto-viewer').src) return;
-  if (!plutoPlayer.viewer) {
-    plutoPlayer.viewer = w;
-    setWindowSpeed(w, plutoPlayer.speed);
-    for (const id of ['pluto-play','pluto-seek']) $(id).disabled = false;
-    for (const id of ['pluto-prev','pluto-next']) $(id).disabled = !plutoPlayer.segments.length;
-  }
-  const vision = plutoPlayer.view === 'highlight' ? 'self' : plutoPlayer.view;
-  if (plutoPlayer.viewApplied !== plutoPlayer.view && applyViewToWindow(w, 'ModelBot', vision)) {
-    plutoPlayer.viewApplied = plutoPlayer.view;
-  }
-  if (plutoPlayer.liveSeek != null) {
-    w.pendingRequestedReplayFrame = plutoPlayer.liveSeek;
-    w.hold_viewer_main_loop_awake?.(2000);
-    w.resume_viewer_main_loop?.();
-    plutoPlayer.target = {frame: plutoPlayer.liveSeek, since: ts};
-    plutoPlayer.liveSeek = null;
-  }
-  const observed = Math.min(currentPluto.frame, w._replay_get_value(2));
-  const target = plutoPlayer.target;
-  if (target && Math.abs(observed - target.frame) > 6 && ts - target.since < 20000) {
-    plutoPlayer.frame = target.frame;
-  } else {
-    plutoPlayer.target = null;
-    plutoPlayer.frame = observed;
-  }
-  const speed = String(w._replay_get_value(0));
-  if (Array.from($('pluto-speed').options).some(option => option.value === speed)) {
-    $('pluto-speed').value = speed;
-  }
-  plutoPlayer.playing = !w._replay_get_value(1);
-  renderPlutoHud();
-  plutoHighlight.render(w, observed, plutoPlayer.view === 'highlight');
-  if (plutoPlayer.focusFrame === observed) {
-    plutoHighlight.focus(w);
-    plutoPlayer.focusFrame = null;
-  }
-}
-
-function jumpPluto(direction) {
-  const {segments, frame} = plutoPlayer;
-  const segment = direction > 0
-    ? segments.find(s => s.start > frame + 24) || segments[0]
-    : segments.findLast(s => s.start < frame - 48) || segments.at(-1);
-  if (segment) plutoPlayer.liveSeek = segment.start;
-}
-
-function selectPluto(item, updateUrl) {
-  currentPluto = item;
-  if (updateUrl) {
-    const url = new URL(location.href);
-    url.searchParams.set('pluto', item.id);
-    url.searchParams.set('lang', lang);
-    history.replaceState(history.state, '', url);
-  }
-  $('pluto-pane').hidden = false;
-  Object.assign(plutoPlayer, { viewer: null, frame: 0, playing: false, viewApplied: null,
-    target: null, liveSeek: null, focusFrame: null, segments: plutoSegments(item.samples), sampleKey: '' });
-  $('pluto-seek').max = item.frame;
-  for (const id of ['pluto-play', 'pluto-seek', 'pluto-prev', 'pluto-next']) $(id).disabled = true;
-  $('pluto-download').href = item.file;
-  plutoHighlight.select(item);
-  $('pluto-viewer').src = buildViewerUrl(item.file, item.sha256, 'Pluto v2_base', {
-    self_name: 'ModelBot', opponent_name: item.opponent_name, opponent: item.opponent,
-  });
-  renderPluto();
-  renderPlutoHud();
-  renderPlutoSegments();
-  cancelAnimationFrame(plutoPlayer.raf);
-  plutoPlayer.raf = requestAnimationFrame(pollPluto);
-  if (updateUrl) {
-    const button = $('pluto-cards').querySelector('.selected');
-    if (button) button.focus({ preventScroll: true });
-  }
 }
 
 function filteredArenaItems() {
@@ -970,27 +742,6 @@ async function loadArena() {
   }
 }
 
-async function loadPluto() {
-  try {
-    const response = await fetch('data/pluto-v2-base.json', { cache: 'no-cache' });
-    if (!response.ok) throw new Error('HTTP ' + response.status);
-    plutoItems = await response.json();
-    for (const item of plutoItems) {
-      // Samples contain the frame, seven cumulative action counts, and accepted unit orders.
-      item.samples = item.samples.map(sample => ({frame:sample[0], kinds:sample.slice(1,8), accepted:sample[8]}));
-    }
-    const requested = new URLSearchParams(location.search).get('pluto');
-    const item = plutoItems.find(replay => replay.id === requested);
-    if (item) selectPluto(item, false);
-    else renderPluto();
-    return Boolean(item);
-  } catch (error) {
-    $('pluto-error').hidden = false;
-    console.error('Unable to load Pluto replays', error);
-    return false;
-  }
-}
-
 function loadBothPlayers() {
   if (!currentPair) return;
   state.base = { viewApplied: null, frame: 0, lastRendered: -1, playing: false, liveSeek: null, liveTarget: null };
@@ -1100,7 +851,6 @@ function translate() {
   });
   $('base-fs').textContent = t()[document.fullscreenElement === $('base-screen') ? 'exitFullscreen' : 'fullscreen'];
   $('nn-fs').textContent = t()[document.fullscreenElement === $('nn-screen') ? 'exitFullscreen' : 'fullscreen'];
-  $('pluto-fs').textContent = t()[document.fullscreenElement === $('pluto-screen') ? 'exitFullscreen' : 'fullscreen'];
   $('arena-fs').textContent = t()[document.fullscreenElement === $('arena-screen') ? 'exitFullscreen' : 'fullscreen'];
   renderStages();
   if (arenaData) {
@@ -1172,46 +922,6 @@ $('nn-fs').onclick = async () => {
     else await $('nn-screen').requestFullscreen();
   } catch {}
 };
-$('pluto-view').onclick = e => {
-  const button = e.target.closest('[data-view]');
-  if (!button) return;
-  plutoPlayer.view = button.dataset.view;
-  plutoPlayer.focusFrame = null;
-  plutoHighlight.setEnabled(plutoPlayer.view === 'highlight');
-  for (const b of $('pluto-view').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === button));
-};
-function seekPlutoOrder(direction) {
-  const w = plutoPlayer.viewer;
-  if (!w) return;
-  const nearby = plutoPlayer.focusFrame ?? w._replay_get_value(2);
-  const next = plutoHighlight.orderFrame(nearby, direction);
-  if (next == null) return;
-  setWindowPlaying(w, plutoPlayer, false, currentPluto.frame);
-  plutoPlayer.focusFrame = plutoPlayer.liveSeek = next;
-}
-$('pluto-prev-order').onclick = () => seekPlutoOrder(-1);
-$('pluto-next-order').onclick = () => seekPlutoOrder(1);
-$('pluto-focus').onclick = () => plutoHighlight.focus(plutoPlayer.viewer);
-$('pluto-speed').onchange = e => {
-  plutoPlayer.speed = Number(e.target.value);
-  setWindowSpeed(plutoPlayer.viewer, plutoPlayer.speed);
-};
-$('pluto-play').onclick = () => {
-  plutoPlayer.focusFrame = null;
-  if (currentPluto) setWindowPlaying(plutoPlayer.viewer, plutoPlayer, !plutoPlayer.playing, currentPluto.frame);
-};
-$('pluto-seek').oninput = e => {
-  plutoPlayer.focusFrame = null;
-  plutoPlayer.liveSeek = Number(e.target.value);
-};
-$('pluto-prev').onclick = () => jumpPluto(-1);
-$('pluto-next').onclick = () => jumpPluto(1);
-$('pluto-fs').onclick = async () => {
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await $('pluto-screen').requestFullscreen();
-  } catch {}
-};
 $('arena-view').onclick = e => {
   const btn = e.target.closest('[data-view]');
   if (!btn) return;
@@ -1239,8 +949,6 @@ document.addEventListener('fullscreenchange', translate);
 document.addEventListener('site-language-change', e => {
   lang = e.detail;
   translate();
-  renderPluto();
-  if (currentPluto) renderPlutoHud();
 });
 
 async function boot() {
@@ -1248,7 +956,6 @@ async function boot() {
   lang = reqLang === 'zh' || reqLang === 'en' ? reqLang : (document.documentElement.lang === 'zh-CN' ? 'zh' : 'en');
   translate();
   loadArena();
-  const pluto = loadPluto();
   try {
     const r = await fetch('data/index.json', { cache: 'no-cache' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -1256,7 +963,7 @@ async function boot() {
     translate();
     const reqId = new URLSearchParams(location.search).get('id');
     const initial = (reqId && indexData.items.find(x => x.id === reqId)) ? reqId : indexData.items[0]?.id;
-    if (initial && !(await pluto)) await selectPair(initial, false);
+    if (initial) await selectPair(initial, false);
   } catch (err) {
     $('nn-error').hidden = false;
     $('nn-error-detail').textContent = String(err.message || err);

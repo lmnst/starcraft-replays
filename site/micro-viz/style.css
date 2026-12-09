@@ -461,6 +461,12 @@ body {
   min-width: 72px;
 }
 .icon-btn.primary:hover { background: #0369a1; }
+.icon-btn.gold-btn {
+  border-color: rgba(253, 224, 71, 0.5);
+  color: var(--gold);
+  background: rgba(253, 224, 71, 0.08);
+}
+.icon-btn.gold-btn:hover { border-color: var(--gold); background: rgba(253, 224, 71, 0.16); }
 
 .speed-box {
   display: inline-flex;
@@ -603,6 +609,33 @@ body {
 .live-cmd-box .tag-gold {
   color: var(--gold);
   font-weight: 600;
+}
+.match-note-box {
+  margin-top: 6px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.32);
+  color: #a7f3d0;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.nn-ord-list {
+  max-height: 150px;
+}
+.ord-item {
+  border-color: rgba(253, 224, 71, 0.28);
+}
+.ord-item:hover, .ord-item.active {
+  border-color: var(--gold);
+  background: rgba(253, 224, 71, 0.14);
+}
+.ord-tag {
+  color: var(--gold);
+  background: rgba(253, 224, 71, 0.14);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 10px;
 }
 
 .unit-body {

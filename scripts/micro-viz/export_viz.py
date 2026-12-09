@@ -568,6 +568,8 @@ def build_viz_bundle(
                         etuid = s_tuid
                 elif sc_rec is not None:
                     ctrl = 0  # sidecar active for this owner; unlisted unit is code-controlled
+                elif sidecar is not None and ow not in sidecar_frames_by_owner:
+                    ctrl = 3  # opponent when sidecar tracks only our bot's owner slot
                 elif infer_448_owner is not None:
                     if ow == infer_448_owner:
                         if tid in CONTROLLED_GROUND_IDS:
@@ -830,7 +832,11 @@ def update_manifest(out_dir: Path, entry: dict) -> None:
         items = []
     items.append(entry)
     # Keep Pluto PvP first, then newest/alphabetical
-    items.sort(key=lambda it: (0 if it.get("mode") == "pluto_pvp" else 1, it.get("id", "")))
+    items.sort(key=lambda it: (
+        0 if it.get("ctrl_source") == "sidecar" else (1 if it.get("mode") == "pluto_pvp" else 2),
+        it.get("sort_order", 999),
+        it.get("id", ""),
+    ))
     mpath.write_text(
         json.dumps({"schema_version": SCHEMA_VERSION, "items": items}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",

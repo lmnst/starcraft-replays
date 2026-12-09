@@ -6,10 +6,9 @@
   <title data-nav-title="neural">Neural network · Replay Archive</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../app.css">
-  <link rel="stylesheet" href="nn.css?v=pluto-orders">
+  <link rel="stylesheet" href="nn.css">
   <script src="../navigation.js" defer></script>
-  <script src="pluto-highlight.js?v=2" defer></script>
-  <script src="nn.js?v=pluto-orders" defer></script>
+  <script src="nn.js" defer></script>
 </head>
 <body>
   <a href="#main" class="skip">Skip to content</a>
@@ -33,7 +32,6 @@
         <p class="nn-eyebrow" data-i18n="eyebrow">C++17 STANDALONE MICRO NETWORK · SAME-SEED A/B</p>
         <h1 data-i18n="title">Neural network micro comparison</h1>
         <p class="nn-intro" data-i18n="intro"></p>
-        <a class="nn-pluto-jump" href="#pluto-v2-base" data-i18n="plutoTitle">Pluto v2_base replays</a>
         <p class="nn-viz-cta">
           <a class="button" href="../micro-viz/?lang=zh" data-i18n="openMicroViz">Open per-unit highlight overlay viewer →</a>
         </p>
@@ -256,96 +254,22 @@
       <div class="nn-stages" id="nn-stages"></div>
     </section>
 
-    <section class="nn-pluto-wrap" id="pluto-v2-base" aria-labelledby="pluto-heading">
-      <h2 id="pluto-heading" data-i18n="plutoTitle">Pluto v2_base replays</h2>
-      <p class="nn-help" data-i18n="plutoIntro">Five losses and one win from the C++ bot with Pluto v2_base.</p>
-      <div class="nn-cards" id="pluto-cards" role="group" aria-labelledby="pluto-heading"></div>
-      <p id="pluto-error" role="status" data-i18n="plutoError" hidden>Unable to load the Pluto replay list.</p>
-      <article class="nn-pane nn-pluto-pane" id="pluto-pane" hidden aria-labelledby="pluto-playing">
-        <div class="nn-toolbar">
-          <div class="nn-switch" id="pluto-view" role="group" aria-labelledby="pluto-view-label">
-            <span id="pluto-view-label" hidden data-i18n="plutoView">Replay vision</span>
-            <button type="button" data-view="all" aria-pressed="true" data-i18n="viewAll">Full map</button>
-            <button type="button" data-view="self" aria-pressed="false" data-i18n="viewSelf">Our vision</button>
-            <button type="button" data-view="highlight" aria-pressed="false" data-i18n="plutoHighlight">Highlight vision</button>
-          </div>
-          <div class="nn-sync-controls">
-            <button type="button" id="pluto-prev" data-i18n="plutoPrevious" disabled>Previous takeover</button>
-            <button type="button" id="pluto-next" data-i18n="plutoNext" disabled>Next takeover</button>
-            <label class="nn-speed">
-              <span data-i18n="speed">Speed</span>
-              <select id="pluto-speed">
-                <option value="1">1×</option>
-                <option value="2">2×</option>
-                <option value="4" selected>4×</option>
-                <option value="8">8×</option>
-                <option value="16">16×</option>
-              </select>
-            </label>
-          </div>
+    <section class="nn-moved-wrap" id="pluto-v2-base" aria-label="Pluto v2_base replays">
+      <div class="nn-moved-head">
+        <div>
+          <h2 data-i18n="plutoMovedTitle">Pluto v2_base full replays (6 games)</h2>
+          <p class="nn-moved-desc" data-i18n="plutoMovedDesc">Moved to the unified Micro Viz overlay player with exact recorded sidecar highlighting (NN vs C++ code), movement trails, directional group-order callouts, rally flags, and 2D tactical map.</p>
         </div>
-        <div class="nn-pane-head">
-          <div class="nn-pane-title-row">
-            <h3 id="pluto-playing"></h3>
-            <span id="pluto-status" class="nn-pane-status"></span>
-          </div>
-          <div class="nn-pane-actions">
-            <span id="pluto-clock" class="nn-clock"></span>
-            <a id="pluto-download" data-i18n="plutoDownload" download>Download replay</a>
-            <button type="button" class="nn-mini-btn" id="pluto-fs" data-i18n="fullscreen">Fullscreen</button>
-          </div>
-        </div>
-        <div class="nn-screen" id="pluto-screen">
-          <iframe id="pluto-viewer" title="Pluto v2_base replay" allow="autoplay; fullscreen" allowfullscreen></iframe>
-          <div id="pluto-overlay" class="pluto-overlay" aria-hidden="true" hidden></div>
-        </div>
-        <div id="pluto-decision" class="nn-sample-box pluto-decision" hidden>
-          <span id="pluto-decision-status" class="nn-sample-text"></span>
-          <span class="nn-hud-sub" data-i18n="plutoLegend">Blue: controlled · Yellow: selected · Dashed: rejected</span>
-          <div class="nn-sync-controls">
-            <button type="button" id="pluto-prev-order" disabled data-i18n="plutoPreviousOrder">Previous order</button>
-            <button type="button" id="pluto-next-order" disabled data-i18n="plutoNextOrder">Next order</button>
-            <button type="button" id="pluto-focus" disabled data-i18n="plutoFocus">Center on units</button>
-          </div>
-        </div>
-        <div class="nn-pane-controls">
-          <button type="button" class="nn-mini-btn" id="pluto-play" disabled>Play</button>
-          <div class="nn-seek-wrap">
-            <div class="nn-heatbar" id="pluto-heatbar" aria-hidden="true"></div>
-            <label for="pluto-seek" class="skip" data-i18n="plutoSeek">Replay progress</label>
-            <input type="range" id="pluto-seek" min="0" value="0" disabled>
-          </div>
-        </div>
-        <div class="nn-hud">
-          <div class="nn-hud-grid">
-            <div class="nn-hud-card">
-              <div class="nn-hud-label" data-i18n="hudState">Neural status</div>
-              <div class="nn-hud-state" id="pluto-hud-state"></div>
-              <div class="nn-hud-sub" id="pluto-hud-sample"></div>
-            </div>
-            <div class="nn-hud-card">
-              <div class="nn-hud-label" data-i18n="plutoWindow">Last sampled action mix</div>
-              <div class="nn-mix-bar" aria-hidden="true">
-                <div class="nn-mix-atk" id="pluto-mix-atk"></div>
-                <div class="nn-mix-mv" id="pluto-mix-move"></div>
-              </div>
-              <div class="nn-hud-sub" id="pluto-hud-mix"></div>
-            </div>
-            <div class="nn-hud-card">
-              <div class="nn-hud-label" data-i18n="hudCum">Cumulative decisions</div>
-              <div class="nn-hud-state nn-mono" id="pluto-hud-total"></div>
-              <div class="nn-hud-sub" id="pluto-hud-orders"></div>
-            </div>
-          </div>
-          <div class="nn-bursts-wrap">
-            <div class="nn-bursts-head">
-              <span class="nn-hud-label" data-i18n="plutoSegments">Sampled takeover segments</span>
-              <span class="nn-hud-sub" data-i18n="plutoSampling">Logs sampled about every 240 frames during takeover</span>
-            </div>
-            <div class="nn-bursts" id="pluto-segments"></div>
-          </div>
-        </div>
-      </article>
+        <a class="button nn-moved-all" href="../micro-viz/?lang=zh" data-i18n="plutoMovedAll">Open in Micro Viz →</a>
+      </div>
+      <div class="nn-moved-links">
+        <a class="nn-moved-chip is-win" href="../micro-viz/?id=pluto-v2-base-r1-m16-pylonpuller-win&amp;lang=zh">vs PylonPuller · Benzene <span>WIN · 0 ord</span></a>
+        <a class="nn-moved-chip" href="../micro-viz/?id=pluto-v2-base-r2-m22-stardust-sourcerepaircandidate-loss&amp;lang=zh">vs Stardust · Benzene <span>LOSS · 13 ord</span></a>
+        <a class="nn-moved-chip" href="../micro-viz/?id=pluto-v2-base-r2-m18-pylonpuller-loss&amp;lang=zh">vs PylonPuller · Destination <span>LOSS · 5 ord</span></a>
+        <a class="nn-moved-chip" href="../micro-viz/?id=pluto-v2-base-r1-m26-steamhammer-loss&amp;lang=zh">vs Steamhammer · Heartbreak <span>LOSS · 4 ord</span></a>
+        <a class="nn-moved-chip" href="../micro-viz/?id=pluto-v2-base-r0-m11-mcrave-loss&amp;lang=zh">vs McRave · Heartbreak <span>LOSS · 1 ord</span></a>
+        <a class="nn-moved-chip" href="../micro-viz/?id=pluto-v2-base-r1-m06-hladhammer-loss&amp;lang=zh">vs HladHammer · Destination <span>LOSS · 1 ord</span></a>
+      </div>
     </section>
 
     <section class="nn-error" id="nn-error" hidden>

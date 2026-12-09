@@ -70,63 +70,6 @@ main { max-width: 1560px; }
   color: var(--muted);
 }
 
-/* Pluto replay list and player */
-.nn-pluto-jump { display: inline-block; margin-top: 10px; }
-.nn-pluto-wrap { margin-bottom: 32px; scroll-margin-top: 24px; }
-.nn-pluto-wrap h2 { margin: 0 0 8px; }
-.nn-pluto-wrap .nn-cards { margin: 14px 0; }
-.nn-pluto-wrap .nn-card h3 { min-width: 0; overflow-wrap: anywhere; }
-.nn-pluto-wrap .badge { flex: none; }
-.nn-pluto-pane { padding: 12px; }
-.nn-pluto-pane .nn-pane-head { padding: 0 0 10px; }
-.nn-pluto-pane .nn-pane-head h3 { margin: 0; font-size: 15px; }
-
-/* Project recorded unit coordinates onto the OpenBW canvas. */
-#pluto-screen { position: relative; }
-.pluto-overlay { position: absolute; overflow: hidden; pointer-events: none; }
-.pluto-unit {
-  position: absolute;
-  box-sizing: border-box;
-  border: 2px solid #7ce8ff;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  box-shadow: 0 0 2px 1px #101513;
-}
-.pluto-unit.is-selected { border-color: #ffe779; box-shadow: 0 0 3px 2px #342e16; }
-.pluto-unit.is-rejected { border-style: dashed; }
-.pluto-target {
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  border: 2px solid var(--pluto-order-color, #7ce8ff);
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  box-shadow: 0 0 2px 1px #101513;
-}
-.pluto-arrow {
-  position: absolute;
-  height: 3px;
-  background: var(--pluto-order-color, #7ce8ff);
-  transform-origin: left center;
-  box-shadow: 0 1px 2px #101513;
-}
-.pluto-arrow::after {
-  position: absolute;
-  right: -1px;
-  top: -4px;
-  border-left: 10px solid var(--pluto-order-color, #7ce8ff);
-  border-top: 5px solid transparent;
-  border-bottom: 5px solid transparent;
-  content: "";
-}
-.pluto-overlay .is-attack { --pluto-order-color: #ff527a; }
-.pluto-overlay .is-attack-move { --pluto-order-color: #ffba50; }
-.pluto-arrow.is-attack-move {
-  background: repeating-linear-gradient(90deg, var(--pluto-order-color) 0 7px, transparent 7px 12px);
-}
-.pluto-decision { margin: 8px 0 0; }
-.pluto-decision[hidden] { display: none; }
-
 /* Training arena rollouts */
 .nn-arena-wrap {
   margin-bottom: 28px;
@@ -186,6 +129,55 @@ main { max-width: 1560px; }
 }
 
 /* Three-stage training curriculum */
+.nn-moved-wrap {
+  margin-top: 28px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.nn-moved-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.nn-moved-head h2 { margin: 0 0 6px; font-size: 18px; }
+.nn-moved-desc { margin: 0; font-size: 13px; color: var(--muted); max-width: 780px; }
+.nn-moved-all {
+  white-space: nowrap;
+  border-color: var(--accent);
+  color: var(--accent);
+  font-size: 13px;
+  padding: 7px 14px;
+}
+.nn-moved-all:hover { background: var(--accent); color: var(--bg); }
+.nn-moved-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.nn-moved-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 11px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12px;
+}
+.nn-moved-chip span {
+  font: 11px monospace;
+  color: var(--muted);
+}
+.nn-moved-chip.is-win { border-color: rgba(196, 219, 145, 0.55); }
+.nn-moved-chip.is-win span { color: var(--accent); }
+.nn-moved-chip:hover { border-color: var(--accent); color: var(--accent); }
+
 .nn-stages-wrap {
   margin-bottom: 20px;
 }

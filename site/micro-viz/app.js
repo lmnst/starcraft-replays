@@ -4,6 +4,27 @@ const $ = id => document.getElementById(id);
 const SEC_PER_FRAME = 0.042;
 const DIR_DX = [1, 0.7071, 0, -0.7071, -1, -0.7071, 0, 0.7071];
 const DIR_DY = [0, 0.7071, 1, 0.7071, 0, -0.7071, -1, -0.7071];
+const DIR_ZH_8 = ['东', '东南', '南', '西南', '西', '西北', '北', '东北'];
+
+function compassDir(dx, dy) {
+  if (Math.hypot(dx, dy) < 8) return '原地';
+  const oct = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
+  return DIR_ZH_8[(oct + 8) % 8];
+}
+
+function clampArrowToBox(x1, y1, x2, y2, left, top, right, bottom) {
+  const pad = 14;
+  const l = left + pad, t = top + pad, r = right - pad, b = bottom - pad;
+  if (x1 < l || x1 > r || y1 < t || y1 > b) return [x2, y2, false];
+  const dx = x2 - x1, dy = y2 - y1;
+  let k = 1;
+  if (dx > 0) k = Math.min(k, (r - x1) / dx);
+  else if (dx < 0) k = Math.min(k, (l - x1) / dx);
+  if (dy > 0) k = Math.min(k, (b - y1) / dy);
+  else if (dy < 0) k = Math.min(k, (t - y1) / dy);
+  k = Math.max(0, Math.min(1, k));
+  return [x1 + dx * k, y1 + dy * k, k < 0.999];
+}
 
 const UNIT_ZH = {
   60: '海盗船', 61: '隐刀', 63: '红球', 64: '探机', 65: '狂热者',
@@ -328,7 +349,7 @@ function drawFlagIcon(ctx, sx, sy, color, label, faded) {
   ctx.restore();
 }
 
-function drawTacticalLayers(ctx, fIdx, projX, projY, scale, is2D) {
+function drawTacticalLayers(ctx, fIdx, projX, projY, scale, is2D, clipBox = null) {
   const b = app.bundle;
   const curFrame = b.frames[fIdx] || 0;
   const { list: curUnits, byUid } = parseFrameUnits(fIdx);
@@ -539,6 +560,7 @@ function drawTacticalLayers(ctx, fIdx, projX, projY, scale, is2D) {
   }
 
   // 6. Pluto v2 Group Command pulse (highlight all members of recent command in window [df, df+18])
+  const hasRecordedNnOrders = Array.isArray(b.nn_orders);
   if (opts.group && b.group_cmds.length) {
     const gcs = b.group_cmds;
     const lo = lowerBound(gcs, curFrame - 18, g => g[0]);
@@ -548,6 +570,8 @@ function drawTacticalLayers(ctx, fIdx, projX, projY, scale, is2D) {
       const [df, , ow, kind, tx, ty, tuid, cx, cy, members, quirk] = g;
       if (df > curFrame + 2) break;
       if (!ownerAllowed(ow)) continue;
+      // When exact recorded nn_orders exist (sidecar replays), suppress noisy 1-unit C++ bot command rings
+      if (hasRecordedNnOrders && members.length < 2) continue;
       const age = Math.max(0, curFrame - df);
       const alpha = Math.max(0.12, 1 - age / 20);
       const rPulse = Math.max(11, 20 * scale) + age * 0.45;
@@ -580,6 +604,70 @@ function drawTacticalLayers(ctx, fIdx, projX, projY, scale, is2D) {
         ctx.fillStyle = quirk ? '#38bdf8' : '#fde047';
         ctx.textAlign = 'center';
         ctx.fillText(tag, scx, scy - 14);
+      }
+    }
+    ctx.restore();
+  }
+
+  // 6b. Exact recorded sidecar NN group orders (42-frame bright gold directional callout)
+  if (opts.group && hasRecordedNnOrders && b.nn_orders.length) {
+    const ords = b.nn_orders;
+    const lo = lowerBound(ords, curFrame - 42, o => o.frame);
+    ctx.save();
+    for (let i = lo; i < ords.length; i++) {
+      const o = ords[i];
+      if (o.frame > curFrame + 3) break;
+      if (!ownerAllowed(o.owner)) continue;
+      const age = Math.max(0, curFrame - o.frame);
+      const alpha = Math.max(0.22, 1 - age / 46);
+      const rejSet = new Set(o.rejected || []);
+      const rPulse = Math.max(13, 22 * scale) + age * 0.35;
+      for (const muid of (o.members || [])) {
+        const mu = byUid.get(muid);
+        if (!mu) continue;
+        const isRej = rejSet.has(muid);
+        ctx.strokeStyle = isRej ? `rgba(251,146,60,${alpha})` : `rgba(253,224,71,${alpha})`;
+        ctx.lineWidth = 2.8;
+        ctx.setLineDash(isRej ? [4, 3] : []);
+        ctx.beginPath();
+        ctx.arc(projX(mu.x), projY(mu.y), rPulse, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      if (o.tx >= 0 && o.ty >= 0) {
+        let gtx = o.tx, gty = o.ty;
+        if (o.tuid >= 0 && byUid.has(o.tuid)) {
+          gtx = byUid.get(o.tuid).x;
+          gty = byUid.get(o.tuid).y;
+        }
+        const sx1 = projX(o.cx), sy1 = projY(o.cy);
+        let sx2 = projX(gtx), sy2 = projY(gty);
+        let clipped = false;
+        if (clipBox) {
+          [sx2, sy2, clipped] = clampArrowToBox(sx1, sy1, sx2, sy2, clipBox[0], clipBox[1], clipBox[2], clipBox[3]);
+        }
+        const col = o.action === 2 ? `rgba(244,63,94,${alpha})` : (o.action === 3 ? `rgba(245,158,11,${alpha})` : `rgba(253,224,71,${alpha})`);
+        ctx.strokeStyle = col;
+        ctx.fillStyle = col;
+        ctx.lineWidth = 3.0;
+        drawArrow(ctx, sx1, sy1, sx2, sy2, 11);
+        if (!clipped) {
+          ctx.beginPath();
+          ctx.arc(sx2, sy2, 7, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        const dirTxt = compassDir(gtx - o.cx, gty - o.cy);
+        const lbl = `NN ${KIND_LABEL[o.action] || '命令'} ${dirTxt} (${o.accepted}/${o.total}) · p=${o.prob.toFixed(2)}`;
+        ctx.font = 'bold 11px ui-monospace, Consolas, monospace';
+        const lw = ctx.measureText(lbl).width + 10;
+        ctx.fillStyle = `rgba(7,11,16,${Math.min(0.95, alpha + 0.1)})`;
+        ctx.fillRect(sx1 - lw / 2, sy1 - 30, lw, 16);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(sx1 - lw / 2, sy1 - 30, lw, 16);
+        ctx.fillStyle = '#fde047';
+        ctx.textAlign = 'center';
+        ctx.fillText(lbl, sx1, sy1 - 18);
       }
     }
     ctx.restore();
@@ -761,15 +849,26 @@ function renderOpenBwOverlay() {
   if (!app.bundle || app.mode !== 'openbw') return;
   const w = getBwWin();
   if (!w || typeof w._ui_get_screen_pos !== 'function') return;
-  const bwCanvas = w.document.getElementById('canvas');
+  const bwCanvas = w.Module?.canvas || w.document.getElementById('canvas');
   if (!bwCanvas || !bwCanvas.width || !bwCanvas.height) return;
+  const bwArea = w.document.getElementById('canvas-area');
+  const bwInner = w.document.getElementById('canvas-zoom-inner');
 
   const iframeRect = $('bw-frame').getBoundingClientRect();
   const bwRect = bwCanvas.getBoundingClientRect();
+  const areaRect = bwArea ? bwArea.getBoundingClientRect() : bwRect;
+  const clipL = (iframeRect.left + Math.max(areaRect.left, bwRect.left)) - rect.left;
+  const clipT = (iframeRect.top + Math.max(areaRect.top, bwRect.top)) - rect.top;
+  const clipR = (iframeRect.left + Math.min(areaRect.right, bwRect.right)) - rect.left;
+  const clipB = (iframeRect.top + Math.min(areaRect.bottom, bwRect.bottom)) - rect.top;
+  if (clipR <= clipL || clipB <= clipT) return;
+
   const ox = (iframeRect.left + bwRect.left) - rect.left;
   const oy = (iframeRect.top + bwRect.top) - rect.top;
-  const sxScale = bwRect.width / bwCanvas.width;
-  const syScale = bwRect.height / bwCanvas.height;
+  const baseW = (bwInner && bwInner.clientWidth) ? bwInner.clientWidth : bwCanvas.width;
+  const baseH = (bwInner && bwInner.clientHeight) ? bwInner.clientHeight : bwCanvas.height;
+  const sxScale = bwRect.width / baseW;
+  const syScale = bwRect.height / baseH;
   const camX = w._ui_get_screen_pos(0);
   const camY = w._ui_get_screen_pos(1);
 
@@ -778,10 +877,10 @@ function renderOpenBwOverlay() {
 
   ctx.save();
   ctx.beginPath();
-  ctx.rect(ox, oy, bwRect.width, bwRect.height);
+  ctx.rect(clipL, clipT, clipR - clipL, clipB - clipT);
   ctx.clip();
   const fIdx = nearestFrameIdx(app.frame);
-  drawTacticalLayers(ctx, fIdx, projX, projY, (sxScale + syScale) * 0.5, false);
+  drawTacticalLayers(ctx, fIdx, projX, projY, (sxScale + syScale) * 0.5, false, [clipL, clipT, clipR, clipB]);
   ctx.restore();
 }
 
@@ -847,7 +946,7 @@ function renderTactical2D() {
   }
 
   const fIdx = nearestFrameIdx(curF);
-  drawTacticalLayers(ctx, fIdx, projX, projY, zoom, true);
+  drawTacticalLayers(ctx, fIdx, projX, projY, zoom, true, [0, 0, rect.width, rect.height]);
 }
 
 // ---------- Dual Sparkline Timeline ----------
@@ -904,6 +1003,7 @@ function renderTimeline() {
   // Optional Pluto win-prob curve (dashed gold line mapped [-1, 1] -> [bot, top])
   const p0Key = String(app.bundle.meta.players[0]?.owner ?? 0);
   const wc0 = app.bundle.win_curve?.[p0Key] || [];
+  const pc = app.bundle.prob_curve || [];
   if (wc0.length > 1) {
     ctx.save();
     ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
@@ -918,6 +1018,31 @@ function renderTimeline() {
     });
     ctx.stroke();
     ctx.restore();
+  } else if (pc.length > 1) {
+    // Recorded sidecar NN action probability curve mapped [0, 1] -> [bot, top]
+    ctx.save();
+    ctx.strokeStyle = 'rgba(34, 211, 238, 0.5)';
+    ctx.setLineDash([2, 2]);
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    pc.forEach(([fr, p], i) => {
+      const x = fx(fr);
+      const y = rect.height - 4 - Math.max(0, Math.min(1, p)) * (rect.height - 18);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Exact recorded NN order gold pin lines on timeline
+  const nnOrds = app.bundle.nn_orders || [];
+  if (nnOrds.length) {
+    ctx.fillStyle = 'rgba(253, 224, 71, 0.9)';
+    for (const o of nnOrds) {
+      const x = fx(o.frame);
+      ctx.fillRect(x - 1, 12, 2, rect.height - 12);
+    }
   }
 
   // Playhead
@@ -959,23 +1084,41 @@ function updateHud(force = false) {
   $('kpi-mix').textContent = `${atk} / ${mv}`;
   $('kpi-amv').textContent = `${amv} / ${hld}`;
 
-  // Show latest group command within last 90 frames
+  // Show latest group command (prioritize exact recorded nn_orders when present)
+  const nnOrds = app.bundle.nn_orders;
   const gcs = app.bundle.group_cmds;
   const gBox = $('live-cmd-box');
+  let latestOrd = null;
+  if (Array.isArray(nnOrds) && nnOrds.length) {
+    let oi = lowerBound(nnOrds, f + 1, o => o.frame) - 1;
+    while (oi >= 0 && f - nnOrds[oi].frame <= 180) {
+      if (ownerAllowed(nnOrds[oi].owner)) { latestOrd = nnOrds[oi]; break; }
+      oi--;
+    }
+  }
   let latest = null;
-  if (gcs.length) {
+  if (!latestOrd && gcs.length) {
     let i = lowerBound(gcs, f + 1, g => g[0]) - 1;
     while (i >= 0 && f - gcs[i][0] <= 120) {
-      if (ownerAllowed(gcs[i][2])) { latest = gcs[i]; break; }
+      if (ownerAllowed(gcs[i][2]) && (!Array.isArray(nnOrds) || gcs[i][9].length >= 2)) { latest = gcs[i]; break; }
       i--;
     }
   }
-  if (latest) {
+  if (latestOrd) {
+    const dirTxt = latestOrd.tx >= 0 ? compassDir(latestOrd.tx - latestOrd.cx, latestOrd.ty - latestOrd.cy) : '';
+    const kTxt = KIND_LABEL[latestOrd.action] || `A${latestOrd.action}`;
+    const tgtTxt = latestOrd.tuid >= 0 ? `目标 #${latestOrd.tuid}` : `(${latestOrd.tx}, ${latestOrd.ty}) ${dirTxt}`;
+    gBox.innerHTML = `<span class="tag-gold">NN实测 F${latestOrd.frame}</span> · <b>${escHtml(kTxt)}</b> (p=${latestOrd.prob.toFixed(2)})<br>选中 <b>${latestOrd.total}</b> (执行 ${latestOrd.accepted}) → ${escHtml(tgtTxt)}`;
+  } else if (latest) {
     const [df, cf, ow, kind, tx, ty, tuid, , , members, quirk] = latest;
     const pName = app.bundle.meta.players.find(p => p.owner === ow)?.name || `P${ow}`;
     const kTxt = quirk ? '点己方→移动 (a=16)' : (KIND_LABEL[kind] || `K${kind}`);
     const tgtTxt = tuid >= 0 ? `目标 #${tuid}` : `(${tx}, ${ty})`;
     gBox.innerHTML = `<span class="tag-gold">F${df}→${cf}</span> · <b>${escHtml(pName)}</b> 组命令 <b>${escHtml(kTxt)}</b><br>组员 <b>${members.length}</b> 个单位 → ${escHtml(tgtTxt)}`;
+  } else if (Array.isArray(nnOrds)) {
+    gBox.textContent = nn > 0
+      ? `Pluto v2_base 接管中（${nn} 个单位 · 无新组命令发出）`
+      : '当前由 C++ 代码接管（未触发 NN 组命令）';
   } else {
     gBox.textContent = '近 5 秒无显式组命令（单位沿既有指令执行）';
   }
@@ -994,6 +1137,13 @@ function updateHud(force = false) {
       txt += ` · P${p0Key}胜率估值 ${(wv >= 0 ? '+' : '')}${wv.toFixed(2)}`;
     }
     $('tl-right').textContent = txt;
+  }
+
+  // Highlight active NN order button
+  const ordBtns = $('nn-ord-list').children;
+  for (let i = 0; i < ordBtns.length; i++) {
+    const ofr = +ordBtns[i].dataset.frame;
+    if (ofr >= 0) ordBtns[i].classList.toggle('active', f >= ofr - 6 && f <= ofr + 48);
   }
 
   // Highlight active skirmish button
@@ -1218,6 +1368,71 @@ async function loadMatch(vizId, updateUrl = false) {
   $('btn-owner-0').textContent = p0 ? `P${p0.owner} ${p0.name}` : 'P0';
   $('btn-owner-1').textContent = p1 ? `P${p1.owner} ${p1.name}` : 'P1';
 
+  // Match summary note + recorded NN orders list (sidecar replays)
+  const noteBox = $('match-note-box');
+  if (bundle.meta.note) {
+    noteBox.textContent = bundle.meta.note;
+    noteBox.hidden = false;
+  } else {
+    noteBox.hidden = true;
+  }
+
+  const ordPanel = $('nn-orders-panel');
+  const ordList = $('nn-ord-list');
+  ordList.replaceChildren();
+  const hasOrdsField = Array.isArray(bundle.nn_orders);
+  const nnOrders = bundle.nn_orders || [];
+  $('btn-prev-ord').hidden = !nnOrders.length;
+  $('btn-next-ord').hidden = !nnOrders.length;
+  if (hasOrdsField) {
+    ordPanel.hidden = false;
+    $('nn-ord-count').textContent = `${nnOrders.length} 条`;
+    if (!nnOrders.length) {
+      const decs = bundle.meta.stats?.nn_decisions || 0;
+      const firstTakeoverRow = (bundle.army_val_curve || []).find(r => (r[3] + r[4]) > 0);
+      const msg = document.createElement('div');
+      msg.className = 'muted';
+      msg.style.fontSize = '11px';
+      msg.textContent = `本局 NN 接管推理 ${decs.toLocaleString()} 次，未发出显式组命令（青环为接管单位）。`;
+      ordList.append(msg);
+      if (firstTakeoverRow) {
+        const jBtn = document.createElement('button');
+        jBtn.type = 'button';
+        jBtn.className = 'sk-item ord-item';
+        jBtn.dataset.frame = '-1';
+        jBtn.innerHTML = `<span>跳至首次 NN 接管</span><span class="mono">${fmtClock(firstTakeoverRow[0])}</span>`;
+        jBtn.onclick = () => {
+          const fi = nearestFrameIdx(firstTakeoverRow[0]);
+          const { list } = parseFrameUnits(fi);
+          const nnU = list.filter(u => u.ctrl === 1);
+          const cam = nnU.length ? {
+            wx: nnU.reduce((s, u) => s + u.x, 0) / nnU.length,
+            wy: nnU.reduce((s, u) => s + u.y, 0) / nnU.length,
+          } : null;
+          seekTo(firstTakeoverRow[0], cam);
+        };
+        ordList.append(jBtn);
+      }
+    } else {
+      nnOrders.forEach((o, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sk-item ord-item';
+        btn.dataset.frame = o.frame;
+        const dirTxt = o.tx >= 0 ? compassDir(o.tx - o.cx, o.ty - o.cy) : '';
+        const kTxt = KIND_LABEL[o.action] || `A${o.action}`;
+        btn.innerHTML = `<div><b>#${idx + 1} · ${fmtClock(o.frame)}</b> <span class="sk-meta">F${o.frame}</span></div>`
+          + `<div style="display:flex;gap:5px;align-items:center">`
+          + `<span class="ord-tag">${escHtml(kTxt)} ${escHtml(dirTxt)}</span>`
+          + `<span class="mono">${o.accepted}/${o.total}</span></div>`;
+        btn.onclick = () => seekTo(o.frame, { wx: o.cx, wy: o.cy });
+        ordList.append(btn);
+      });
+    }
+  } else {
+    ordPanel.hidden = true;
+  }
+
   // Populate skirmishes
   const skList = $('sk-list');
   skList.replaceChildren();
@@ -1282,9 +1497,10 @@ function wireEvents() {
     const { list } = parseFrameUnits(fIdx);
     const filtered = list.filter(u => ownerAllowed(u.owner) && u.tid !== 64);
     if (!filtered.length) return;
-    // Prefer units actively attacking
+    // Prefer units actively attacking, else NN-controlled units, else all filtered
     const fighting = filtered.filter(u => u.kind === 2 || u.cd > 0);
-    const pool = fighting.length ? fighting : filtered;
+    const nnUnits = filtered.filter(u => u.ctrl === 1);
+    const pool = fighting.length ? fighting : (nnUnits.length ? nnUnits : filtered);
     const cx = pool.reduce((s, u) => s + u.x, 0) / pool.length;
     const cy = pool.reduce((s, u) => s + u.y, 0) / pool.length;
     if (app.mode === 'openbw') panBwCamera(cx, cy);
@@ -1324,6 +1540,23 @@ function wireEvents() {
   };
   $('btn-prev-sk').onclick = () => jumpSkirmish(-1);
   $('btn-next-sk').onclick = () => jumpSkirmish(1);
+
+  const jumpNnOrder = dir => {
+    const ords = app.bundle?.nn_orders || [];
+    if (!ords.length) return;
+    const f = app.frame;
+    let tgt = null;
+    if (dir > 0) tgt = ords.find(o => o.frame > f + 6) || ords[0];
+    else {
+      for (let i = ords.length - 1; i >= 0; i--) {
+        if (ords[i].frame < f - 12) { tgt = ords[i]; break; }
+      }
+      if (!tgt) tgt = ords[ords.length - 1];
+    }
+    if (tgt) seekTo(tgt.frame, { wx: tgt.cx, wy: tgt.cy });
+  };
+  $('btn-prev-ord').onclick = () => jumpNnOrder(-1);
+  $('btn-next-ord').onclick = () => jumpNnOrder(1);
 
   $('speed-select').onchange = e => {
     app.speed = Number(e.target.value);
@@ -1467,7 +1700,9 @@ async function boot() {
     for (const it of app.manifest.items) {
       const opt = document.createElement('option');
       opt.value = it.id;
-      const badge = it.mode === 'pluto_pvp' ? '[Pluto PvP]' : (it.ctrl_source === 'radius_448_inferred' ? '[NN 448px]' : (it.ctrl_source === 'sidecar' ? '[实测日志]' : '[Replay]'));
+      const badge = it.ctrl_source === 'sidecar'
+        ? '[v2_base 实测]'
+        : (it.mode === 'pluto_pvp' ? '[Pluto PvP]' : (it.ctrl_source === 'radius_448_inferred' ? '[NN 448px]' : '[Replay]'));
       opt.textContent = `${badge} ${it.title} (${fmtClock(it.end_frame)} · ${it.skirmishes}波)`;
       sel.append(opt);
     }

@@ -103,6 +103,8 @@
           <button type="button" class="icon-btn" id="btn-next-step" title="进一步 +6 帧 (→)">+6f</button>
           <button type="button" class="icon-btn" id="btn-prev-sk" title="上一波交火">◀ 上波</button>
           <button type="button" class="icon-btn" id="btn-next-sk" title="下一波交火">下波 ▶</button>
+          <button type="button" class="icon-btn gold-btn" id="btn-prev-ord" title="上一条实测 NN 组命令" hidden>◀ NN令</button>
+          <button type="button" class="icon-btn gold-btn" id="btn-next-ord" title="下一条实测 NN 组命令" hidden>NN令 ▶</button>
 
           <label class="speed-box">
             <span>倍速</span>
@@ -183,6 +185,15 @@
           </div>
         </div>
         <div class="live-cmd-box" id="live-cmd-box">等待组命令事件…</div>
+        <div class="match-note-box" id="match-note-box" hidden></div>
+      </div>
+
+      <div class="panel panel-nn-orders" id="nn-orders-panel" hidden>
+        <div class="panel-title">
+          <span>NN 实测组命令</span>
+          <span class="mono muted" id="nn-ord-count">0</span>
+        </div>
+        <div class="sk-list nn-ord-list" id="nn-ord-list"></div>
       </div>
 
       <div class="panel panel-unit" id="unit-panel">
