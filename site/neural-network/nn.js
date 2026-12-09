@@ -11,7 +11,7 @@ let plutoItems = [];
 let currentPluto = null;
 const plutoPlayer = {
   view: 'all', speed: 4, viewer: null, frame: 0, playing: false,
-  liveSeek: null, target: null, raf: 0, segments: [], sampleKey: '',
+  liveSeek: null, target: null, focusFrame: null, raf: 0, segments: [], sampleKey: '',
 };
 
 const state = {
@@ -135,6 +135,12 @@ const T = {
     plutoView: 'Replay vision',
     plutoHighlight: 'Highlight vision',
     plutoFocus: 'Center on units',
+    plutoPreviousOrder: '◀ Previous order',
+    plutoNextOrder: 'Next order ▶',
+    plutoNoOrders: 'Pluto issued no group orders in this match',
+    plutoDirection: ['east','southeast','south','southwest','west','northwest','north','northeast'],
+    plutoDestination: (direction, x, y) => direction + ' · destination (' + x + ', ' + y + ')',
+    plutoAttackTarget: (id, x, y) => 'target unit #' + id + ' · (' + x + ', ' + y + ')',
     plutoLegend: 'Blue rings: controlled · Yellow: selected · Dashed: rejected by the engine',
     plutoDecisionLoading: 'Loading decision log…',
     plutoDecisionUnavailable: 'Decision log unavailable',
@@ -250,6 +256,12 @@ const T = {
     plutoView: '回放视角',
     plutoHighlight: '高亮视角',
     plutoFocus: '定位接管单位',
+    plutoPreviousOrder: '◀ 上一条指令',
+    plutoNextOrder: '下一条指令 ▶',
+    plutoNoOrders: 'Pluto 本局未发出组命令',
+    plutoDirection: ['东','东南','南','西南','西','西北','北','东北'],
+    plutoDestination: (direction, x, y) => '方向 ' + direction + ' · 目标点 (' + x + ', ' + y + ')',
+    plutoAttackTarget: (id, x, y) => '目标单位 #' + id + ' · (' + x + ', ' + y + ')',
     plutoLegend: '蓝圈为接管单位 · 黄圈为本次选中的编队 · 虚线表示指令未被引擎接受',
     plutoDecisionLoading: '正在加载逐步决策日志…',
     plutoDecisionUnavailable: '逐步决策日志不可用',
@@ -724,6 +736,10 @@ function pollPluto(ts) {
   plutoPlayer.playing = !w._replay_get_value(1);
   renderPlutoHud();
   plutoHighlight.render(w, observed, plutoPlayer.view === 'highlight');
+  if (plutoPlayer.focusFrame === observed) {
+    plutoHighlight.focus(w);
+    plutoPlayer.focusFrame = null;
+  }
 }
 
 function jumpPluto(direction) {
@@ -744,7 +760,7 @@ function selectPluto(item, updateUrl) {
   }
   $('pluto-pane').hidden = false;
   Object.assign(plutoPlayer, { viewer: null, frame: 0, playing: false, viewApplied: null,
-    target: null, liveSeek: null, segments: plutoSegments(item.samples), sampleKey: '' });
+    target: null, liveSeek: null, focusFrame: null, segments: plutoSegments(item.samples), sampleKey: '' });
   $('pluto-seek').max = item.frame;
   for (const id of ['pluto-play', 'pluto-seek', 'pluto-prev', 'pluto-next']) $(id).disabled = true;
   $('pluto-download').href = item.file;
@@ -963,18 +979,34 @@ $('pluto-view').onclick = e => {
   const button = e.target.closest('[data-view]');
   if (!button) return;
   plutoPlayer.view = button.dataset.view;
+  plutoPlayer.focusFrame = null;
   plutoHighlight.setEnabled(plutoPlayer.view === 'highlight');
   for (const b of $('pluto-view').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === button));
 };
+function seekPlutoOrder(direction) {
+  const w = plutoPlayer.viewer;
+  if (!w) return;
+  const nearby = plutoPlayer.focusFrame ?? w._replay_get_value(2);
+  const next = plutoHighlight.orderFrame(nearby, direction);
+  if (next == null) return;
+  setWindowPlaying(w, plutoPlayer, false, currentPluto.frame);
+  plutoPlayer.focusFrame = plutoPlayer.liveSeek = next;
+}
+$('pluto-prev-order').onclick = () => seekPlutoOrder(-1);
+$('pluto-next-order').onclick = () => seekPlutoOrder(1);
 $('pluto-focus').onclick = () => plutoHighlight.focus(plutoPlayer.viewer);
 $('pluto-speed').onchange = e => {
   plutoPlayer.speed = Number(e.target.value);
   setWindowSpeed(plutoPlayer.viewer, plutoPlayer.speed);
 };
 $('pluto-play').onclick = () => {
+  plutoPlayer.focusFrame = null;
   if (currentPluto) setWindowPlaying(plutoPlayer.viewer, plutoPlayer, !plutoPlayer.playing, currentPluto.frame);
 };
-$('pluto-seek').oninput = e => { plutoPlayer.liveSeek = Number(e.target.value); };
+$('pluto-seek').oninput = e => {
+  plutoPlayer.focusFrame = null;
+  plutoPlayer.liveSeek = Number(e.target.value);
+};
 $('pluto-prev').onclick = () => jumpPluto(-1);
 $('pluto-next').onclick = () => jumpPluto(1);
 $('pluto-fs').onclick = async () => {

@@ -6,6 +6,7 @@ const plutoHighlight = (() => {
   let enabled = false;
   let request = null;
   let samples = null;
+  let orders = [];
   let frameOffset = 0;
   let current = null;
   let error = false;
@@ -36,6 +37,8 @@ const plutoHighlight = (() => {
           data.frame_offset !== -1 || !Array.isArray(data.decisions)) throw new Error('Decision log does not match the replay');
       frameOffset = data.frame_offset;
       samples = data.decisions;
+      orders = samples.filter(sample => sample.action !== 0);
+      if (enabled) setOrderControls();
     }).catch(reason => {
       if (item !== selected || reason.name === 'AbortError') return;
       error = true;
@@ -48,14 +51,29 @@ const plutoHighlight = (() => {
     request = null;
     item = replay;
     samples = null;
+    orders = [];
     error = false;
     clear();
     if (enabled) setEnabled(true);
   }
 
+  function setOrderControls() {
+    for (const id of ['pluto-prev-order','pluto-next-order']) $(id).disabled = !orders.length;
+  }
+
+  function orderFrame(replayFrame, direction) {
+    if (!orders.length) return null;
+    const frame = replayFrame - frameOffset;
+    const current = direction < 0
+      ? orders.findLast(sample => sample.frame < frame) ?? orders.at(-1)
+      : orders.find(sample => sample.frame > frame) ?? orders[0];
+    return current.frame + frameOffset;
+  }
+
   function setEnabled(value) {
     enabled = value;
     $('pluto-decision').hidden = !enabled;
+    setOrderControls();
     if (enabled) {
       $('pluto-decision-status').textContent = error || !item?.decisions
         ? t().plutoDecisionUnavailable : t().plutoDecisionLoading;
@@ -68,6 +86,34 @@ const plutoHighlight = (() => {
   function center(units) {
     const total = units.reduce(([x,y], unit) => [x+unit[2],y+unit[3]], [0,0]);
     return total.map(value => value/units.length);
+  }
+
+  function arrowStyle(action) {
+    if (action === 2) return 'is-attack';
+    if (action === 3) return 'is-attack-move';
+    return 'is-move';
+  }
+
+  // Keep the direction visible when the recorded target is off screen.
+  function arrowEndpoint(x,y,tx,ty,width,height) {
+    if (x < 12 || x > width-12 || y < 12 || y > height-12) return [tx,ty];
+    const dx = tx-x, dy = ty-y;
+    const xRatio = dx > 0 ? (width-12-x)/dx : dx < 0 ? (12-x)/dx : Infinity;
+    const yRatio = dy > 0 ? (height-12-y)/dy : dy < 0 ? (12-y)/dy : Infinity;
+    const scale = Math.min(1,xRatio,yRatio);
+    return [x+scale*dx,y+scale*dy];
+  }
+
+  function targetLabel(sample) {
+    if (!sample.target) return '';
+    const [id,x,y] = sample.target;
+    if (sample.action === 2 && id >= 0) return t().plutoAttackTarget(id,x,y);
+    const selected = new Map(sample.group);
+    const origins = sample.controlled.filter(([unit]) => selected.has(unit));
+    if (!origins.length) return '';
+    const [fromX,fromY] = center(origins);
+    const octant = Math.round(Math.atan2(y-fromY,x-fromX) / (Math.PI/4));
+    return t().plutoDestination(t().plutoDirection[(octant+8)%8],x,y);
   }
 
   function focus(viewer) {
@@ -122,11 +168,13 @@ const plutoHighlight = (() => {
       const origins = sample.controlled.filter(([id]) => selected.has(id));
       const [x,y] = project(...center(origins));
       const [tx,ty] = project(sample.target[1],sample.target[2]);
-      const arrow = el('span','pluto-arrow');
+      const [tipX,tipY] = arrowEndpoint(x,y,tx,ty,width,height);
+      const style = arrowStyle(sample.action);
+      const arrow = el('span','pluto-arrow '+style);
       place(arrow,[x,y]);
-      arrow.style.width = Math.hypot(tx-x,ty-y)+'px';
-      arrow.style.transform = 'rotate('+Math.atan2(ty-y,tx-x)+'rad)';
-      const target = el('span','pluto-target');
+      arrow.style.width = Math.hypot(tipX-x,tipY-y)+'px';
+      arrow.style.transform = 'rotate('+Math.atan2(tipY-y,tipX-x)+'rad)';
+      const target = el('span','pluto-target '+style);
       place(target,[tx,ty]);
       tiles.append(arrow,target);
     }
@@ -149,22 +197,25 @@ const plutoHighlight = (() => {
       status.textContent = error || !item?.decisions ? t().plutoDecisionUnavailable : t().plutoDecisionLoading;
       return;
     }
+    const matchNote = orders.length ? '' : ' · ' + t().plutoNoOrders;
     const loggedFrame = frame - frameOffset;
     const index = lastAt(samples,loggedFrame,row => row.frame);
     const sample = index >= 0 ? samples[index] : null;
     // Never carry a decision across the next six-frame tick if Pluto stopped running.
     if (!sample || loggedFrame - sample.frame >= 6) {
       if (current) clear();
-      status.textContent = t().plutoNoDecision;
+      status.textContent = t().plutoNoDecision + matchNote;
       return;
     }
     current = sample;
     const accepted = sample.group.reduce((count,[,ok]) => count+ok,0);
+    const target = targetLabel(sample);
     status.textContent = t().plutoDecisionLabel(sample.frame,sample.controlled.length,
-      sample.group.length,accepted,t().plutoDecisionActions[sample.action]);
+      sample.group.length,accepted,t().plutoDecisionActions[sample.action]) +
+      (target ? ' · ' + target : '') + matchNote;
     $('pluto-focus').disabled = !sample.controlled.length;
     draw(viewer,sample);
   }
 
-  return {select, setEnabled, render, focus};
+  return {select, setEnabled, render, focus, orderFrame};
 })();

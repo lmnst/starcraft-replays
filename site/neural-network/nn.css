@@ -98,26 +98,31 @@ main { max-width: 1560px; }
   position: absolute;
   width: 12px;
   height: 12px;
-  border: 2px solid #ffe779;
+  border: 2px solid var(--pluto-order-color, #7ce8ff);
   border-radius: 50%;
   transform: translate(-50%, -50%);
   box-shadow: 0 0 2px 1px #101513;
 }
 .pluto-arrow {
   position: absolute;
-  height: 2px;
-  background: #ffe779;
+  height: 3px;
+  background: var(--pluto-order-color, #7ce8ff);
   transform-origin: left center;
   box-shadow: 0 1px 2px #101513;
 }
 .pluto-arrow::after {
   position: absolute;
   right: -1px;
-  top: -3px;
-  border-left: 7px solid #ffe779;
-  border-top: 4px solid transparent;
-  border-bottom: 4px solid transparent;
+  top: -4px;
+  border-left: 10px solid var(--pluto-order-color, #7ce8ff);
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
   content: "";
+}
+.pluto-overlay .is-attack { --pluto-order-color: #ff527a; }
+.pluto-overlay .is-attack-move { --pluto-order-color: #ffba50; }
+.pluto-arrow.is-attack-move {
+  background: repeating-linear-gradient(90deg, var(--pluto-order-color) 0 7px, transparent 7px 12px);
 }
 .pluto-decision { margin: 8px 0 0; }
 .pluto-decision[hidden] { display: none; }
