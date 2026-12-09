@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="../app.css">
   <link rel="stylesheet" href="nn.css">
   <script src="../navigation.js" defer></script>
-  <script src="nn.js" defer></script>
+  <script src="nn.js?v=pluto-controls" defer></script>
 </head>
 <body>
   <a href="#main" class="skip">Skip to content</a>
@@ -197,12 +197,77 @@
       <div class="nn-cards" id="pluto-cards" role="group" aria-labelledby="pluto-heading"></div>
       <p id="pluto-error" role="status" data-i18n="plutoError" hidden>Unable to load the Pluto replay list.</p>
       <article class="nn-pane nn-pluto-pane" id="pluto-pane" hidden aria-labelledby="pluto-playing">
-        <div class="nn-pane-head">
-          <h3 id="pluto-playing"></h3>
-          <a id="pluto-download" data-i18n="plutoDownload" download>Download replay</a>
+        <div class="nn-toolbar">
+          <div class="nn-switch" id="pluto-view" role="group" aria-labelledby="pluto-view-label">
+            <span id="pluto-view-label" hidden data-i18n="plutoView">Replay vision</span>
+            <button type="button" data-view="all" aria-pressed="true" data-i18n="viewAll">Full map</button>
+            <button type="button" data-view="self" aria-pressed="false" data-i18n="viewSelf">Our vision</button>
+          </div>
+          <div class="nn-sync-controls">
+            <button type="button" id="pluto-prev" data-i18n="plutoPrevious" disabled>Previous takeover</button>
+            <button type="button" id="pluto-next" data-i18n="plutoNext" disabled>Next takeover</button>
+            <label class="nn-speed">
+              <span data-i18n="speed">Speed</span>
+              <select id="pluto-speed">
+                <option value="1">1×</option>
+                <option value="2">2×</option>
+                <option value="4" selected>4×</option>
+                <option value="8">8×</option>
+                <option value="16">16×</option>
+              </select>
+            </label>
+          </div>
         </div>
-        <div class="nn-screen">
+        <div class="nn-pane-head">
+          <div class="nn-pane-title-row">
+            <h3 id="pluto-playing"></h3>
+            <span id="pluto-status" class="nn-pane-status"></span>
+          </div>
+          <div class="nn-pane-actions">
+            <span id="pluto-clock" class="nn-clock"></span>
+            <a id="pluto-download" data-i18n="plutoDownload" download>Download replay</a>
+            <button type="button" class="nn-mini-btn" id="pluto-fs" data-i18n="fullscreen">Fullscreen</button>
+          </div>
+        </div>
+        <div class="nn-screen" id="pluto-screen">
           <iframe id="pluto-viewer" title="Pluto v2_base replay" allow="autoplay; fullscreen" allowfullscreen></iframe>
+        </div>
+        <div class="nn-pane-controls">
+          <button type="button" class="nn-mini-btn" id="pluto-play" disabled>Play</button>
+          <div class="nn-seek-wrap">
+            <div class="nn-heatbar" id="pluto-heatbar" aria-hidden="true"></div>
+            <label for="pluto-seek" class="skip" data-i18n="plutoSeek">Replay progress</label>
+            <input type="range" id="pluto-seek" min="0" value="0" disabled>
+          </div>
+        </div>
+        <div class="nn-hud">
+          <div class="nn-hud-grid">
+            <div class="nn-hud-card">
+              <div class="nn-hud-label" data-i18n="hudState">Neural status</div>
+              <div class="nn-hud-state" id="pluto-hud-state"></div>
+              <div class="nn-hud-sub" id="pluto-hud-sample"></div>
+            </div>
+            <div class="nn-hud-card">
+              <div class="nn-hud-label" data-i18n="plutoWindow">Last sampled action mix</div>
+              <div class="nn-mix-bar" aria-hidden="true">
+                <div class="nn-mix-atk" id="pluto-mix-atk"></div>
+                <div class="nn-mix-mv" id="pluto-mix-move"></div>
+              </div>
+              <div class="nn-hud-sub" id="pluto-hud-mix"></div>
+            </div>
+            <div class="nn-hud-card">
+              <div class="nn-hud-label" data-i18n="hudCum">Cumulative decisions</div>
+              <div class="nn-hud-state nn-mono" id="pluto-hud-total"></div>
+              <div class="nn-hud-sub" id="pluto-hud-orders"></div>
+            </div>
+          </div>
+          <div class="nn-bursts-wrap">
+            <div class="nn-bursts-head">
+              <span class="nn-hud-label" data-i18n="plutoSegments">Sampled takeover segments</span>
+              <span class="nn-hud-sub" data-i18n="plutoSampling">Logs sampled about every 240 frames during takeover</span>
+            </div>
+            <div class="nn-bursts" id="pluto-segments"></div>
+          </div>
         </div>
       </article>
     </section>

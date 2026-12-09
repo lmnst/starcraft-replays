@@ -9,6 +9,10 @@ let currentPair = null;
 let telemetry = null;
 let plutoItems = [];
 let currentPluto = null;
+const plutoPlayer = {
+  view: 'all', speed: 4, viewer: null, frame: 0, playing: false,
+  liveSeek: null, target: null, raf: 0, segments: [], sampleKey: '',
+};
 
 const state = {
   view: 'all',
@@ -128,6 +132,18 @@ const T = {
     plutoTitle: 'Pluto v2_base replays',
     plutoIntro: 'Five losses and one win from C++ RSI v3 Champion v4 + Pluto v2_base. Select a match to watch the full replay.',
     plutoDownload: 'Download replay',
+    plutoView: 'Replay vision',
+    plutoSeek: 'Replay progress',
+    plutoPrevious: '◀ Previous takeover',
+    plutoNext: 'Next takeover ▶',
+    plutoWindow: 'Last sampled action mix',
+    plutoSegments: 'Sampled takeover segments',
+    plutoSampling: 'Logs sampled about every 240 frames during takeover',
+    plutoActive: 'Inference recorded',
+    plutoStandby: 'No recent inference logged',
+    plutoNoSample: 'No samples yet',
+    plutoActions: (none, attack, move, other) => 'No order ' + none + ' · Attack ' + attack + ' · Move ' + move + ' · Other ' + other,
+    plutoOrders: (n, accepted) => n + ' group orders · ' + accepted + ' accepted unit orders',
     plutoError: 'Unable to load the Pluto replay list.',
     loadError: 'Failed to load neural replay data',
     footer: 'Neural network micro experiment · 12 original OpenBW replays (6 matched A/B pairs) + 24-frame live telemetry',
@@ -222,6 +238,18 @@ const T = {
     plutoTitle: 'Pluto v2_base 完整回放',
     plutoIntro: 'C++ RSI v3 Champion v4 + Pluto v2_base 的五局败局和一局胜局。选择对局即可观看完整回放。',
     plutoDownload: '下载回放',
+    plutoView: '回放视角',
+    plutoSeek: '回放进度',
+    plutoPrevious: '◀ 上一段接管',
+    plutoNext: '下一段接管 ▶',
+    plutoWindow: '最近采样窗口动作分布',
+    plutoSegments: '有推理记录的接管时段',
+    plutoSampling: '接管期间约每 240 帧采样',
+    plutoActive: '有微操推理记录',
+    plutoStandby: '近期无微操推理记录',
+    plutoNoSample: '尚无采样记录',
+    plutoActions: (none, attack, move, other) => '不下令 ' + none + ' · 攻击 ' + attack + ' · 移动 ' + move + ' · 其他 ' + other,
+    plutoOrders: (n, accepted) => '组命令 ' + n + ' 条 · 引擎接受 ' + accepted + ' 条单位指令',
     plutoError: 'Pluto 回放列表加载失败。',
     loadError: '神经网络回放数据加载失败',
     footer: '神族微操神经网络实验 · 12 份原始 OpenBW 回放（6 组同种子对照）+ 24 帧实时微操遥测',
@@ -261,9 +289,9 @@ function viewerWindow(iframeId) {
   }
 }
 
-function applyViewToWindow(w, selfName) {
+function applyViewToWindow(w, selfName, view = state.view) {
   if (!w || typeof w._fog_of_war_set_value !== 'function' || typeof w._fog_of_war_player_set_value !== 'function') return false;
-  const selfOnly = state.view === 'self';
+  const selfOnly = view === 'self';
   w._fog_of_war_set_value(selfOnly ? 1 : 0);
   for (const p of w.players) {
     const nick = w.UTF8ToString(w._player_get_value(p, w.C_NICK));
@@ -582,6 +610,110 @@ function renderPluto() {
   }
 }
 
+function plutoSegments(samples) {
+  const segments = [];
+  for (let i = 1; i < samples.length; i++) {
+    const previous = samples[i - 1], sample = samples[i];
+    const decisions = sample.kinds.reduce((sum, n, kind) => sum + n - previous.kinds[kind], 0);
+    if (!decisions) continue;
+    // Only mark time near a recorded sample when there is a longer gap in the log.
+    const start = Math.max(previous.frame, sample.frame - Math.min(240, decisions * 6));
+    const last = segments.at(-1);
+    if (last && start - last.end <= 24) last.end = sample.frame;
+    else segments.push({ start, end: sample.frame });
+  }
+  return segments;
+}
+
+function renderPlutoSegments() {
+  const marks = $('pluto-heatbar'), links = $('pluto-segments');
+  marks.replaceChildren();
+  links.replaceChildren();
+  for (const {start, end} of plutoPlayer.segments) {
+    const mark = el('span', 'nn-heat-seg');
+    mark.style.left = 100 * start / currentPluto.frame + '%';
+    mark.style.width = 100 * (end - start) / currentPluto.frame + '%';
+    marks.append(mark);
+    const button = el('button', 'nn-burst-btn', clockFrame(start) + '–' + clockFrame(end));
+    button.type = 'button';
+    button.dataset.frame = start;
+    button.onclick = () => { plutoPlayer.liveSeek = start; };
+    links.append(button);
+  }
+}
+
+function renderPlutoHud() {
+  const {frame, playing, viewer} = plutoPlayer;
+  $('pluto-play').textContent = playing ? t().pause : t().play;
+  $('pluto-clock').textContent = clockFrame(frame) + ' / ' + clockFrame(currentPluto.frame) + ' · ' + t().frame + ' ' + frame;
+  $('pluto-seek').value = frame;
+  $('pluto-status').textContent = viewer ? t().ready : t().loading;
+
+  const samples = currentPluto.samples;
+  const i = Math.max(0, lastAt(samples, frame, sample => sample.frame));
+  const sample = samples[i], previous = samples[Math.max(0, i-1)];
+  const recent = i > 0 && frame - sample.frame <= 240;
+  const key = [i, recent, lang].join(':');
+  if (key === plutoPlayer.sampleKey) return;
+  plutoPlayer.sampleKey = key;
+  const delta = sample.kinds.map((n, kind) => n - previous.kinds[kind]);
+  const decisions = delta.reduce((sum,n) => sum+n,0);
+  const attack = delta[2] + delta[3], move = delta[1], other = delta[4] + delta[5] + delta[6];
+  const active = recent && decisions > 0;
+  $('pluto-hud-state').textContent = active ? t().plutoActive : t().plutoStandby;
+  $('pluto-hud-state').className = 'nn-hud-state ' + (active ? 'is-on' : 'is-off');
+  $('pluto-hud-sample').textContent = i ? t().frame + ' ' + previous.frame + '–' + sample.frame : t().plutoNoSample;
+  $('pluto-hud-mix').textContent = i ? t().plutoActions(delta[0], attack, move, other) : t().plutoNoSample;
+  $('pluto-mix-atk').style.width = (decisions ? 100 * attack / decisions : 0) + '%';
+  $('pluto-mix-move').style.width = (decisions ? 100 * move / decisions : 0) + '%';
+  $('pluto-hud-total').textContent = sample.kinds.reduce((sum,n) => sum+n,0);
+  $('pluto-hud-orders').textContent = t().plutoOrders(sample.kinds.slice(1).reduce((sum,n) => sum+n,0), sample.accepted);
+}
+
+function pollPluto(ts) {
+  plutoPlayer.raf = requestAnimationFrame(pollPluto);
+  const w = viewerWindow('pluto-viewer');
+  if (!w || w.location.href !== $('pluto-viewer').src) return;
+  if (!plutoPlayer.viewer) {
+    plutoPlayer.viewer = w;
+    setWindowSpeed(w, plutoPlayer.speed);
+    for (const id of ['pluto-play','pluto-seek']) $(id).disabled = false;
+    for (const id of ['pluto-prev','pluto-next']) $(id).disabled = !plutoPlayer.segments.length;
+  }
+  if (plutoPlayer.viewApplied !== plutoPlayer.view && applyViewToWindow(w, 'ModelBot', plutoPlayer.view)) {
+    plutoPlayer.viewApplied = plutoPlayer.view;
+  }
+  if (plutoPlayer.liveSeek != null) {
+    w.pendingRequestedReplayFrame = plutoPlayer.liveSeek;
+    w.hold_viewer_main_loop_awake?.(2000);
+    w.resume_viewer_main_loop?.();
+    plutoPlayer.target = {frame: plutoPlayer.liveSeek, since: ts};
+    plutoPlayer.liveSeek = null;
+  }
+  const observed = Math.min(currentPluto.frame, w._replay_get_value(2));
+  const target = plutoPlayer.target;
+  if (target && Math.abs(observed - target.frame) > 6 && ts - target.since < 20000) {
+    plutoPlayer.frame = target.frame;
+  } else {
+    plutoPlayer.target = null;
+    plutoPlayer.frame = observed;
+  }
+  const speed = String(w._replay_get_value(0));
+  if (Array.from($('pluto-speed').options).some(option => option.value === speed)) {
+    $('pluto-speed').value = speed;
+  }
+  plutoPlayer.playing = !w._replay_get_value(1);
+  renderPlutoHud();
+}
+
+function jumpPluto(direction) {
+  const {segments, frame} = plutoPlayer;
+  const segment = direction > 0
+    ? segments.find(s => s.start > frame + 24) || segments[0]
+    : segments.findLast(s => s.start < frame - 48) || segments.at(-1);
+  if (segment) plutoPlayer.liveSeek = segment.start;
+}
+
 function selectPluto(item, updateUrl) {
   currentPluto = item;
   if (updateUrl) {
@@ -591,11 +723,19 @@ function selectPluto(item, updateUrl) {
     history.replaceState(history.state, '', url);
   }
   $('pluto-pane').hidden = false;
+  Object.assign(plutoPlayer, { viewer: null, frame: 0, playing: false, viewApplied: null,
+    target: null, liveSeek: null, segments: plutoSegments(item.samples), sampleKey: '' });
+  $('pluto-seek').max = item.frame;
+  for (const id of ['pluto-play', 'pluto-seek', 'pluto-prev', 'pluto-next']) $(id).disabled = true;
   $('pluto-download').href = item.file;
   $('pluto-viewer').src = buildViewerUrl(item.file, item.sha256, 'Pluto v2_base', {
     self_name: 'ModelBot', opponent_name: item.opponent_name, opponent: item.opponent,
   });
   renderPluto();
+  renderPlutoHud();
+  renderPlutoSegments();
+  cancelAnimationFrame(plutoPlayer.raf);
+  plutoPlayer.raf = requestAnimationFrame(pollPluto);
   if (updateUrl) {
     const button = $('pluto-cards').querySelector('.selected');
     if (button) button.focus({ preventScroll: true });
@@ -607,6 +747,10 @@ async function loadPluto() {
     const response = await fetch('data/pluto-v2-base.json', { cache: 'no-cache' });
     if (!response.ok) throw new Error('HTTP ' + response.status);
     plutoItems = await response.json();
+    for (const item of plutoItems) {
+      // Samples contain the frame, seven cumulative action counts, and accepted unit orders.
+      item.samples = item.samples.map(sample => ({frame:sample[0], kinds:sample.slice(1,8), accepted:sample[8]}));
+    }
     const requested = new URLSearchParams(location.search).get('pluto');
     const item = plutoItems.find(replay => replay.id === requested);
     if (item) selectPluto(item, false);
@@ -728,6 +872,7 @@ function translate() {
   });
   $('base-fs').textContent = t()[document.fullscreenElement === $('base-screen') ? 'exitFullscreen' : 'fullscreen'];
   $('nn-fs').textContent = t()[document.fullscreenElement === $('nn-screen') ? 'exitFullscreen' : 'fullscreen'];
+  $('pluto-fs').textContent = t()[document.fullscreenElement === $('pluto-screen') ? 'exitFullscreen' : 'fullscreen'];
   renderStages();
   if (!indexData) return;
   renderSummary();
@@ -793,11 +938,34 @@ $('nn-fs').onclick = async () => {
     else await $('nn-screen').requestFullscreen();
   } catch {}
 };
+$('pluto-view').onclick = e => {
+  const button = e.target.closest('[data-view]');
+  if (!button) return;
+  plutoPlayer.view = button.dataset.view;
+  for (const b of $('pluto-view').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === button));
+};
+$('pluto-speed').onchange = e => {
+  plutoPlayer.speed = Number(e.target.value);
+  setWindowSpeed(plutoPlayer.viewer, plutoPlayer.speed);
+};
+$('pluto-play').onclick = () => {
+  if (currentPluto) setWindowPlaying(plutoPlayer.viewer, plutoPlayer, !plutoPlayer.playing, currentPluto.frame);
+};
+$('pluto-seek').oninput = e => { plutoPlayer.liveSeek = Number(e.target.value); };
+$('pluto-prev').onclick = () => jumpPluto(-1);
+$('pluto-next').onclick = () => jumpPluto(1);
+$('pluto-fs').onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await $('pluto-screen').requestFullscreen();
+  } catch {}
+};
 document.addEventListener('fullscreenchange', translate);
 document.addEventListener('site-language-change', e => {
   lang = e.detail;
   translate();
   renderPluto();
+  if (currentPluto) renderPlutoHud();
 });
 
 async function boot() {
