@@ -133,6 +133,15 @@ const T = {
     plutoIntro: 'Five losses and one win from C++ RSI v3 Champion v4 + Pluto v2_base. Select a match to watch the full replay.',
     plutoDownload: 'Download replay',
     plutoView: 'Replay vision',
+    plutoHighlight: 'Highlight vision',
+    plutoFocus: 'Center on units',
+    plutoLegend: 'Blue rings: controlled · Yellow: selected · Dashed: rejected by the engine',
+    plutoDecisionLoading: 'Loading decision log…',
+    plutoDecisionUnavailable: 'Decision log unavailable',
+    plutoNoDecision: 'No takeover decision at this frame',
+    plutoDecisionActions: ['No order','Move','Attack unit','Attack move','Hold','Stop','Patrol'],
+    plutoDecisionLabel: (frame, controlled, group, accepted, action) =>
+      'Frame ' + frame + ' · Controlled ' + controlled + ' · Group ' + group + ' · ' + action + ' · Accepted ' + accepted + '/' + group,
     plutoSeek: 'Replay progress',
     plutoPrevious: '◀ Previous takeover',
     plutoNext: 'Next takeover ▶',
@@ -239,6 +248,15 @@ const T = {
     plutoIntro: 'C++ RSI v3 Champion v4 + Pluto v2_base 的五局败局和一局胜局。选择对局即可观看完整回放。',
     plutoDownload: '下载回放',
     plutoView: '回放视角',
+    plutoHighlight: '高亮视角',
+    plutoFocus: '定位接管单位',
+    plutoLegend: '蓝圈为接管单位 · 黄圈为本次选中的编队 · 虚线表示指令未被引擎接受',
+    plutoDecisionLoading: '正在加载逐步决策日志…',
+    plutoDecisionUnavailable: '逐步决策日志不可用',
+    plutoNoDecision: '当前帧没有接管决策',
+    plutoDecisionActions: ['不下命令','移动','攻击单位','攻击移动','原地坚守','停止','巡逻'],
+    plutoDecisionLabel: (frame, controlled, group, accepted, action) =>
+      '决策帧 ' + frame + ' · 接管 ' + controlled + ' · 编队 ' + group + ' · ' + action + ' · 引擎接受 ' + accepted + '/' + group,
     plutoSeek: '回放进度',
     plutoPrevious: '◀ 上一段接管',
     plutoNext: '下一段接管 ▶',
@@ -680,7 +698,8 @@ function pollPluto(ts) {
     for (const id of ['pluto-play','pluto-seek']) $(id).disabled = false;
     for (const id of ['pluto-prev','pluto-next']) $(id).disabled = !plutoPlayer.segments.length;
   }
-  if (plutoPlayer.viewApplied !== plutoPlayer.view && applyViewToWindow(w, 'ModelBot', plutoPlayer.view)) {
+  const vision = plutoPlayer.view === 'highlight' ? 'self' : plutoPlayer.view;
+  if (plutoPlayer.viewApplied !== plutoPlayer.view && applyViewToWindow(w, 'ModelBot', vision)) {
     plutoPlayer.viewApplied = plutoPlayer.view;
   }
   if (plutoPlayer.liveSeek != null) {
@@ -704,6 +723,7 @@ function pollPluto(ts) {
   }
   plutoPlayer.playing = !w._replay_get_value(1);
   renderPlutoHud();
+  plutoHighlight.render(w, observed, plutoPlayer.view === 'highlight');
 }
 
 function jumpPluto(direction) {
@@ -728,6 +748,7 @@ function selectPluto(item, updateUrl) {
   $('pluto-seek').max = item.frame;
   for (const id of ['pluto-play', 'pluto-seek', 'pluto-prev', 'pluto-next']) $(id).disabled = true;
   $('pluto-download').href = item.file;
+  plutoHighlight.select(item);
   $('pluto-viewer').src = buildViewerUrl(item.file, item.sha256, 'Pluto v2_base', {
     self_name: 'ModelBot', opponent_name: item.opponent_name, opponent: item.opponent,
   });
@@ -942,8 +963,10 @@ $('pluto-view').onclick = e => {
   const button = e.target.closest('[data-view]');
   if (!button) return;
   plutoPlayer.view = button.dataset.view;
+  plutoHighlight.setEnabled(plutoPlayer.view === 'highlight');
   for (const b of $('pluto-view').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === button));
 };
+$('pluto-focus').onclick = () => plutoHighlight.focus(plutoPlayer.viewer);
 $('pluto-speed').onchange = e => {
   plutoPlayer.speed = Number(e.target.value);
   setWindowSpeed(plutoPlayer.viewer, plutoPlayer.speed);

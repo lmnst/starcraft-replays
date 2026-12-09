@@ -81,6 +81,47 @@ main { max-width: 1560px; }
 .nn-pluto-pane .nn-pane-head { padding: 0 0 10px; }
 .nn-pluto-pane .nn-pane-head h3 { margin: 0; font-size: 15px; }
 
+/* Project recorded unit coordinates onto the OpenBW canvas. */
+#pluto-screen { position: relative; }
+.pluto-overlay { position: absolute; overflow: hidden; pointer-events: none; }
+.pluto-unit {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #7ce8ff;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 2px 1px #101513;
+}
+.pluto-unit.is-selected { border-color: #ffe779; box-shadow: 0 0 3px 2px #342e16; }
+.pluto-unit.is-rejected { border-style: dashed; }
+.pluto-target {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #ffe779;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 2px 1px #101513;
+}
+.pluto-arrow {
+  position: absolute;
+  height: 2px;
+  background: #ffe779;
+  transform-origin: left center;
+  box-shadow: 0 1px 2px #101513;
+}
+.pluto-arrow::after {
+  position: absolute;
+  right: -1px;
+  top: -3px;
+  border-left: 7px solid #ffe779;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  content: "";
+}
+.pluto-decision { margin: 8px 0 0; }
+.pluto-decision[hidden] { display: none; }
+
 /* Three-stage training curriculum */
 .nn-stages-wrap {
   margin-bottom: 20px;
