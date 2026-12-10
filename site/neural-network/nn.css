@@ -129,55 +129,6 @@ main { max-width: 1560px; }
 }
 
 /* Three-stage training curriculum */
-.nn-moved-wrap {
-  margin-top: 28px;
-  padding: 18px 20px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel);
-}
-.nn-moved-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.nn-moved-head h2 { margin: 0 0 6px; font-size: 18px; }
-.nn-moved-desc { margin: 0; font-size: 13px; color: var(--muted); max-width: 780px; }
-.nn-moved-all {
-  white-space: nowrap;
-  border-color: var(--accent);
-  color: var(--accent);
-  font-size: 13px;
-  padding: 7px 14px;
-}
-.nn-moved-all:hover { background: var(--accent); color: var(--bg); }
-.nn-moved-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
-}
-.nn-moved-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 11px;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  background: var(--bg);
-  color: var(--text);
-  font-size: 12px;
-}
-.nn-moved-chip span {
-  font: 11px monospace;
-  color: var(--muted);
-}
-.nn-moved-chip.is-win { border-color: rgba(196, 219, 145, 0.55); }
-.nn-moved-chip.is-win span { color: var(--accent); }
-.nn-moved-chip:hover { border-color: var(--accent); color: var(--accent); }
-
 .nn-stages-wrap {
   margin-bottom: 20px;
 }
