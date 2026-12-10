@@ -323,6 +323,12 @@ main { max-width: 1560px; }
   background: #1e2a23;
   box-shadow: 0 0 0 1px var(--accent) inset;
 }
+.nn-card-action {
+  margin-top: 8px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
 .nn-card-top {
   display: flex;
   align-items: center;

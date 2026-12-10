@@ -7,6 +7,7 @@ let indexData = null;
 let selectedOpponent = 'ALL';
 let currentPair = null;
 let telemetry = null;
+let telemetryRequest = null;
 let arenaData = null;
 let selectedArenaScenario = 0;
 let currentArena = null;
@@ -110,6 +111,8 @@ const T = {
     speed: 'Speed',
     play: 'Play',
     pause: 'Pause',
+    openReplay: 'Show replay',
+    collapseReplay: 'Collapse replay',
     fullscreen: 'Fullscreen',
     exitFullscreen: 'Exit fullscreen',
     loading: 'Loading replay…',
@@ -210,6 +213,8 @@ const T = {
     speed: '倍速',
     play: '播放',
     pause: '暂停',
+    openReplay: '展开回放',
+    collapseReplay: '收起回放',
     fullscreen: '全屏',
     exitFullscreen: '退出全屏',
     loading: '回放载入中…',
@@ -260,6 +265,29 @@ function el(tag, cls, text) {
   return e;
 }
 
+function setReplayExpanded(card, expanded) {
+  card.classList.toggle('selected', expanded);
+  card.setAttribute('aria-expanded', String(expanded));
+  card.querySelector('.nn-card-action').textContent = expanded ? t().collapseReplay : t().openReplay;
+}
+
+function updateReplayCards(listId, activeId) {
+  for (const card of $(listId).children) {
+    setReplayExpanded(card, card.dataset.replay === activeId);
+  }
+}
+
+function updateReplayUrl(param, id) {
+  const url = new URL(location.href);
+  if (id) {
+    url.searchParams.set(param, id);
+    url.searchParams.set('lang', lang);
+  } else {
+    url.searchParams.delete(param);
+  }
+  history.replaceState(history.state, '', url);
+}
+
 function lastAt(arr, frame, getF) {
   let lo = 0, hi = arr.length - 1, ans = -1;
   while (lo <= hi) {
@@ -271,8 +299,10 @@ function lastAt(arr, frame, getF) {
 
 function viewerWindow(iframeId) {
   try {
-    const w = $(iframeId).contentWindow;
-    return w && w.main_has_been_called && typeof w._replay_get_value === 'function' && w._replay_get_value(4) > 0 ? w : null;
+    const iframe = $(iframeId);
+    const w = iframe.contentWindow;
+    return w && w.location.href === iframe.src && w.main_has_been_called
+      && typeof w._replay_get_value === 'function' && w._replay_get_value(4) > 0 ? w : null;
   } catch {
     return null;
   }
@@ -379,12 +409,9 @@ function renderFilters() {
     btn.setAttribute('aria-pressed', String(selectedOpponent === key));
     btn.onclick = () => {
       selectedOpponent = key;
+      if (currentPair && !filteredItems().includes(currentPair)) closePair(false);
       renderFilters();
       renderCards();
-      const vis = filteredItems();
-      if (vis.length && (!currentPair || !vis.some(x => x.id === currentPair.id))) {
-        selectPair(vis[0].id, true);
-      }
     };
     box.append(btn);
   };
@@ -402,8 +429,10 @@ function renderCards() {
   root.replaceChildren();
   const items = filteredItems();
   for (const it of items) {
-    const btn = el('button', 'nn-card' + (currentPair && currentPair.id === it.id ? ' selected' : ''));
+    const btn = el('button', 'nn-card');
     btn.type = 'button';
+    btn.dataset.replay = it.id;
+    btn.setAttribute('aria-controls', 'nn-stage-wrap');
     const top = el('div', 'nn-card-top');
     top.append(el('span', 'nn-card-round', `${roundText(it)} · ${it.match_id} · ${t().seed} ${it.seed}`));
     const isFlipWin = it.baseline.result === 'loss' && it.neural.result === 'win';
@@ -417,8 +446,9 @@ function renderCards() {
     const telLine = el('p', 'nn-card-tel',
       `${t().decisionsShort(it.neural.total_decisions)} · ${t().burstsShort(it.neural.burst_count)} · ${(it.neural.active_ratio * 100).toFixed(1)}%`);
 
-    btn.append(top, h3, meta, telLine);
-    btn.onclick = () => selectPair(it.id, true);
+    btn.append(top, h3, meta, telLine, el('span', 'nn-card-action'));
+    setReplayExpanded(btn, currentPair === it);
+    btn.onclick = () => currentPair === it ? closePair() : selectPair(it);
     root.append(btn);
   }
 }
@@ -449,8 +479,7 @@ function renderNeuralFrame() {
   $('nn-seek').value = f;
   $('nn-clock').textContent = `${clockFrame(f)} / ${clockFrame(maxF)} · ${t().frame} ${f}`;
 
-  if (!telemetry || !telemetry.windows) return;
-  const wins = telemetry.windows;
+  const wins = telemetry?.windows || [];
   const wi = lastAt(wins, f, w => w.f);
   const w = wi >= 0 ? wins[wi] : null;
   const isActive = !!(w && w.on === 1 && (f - w.f) <= 36);
@@ -505,6 +534,7 @@ function renderHeatbarAndBursts() {
   const box = $('nn-bursts');
   bar.replaceChildren();
   box.replaceChildren();
+  $('hud-bursts-summary').textContent = '';
   if (!currentPair || !telemetry) return;
 
   const endF = Math.max(1, currentPair.neural.frame);
@@ -591,6 +621,7 @@ function renderArenaFilters() {
     btn.setAttribute('aria-pressed', String(selectedArenaScenario === scId));
     btn.onclick = () => {
       selectedArenaScenario = scId;
+      if (currentArena && !filteredArenaItems().includes(currentArena)) closeArena(false);
       renderArenaFilters();
       renderArenaCards();
     };
@@ -611,11 +642,10 @@ function renderArenaCards() {
   root.replaceChildren();
   $('arena-note').textContent = arenaData.distribution_note[lang];
   for (const item of filteredArenaItems()) {
-    const selected = currentArena === item;
-    const btn = el('button', 'nn-card' + (selected ? ' selected' : ''));
+    const btn = el('button', 'nn-card');
     btn.type = 'button';
-    btn.dataset.arena = item.id;
-    btn.setAttribute('aria-pressed', String(selected));
+    btn.dataset.replay = item.id;
+    btn.setAttribute('aria-controls', 'arena-pane');
     const top = el('div', 'nn-card-top');
     const scLabel = lang === 'zh'
       ? `场景${item.scenario_id} · Stage B ${item.stageB_weight} · ${item.units}`
@@ -629,8 +659,9 @@ function renderArenaCards() {
       `${clockFrame(item.frame)} (${item.frame}f) · ${t().arenaShotsMoves(item.shots, item.moves)} · ${t().arenaRemain(item.end_own_cnt, item.end_enemy_cnt)}`);
     const special = item.real_terrain || item.has_buildings;
     const tag = el('span', 'nn-arena-tag' + (special ? ' is-special' : ''), item.terrain[lang]);
-    btn.append(top, title, meta, tag);
-    btn.onclick = () => selectArena(item, true);
+    btn.append(top, title, meta, tag, el('span', 'nn-card-action'));
+    setReplayExpanded(btn, currentArena === item);
+    btn.onclick = () => currentArena === item ? closeArena() : selectArena(item);
     root.append(btn);
   }
   if (currentArena) renderArenaHeader();
@@ -661,9 +692,10 @@ function renderArenaHud() {
 }
 
 function pollArena(ts) {
+  if (!currentArena) return;
   arenaPlayer.raf = requestAnimationFrame(pollArena);
   const w = viewerWindow('arena-viewer');
-  if (!w || !currentArena || w.location.href !== $('arena-viewer').src) return;
+  if (!w) return;
   if (!arenaPlayer.viewer) {
     arenaPlayer.viewer = w;
     setWindowSpeed(w, arenaPlayer.speed);
@@ -696,14 +728,9 @@ function pollArena(ts) {
   renderArenaHud();
 }
 
-function selectArena(item, updateUrl) {
+function selectArena(item) {
   currentArena = item;
-  if (updateUrl) {
-    const url = new URL(location.href);
-    url.searchParams.set('arena', item.id);
-    url.searchParams.set('lang', lang);
-    history.replaceState(history.state, '', url);
-  }
+  updateReplayUrl('arena', item.id);
   $('arena-pane').hidden = false;
   Object.assign(arenaPlayer, {
     viewer: null, frame: 0, playing: false, viewApplied: null, liveSeek: null, target: null,
@@ -717,13 +744,25 @@ function selectArena(item, updateUrl) {
     opponent_name: item.right_name,
     opponent: item.right_label[lang],
   });
-  renderArenaCards();
+  updateReplayCards('arena-cards', item.id);
+  renderArenaHeader();
   renderArenaHud();
   cancelAnimationFrame(arenaPlayer.raf);
   arenaPlayer.raf = requestAnimationFrame(pollArena);
-  if (updateUrl) {
-    $('arena-pane').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }
+  $('arena-collapse').focus();
+}
+
+function closeArena(restoreFocus = true) {
+  const card = $('arena-cards').querySelector('[aria-expanded="true"]');
+  currentArena = null;
+  cancelAnimationFrame(arenaPlayer.raf);
+  arenaPlayer.raf = 0;
+  arenaPlayer.viewer = null;
+  $('arena-viewer').removeAttribute('src');
+  $('arena-pane').hidden = true;
+  updateReplayUrl('arena');
+  updateReplayCards('arena-cards', null);
+  if (restoreFocus) card?.focus();
 }
 
 async function loadArena() {
@@ -733,9 +772,6 @@ async function loadArena() {
     arenaData = await r.json();
     renderArenaFilters();
     renderArenaCards();
-    const reqArena = new URLSearchParams(location.search).get('arena');
-    const item = reqArena ? arenaData.items.find(x => x.id === reqArena) : null;
-    if (item) selectArena(item, false);
   } catch (err) {
     $('arena-error').hidden = false;
     console.error('Unable to load arena replays', err);
@@ -792,40 +828,49 @@ function pollSide(sideKey, iframeId, maxFrame, ts) {
 }
 
 function tick(ts) {
-  state.raf = requestAnimationFrame(tick);
   if (!currentPair) return;
+  state.raf = requestAnimationFrame(tick);
   pollSide('base', 'base-viewer', currentPair.baseline.frame, ts);
   pollSide('nn', 'nn-viewer', currentPair.neural.frame, ts);
 }
 
-async function selectPair(pairId, updateUrl) {
-  if (!indexData) return;
-  const found = indexData.items.find(x => x.id === pairId) || indexData.items[0];
-  if (!found) return;
-  currentPair = found;
+async function selectPair(item) {
+  currentPair = item;
   telemetry = null;
-
-  if (updateUrl) {
-    const url = new URL(location.href);
-    url.searchParams.set('id', found.id);
-    url.searchParams.set('lang', lang);
-    history.replaceState(history.state, '', url);
-  }
-
-  renderCards();
-  renderPairStatic();
+  telemetryRequest?.abort();
+  const request = new AbortController();
+  telemetryRequest = request;
+  updateReplayUrl('id', item.id);
+  updateReplayCards('nn-cards', item.id);
   loadBothPlayers();
+  renderPairStatic();
+  $('nn-collapse').focus();
 
   try {
-    const res = await fetch(found.neural.telemetry, { cache: 'no-cache' });
-    if (res.ok) {
-      telemetry = await res.json();
-      if (currentPair && currentPair.id === found.id) {
-        renderHeatbarAndBursts();
-        renderNeuralFrame();
-      }
-    }
+    const res = await fetch(item.neural.telemetry, { cache: 'no-cache', signal: request.signal });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (telemetryRequest !== request) return;
+    telemetry = data;
+    renderHeatbarAndBursts();
+    renderNeuralFrame();
   } catch {}
+}
+
+function closePair(restoreFocus = true) {
+  const card = $('nn-cards').querySelector('[aria-expanded="true"]');
+  currentPair = null;
+  telemetryRequest?.abort();
+  telemetryRequest = null;
+  telemetry = null;
+  cancelAnimationFrame(state.raf);
+  state.raf = 0;
+  $('base-viewer').removeAttribute('src');
+  $('nn-viewer').removeAttribute('src');
+  $('nn-stage-wrap').hidden = true;
+  updateReplayUrl('id');
+  updateReplayCards('nn-cards', null);
+  if (restoreFocus) card?.focus();
 }
 
 function jumpBurst(dir) {
@@ -866,6 +911,9 @@ function translate() {
 }
 
 // Event wiring
+$('nn-collapse').onclick = () => closePair();
+$('arena-collapse').onclick = () => closeArena();
+
 $('nn-view').onclick = e => {
   const btn = e.target.closest('[data-view]');
   if (!btn) return;
@@ -961,9 +1009,6 @@ async function boot() {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     indexData = await r.json();
     translate();
-    const reqId = new URLSearchParams(location.search).get('id');
-    const initial = (reqId && indexData.items.find(x => x.id === reqId)) ? reqId : indexData.items[0]?.id;
-    if (initial) await selectPair(initial, false);
   } catch (err) {
     $('nn-error').hidden = false;
     $('nn-error-detail').textContent = String(err.message || err);

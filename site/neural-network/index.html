@@ -49,13 +49,16 @@
 
     <section class="nn-cards" id="nn-cards" aria-label="Match pairs"></section>
 
-    <section class="nn-stage-wrap" id="nn-stage-wrap" hidden>
+    <section class="nn-stage-wrap" id="nn-stage-wrap" hidden aria-labelledby="nn-pair-title">
       <div class="nn-pair-head">
         <div>
           <p class="nn-pair-eyebrow" id="nn-pair-eyebrow"></p>
           <h2 id="nn-pair-title"></h2>
         </div>
-        <div class="nn-pair-badges" id="nn-pair-badges"></div>
+        <div class="nn-pane-actions">
+          <div class="nn-pair-badges" id="nn-pair-badges"></div>
+          <button type="button" class="nn-mini-btn" id="nn-collapse" data-i18n="collapseReplay">Collapse replay</button>
+        </div>
       </div>
 
       <div class="nn-toolbar">
@@ -231,6 +234,7 @@
             <span id="arena-clock" class="nn-clock">0:00 / 0:00</span>
             <a id="arena-download" class="nn-mini-btn" data-i18n="plutoDownload" download>Download replay</a>
             <button type="button" class="nn-mini-btn" id="arena-fs" data-i18n="fullscreen">Fullscreen</button>
+            <button type="button" class="nn-mini-btn" id="arena-collapse" data-i18n="collapseReplay">Collapse replay</button>
           </div>
         </div>
 
