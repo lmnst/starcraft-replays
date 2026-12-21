@@ -63,14 +63,15 @@ function render() {
   const wanted = new URLSearchParams(location.search).get('id');
   const retired = wanted && game.id !== wanted;
   const notice = retired ? tr('旧版链接对应的回放已撤下，当前显示第 01 场。', 'This replay has been retired. Showing match 01. ') : '';
-  $('intro').textContent = notice + tr('本次重赛 35 场，Pluto 获胜 21 场，另有 14 场因僵持中断，不计胜负。下方精选 9 场已决出胜负的对局。前两行同列的两场采用相同阵型和站位。', 'Pluto won 21 of 35 rematches. The other 14 ended in stalemates and were left unscored. These nine replays show completed fights. Matches in the same column of the first two rows share a starting formation and positions.');
+  $('intro').hidden = !retired;
+  $('intro').textContent = notice;
   $('foot').textContent = tr('选取此前未分胜负的开局重新对战。双方兵力相同，不采矿、不造兵。交战期间不设固定时限，长期僵持才中断。首次加载游戏数据约 90 MB。', 'Previously unresolved setups were played again from the start with equal forces, no mining or production, and no fixed time limit during combat. Prolonged stalemates were stopped. The first visit loads about 90 MB of game data.');
   $('matches').replaceChildren(...games.map((g,i) => {
     const link = document.createElement('a');
     link.href = matchURL(g);
     const meta = document.createElement('small');
     meta.textContent = number(i);
-    link.append(meta, tr(...captions[g.id].slice(0,2)));
+    link.append(meta, tr(...captions[g.id].slice(0,2)) + ' · ' + result(g));
     if (game === g) link.setAttribute('aria-current','true');
     return link;
   }));
