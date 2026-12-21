@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-nav-title="pluto">Pluto micro · Replay Archive</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../app.css">
+  <link rel="stylesheet" href="match.css">
+  <script src="../navigation.js" defer></script>
+  <script src="match.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <a class="brand" href="../" data-nav>REPLAY ARCHIVE<span>STARCRAFT / BROOD WAR</span></a>
+    <nav>
+      <a href="../" data-nav="library">Match library</a>
+      <a href="../replay-room.html" data-nav="room">Replay room</a>
+      <a href="../llm-vs-code/" data-nav="llm">LLM commander</a>
+      <a href="../human-commander/" data-nav="human">Human commander</a>
+      <a href="../model-commander/" data-nav="model">Model commander</a>
+      <a href="../neural-network/" data-nav="neural">Neural network</a>
+      <a href="../micro-viz/" data-nav="microviz">Micro viz</a>
+      <a href="./" data-nav="pluto" aria-current="page">Pluto micro</a>
+      <button id="language" type="button" lang="zh-CN">中文</button>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="eyebrow">2026.12 &nbsp; / &nbsp; MICRO &nbsp; 02 &nbsp; / &nbsp; BROOD WAR 1.16.1</div>
+    <h1 id="heading">Micro battles against Pluto v2.0</h1>
+    <p id="intro"></p>
+    <div id="matches" aria-label="Replays"></div>
+    <div class="content">
+      <section id="stage">
+        <div class="toolbar">
+          <span id="status" role="status"></span>
+          <button type="button" id="retry" hidden>Retry</button>
+          <button type="button" id="full">Fullscreen</button>
+        </div>
+        <div id="player"></div>
+        <div class="controls">
+          <button id="play" disabled>Play</button>
+          <input type="range" id="seek" min="0" value="0" disabled>
+          <span id="clock"></span>
+          <button id="camera" aria-pressed="true">Follow</button>
+        </div>
+      </section>
+      <aside>
+        <div class="eyebrow" id="code"></div>
+        <h2 id="title"></h2>
+        <p id="description"></p>
+        <div class="board">
+          <table>
+            <thead><tr><th id="units"></th><th id="z"></th><th id="d"></th></tr></thead>
+            <tbody>
+              <tr><th id="model"></th><td id="z0"></td><td id="d0"></td></tr>
+              <tr><th>Pluto v2.0</th><td id="z1"></td><td id="d1"></td></tr>
+            </tbody>
+          </table>
+          <div id="verdict"></div>
+        </div>
+        <div id="chapters"></div>
+        <p id="note"></p>
+        <a id="download" download></a>
+      </aside>
+    </div>
+    <p id="foot"></p>
+  </main>
+</body>
+</html>
