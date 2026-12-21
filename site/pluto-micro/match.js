@@ -6,35 +6,35 @@ let lang = document.documentElement.lang.startsWith('zh') ? 'zh' : 'en';
 const tr = (zh, en) => lang === 'zh' ? zh : en;
 
 const captions = {
-  rl: ['旧版 RL 对射', 'Previous RL', '同一开局，旧版先失一兵', 'First loss in the old RL duel',
-    '双方各有 3 名龙骑士。第 180 帧，我方剩 2 名，Pluto 仍有 3 名。可与第 02 场的同一开局对照。旧版包含规则回退。',
-    'Each side starts with three Dragoons. At frame 180 the earlier RL build has two left, Pluto three. Compare the identical setup in 02. The RL build includes fallback rules.'],
-  duel: ['V3 对射', 'V3 duel', '3 对 3 的最后一击', 'Last shot in the 3v3',
-    '第 360 帧双方仍各有 3 名龙骑士。接下来 107 帧内有 5 名龙骑士阵亡，V3 最后保住了 1 名。两场对射只展示具体打法。',
-    'Both armies still have three Dragoons at frame 360. Five fall in the next 107 frames. V3 keeps one alive. These two examples illustrate individual fights.'],
-  mixed: ['混编 A', 'Mixed A', '同样剩 8 个兵，谁还在输出？', 'Eight units each. How many Dragoons?',
-    '第 360 帧，V3 和 Pluto 的生命与护盾总和分别是 937 和 934，但龙骑士数量是 4 对 6。到第 960 帧，V3 只剩 1 名狂热者。',
-    'At frame 360 the armies have 937 and 934 combined HP and shields, but four versus six Dragoons. By frame 960 only one V3 Zealot remains.'],
-  reverse: ['混编 B', 'Mixed B', '换边后，V3 保留了更多龙骑士', 'More V3 Dragoons survive the side swap',
-    '与第 03 场交换初始位置。第 360 帧双方的狂热者都已阵亡，V3 还保有 6 名龙骑士。到时限仍是 3 对 2，记为超时。',
-    'Starting sides are swapped from 03. All Zealots are gone by frame 360, with six V3 Dragoons still alive. At the limit V3 leads 3 to 2, recorded as a timeout.'],
-  line: ['交错阵型', 'Mixed line', '近战和远程排在同一条线上', 'Zealots and Dragoons in one line',
-    '双方各有 4 名狂热者和 6 名龙骑士。第 180 帧，V3 已损失 1 名龙骑士。交战结束时，Pluto 的 6 名龙骑士全部存活。',
-    'Each side fields four Zealots and six Dragoons. V3 loses a Dragoon before frame 180. All six Pluto Dragoons survive the engagement.'],
-  ramp: ['坡道战', 'Ramp', 'Destination 坡道上的混编战', 'Fighting on the Destination ramp',
-    '把同样的兵种组合放到真实地图的坡道上。第 360 帧，V3 和 Pluto 各剩 3 名狂热者，龙骑士数量已是 3 对 6。',
-    'The same unit mix now fights on a real map. At frame 360 both sides have three Zealots left, but V3 has three Dragoons to Pluto’s six.'],
-  dragoon: ['6 对 6 龙骑士', '6v6 Dragoons', '龙骑士从 3 对 3 扩大到 6 对 6', 'Six Dragoons on each side',
-    '对照第 02 场。第 360 帧，双方还剩 5 名和 6 名龙骑士。到第 712 帧，V3 已全灭，Pluto 还剩 4 名。',
-    'Compare with 02. V3 has five Dragoons to Pluto’s six at frame 360. At frame 712 Pluto has four left and V3 has none.'],
-  zealot: ['5 对 5 狂热者', '5v5 Zealots', '狂热者近距离交战', 'Zealots at close range',
-    '双方各有 5 名狂热者。第 360 帧，V3 已经损失 1 名。到时间上限时，V3 剩 1 名，Pluto 的 5 名狂热者全部存活。',
-    'Five Zealots start on each side. V3 has lost one at frame 360. At the time limit one V3 Zealot and all five Pluto Zealots survive.'],
-  choke: ['狭窄路口', 'Choke point', 'Destination 狭窄路口的混编战', 'A narrow passage on Destination',
-    '与第 06 场使用相同兵力。第 360 帧双方仍然满员。到第 960 帧，V3 只剩 2 名龙骑士，Pluto 仍有 6 名。',
-    'The armies match those in 06. No units have fallen at frame 360. At frame 960 V3 has two Dragoons left and Pluto still has six.']
+  'rl-3v3': ['旧版 · 龙骑士 3 对 3', 'RL · 3v3 Dragoons', '从一打二追到单挑', 'Down to a duel',
+    '第 351 帧，旧版只剩 1 名龙骑士，对面还有 2 名。第 498 帧，双方各剩 1 名，Pluto 在 32 帧后拿下最后一击。',
+    'RL has one Dragoon against two at frame 351. The fight becomes a duel at frame 498. Pluto lands the final shot 32 frames later.'],
+  'rl-6v6': ['旧版 · 龙骑士 6 对 6', 'RL · 6v6 Dragoons', '率先击杀，却没能保住优势', 'An early lead slips away',
+    '第 658 帧，旧版率先击杀 1 名龙骑士。第 855 帧，场上兵力变为 2 对 4。Pluto 的这 4 名龙骑士一直存活到最后。',
+    'RL scores the first kill at frame 658. By frame 855, it is down to two Dragoons against four. All four of Pluto’s survivors make it to the end.'],
+  'rl-mix': ['旧版 · 混编', 'RL · Mixed', '最先阵亡的是两名龙骑士', 'Two Dragoons fall first',
+    '双方各有 4 名狂热者和 6 名龙骑士。旧版在第 686、706 帧接连损失两名龙骑士。到第 1016 帧，剩下的两名龙骑士要面对 Pluto 的 7 个单位。',
+    'Each army starts with four Zealots and six Dragoons. RL loses Dragoons at frames 686 and 706. At frame 1016 its last two Dragoons face seven units.'],
+  'v3-3v3': ['V3 · 龙骑士 3 对 3', 'V3 · 3v3 Dragoons', '率先击杀，随后连失两兵', 'The lead changes in 41 frames',
+    '第 215 帧，V3 率先击杀一名龙骑士，取得 3 对 2 的优势。但在接下来的 41 帧里，V3 连续损失两名龙骑士，局面变为 1 对 2。',
+    'V3 gets the first kill at frame 215, taking a three-to-two lead. It loses two Dragoons over the next 41 frames, leaving one against two.'],
+  'v3-6v6': ['V3 · 龙骑士 6 对 6', 'V3 · 6v6 Dragoons', '第一轮交换后，兵力差距拉开', 'An uneven opening exchange',
+    '第 269 帧到第 359 帧，V3 连续损失 3 名龙骑士。到第 386 帧，Pluto 才损失第一名龙骑士。此时场上是 3 对 5。',
+    'V3 loses three Dragoons between frames 269 and 359. Pluto loses its first at frame 386, leaving V3 with three against five.'],
+  'v3-mix': ['V3 · 混编', 'V3 · Mixed', '龙骑士先于狂热者全灭', 'V3 loses its ranged units first',
+    '第 328 帧，V3 还剩 4 名龙骑士。到第 565 帧，V3 的 3 名狂热者仍在场，龙骑士却已全部阵亡。Pluto 还保有 5 名龙骑士。',
+    'V3 has four Dragoons left at frame 328. By frame 565 it has lost them all while three of its Zealots are still alive. Pluto retains five Dragoons.'],
+  'v3-zealots': ['V3 · 狂热者 5 对 5', 'V3 · 5v5 Zealots', '长时间追击后的近战', 'A long chase before the first kill',
+    '直到第 917 帧，场上才出现第一名阵亡的狂热者。V3 剩下的最后一名狂热者在第 1686 帧击杀一名对手，45 帧后阵亡。',
+    'The first Zealot falls at frame 917. The last V3 Zealot scores a kill at frame 1686 and falls 45 frames later.'],
+  'v3-close': ['V3 · 近距离 5 对 5', 'V3 · Close 5v5', '缩短狂热者的起始间距', 'Zealots start closer together',
+    '与第 07 场兵力相同，双方起始位置更近。第 566 帧，V3 已经只剩两名狂热者。第 951 帧，局面变成 1 对 5。',
+    'Both sides have five Zealots as in 07, but start closer together. V3 is down to two at frame 566. By frame 951 it has one against five.'],
+  'v3-line': ['V3 · 交错阵型', 'V3 · Mixed line', '狂热者全员在场，龙骑士已全灭', 'Four Zealots left, no Dragoons',
+    '双方的狂热者和龙骑士交错站位。第 314 帧，V3 率先击杀一名狂热者。第 570 帧，V3 的 4 名狂热者全部存活，6 名龙骑士却已全部阵亡。',
+    'Zealots and Dragoons alternate in the starting line. V3 kills a Zealot at frame 314. By frame 570 all four V3 Zealots are alive but all six Dragoons have fallen.']
 };
-const model = g => g.id === 'rl' ? 'RL 607' : 'V3';
+const model = g => g.model;
 const number = i => String(i + 1).padStart(2, '0');
 function matchURL(g) {
   const url = new URL(location.href);
@@ -45,7 +45,7 @@ function result(g) {
   const [,a,b,c,d] = g.counts.at(-1);
   if (a + b === 0) return tr('负', 'Loss');
   if (c + d === 0) return tr('胜', 'Win');
-  return tr('超时', 'Timeout');
+  return tr('未决', 'Undecided');
 }
 
 function renderStatus() {
@@ -60,13 +60,16 @@ function renderStatus() {
 }
 function render() {
   $('heading').textContent = tr('原版 Pluto 微操对照', 'Micro battles against Pluto v2.0');
-  $('intro').textContent = tr('12 月第二次汇报精选 9 场。双方兵力相同，直接交战，不采矿、不造兵。胜负均从我方视角记录。', 'December report 02. Nine selected battles with equal armies, no mining or production. Results are from our perspective.');
-  $('foot').textContent = tr('红色为我方，蓝色为 Pluto。第 01 场为旧版自博弈模型，第 02–09 场为先模仿 Pluto 再强化学习的 V3。回放沿用原始 .rep 文件，首次加载游戏数据约 90 MB。', 'We play red, Pluto blue. 01 uses the earlier self-play build. 02–09 use V3 trained by imitation and reinforcement learning. Original .rep files. First visit loads about 90 MB of game data.');
+  const wanted = new URLSearchParams(location.search).get('id');
+  const retired = wanted && game.id !== wanted;
+  const notice = retired ? tr('旧版链接对应的回放已撤下，当前显示第 01 场。', 'This replay has been retired. Showing match 01. ') : '';
+  $('intro').textContent = notice + tr('本次重赛 35 场，Pluto 获胜 21 场，另有 14 场因僵持中断，不计胜负。下方精选 9 场已决出胜负的对局。前两行同列的两场采用相同阵型和站位。', 'Pluto won 21 of 35 rematches. The other 14 ended in stalemates and were left unscored. These nine replays show completed fights. Matches in the same column of the first two rows share a starting formation and positions.');
+  $('foot').textContent = tr('选取此前未分胜负的开局重新对战。双方兵力相同，不采矿、不造兵。交战期间不设固定时限，长期僵持才中断。首次加载游戏数据约 90 MB。', 'Previously unresolved setups were played again from the start with equal forces, no mining or production, and no fixed time limit during combat. Prolonged stalemates were stopped. The first visit loads about 90 MB of game data.');
   $('matches').replaceChildren(...games.map((g,i) => {
     const link = document.createElement('a');
     link.href = matchURL(g);
     const meta = document.createElement('small');
-    meta.textContent = number(i) + ' / ' + result(g);
+    meta.textContent = number(i);
     link.append(meta, tr(...captions[g.id].slice(0,2)));
     if (game === g) link.setAttribute('aria-current','true');
     return link;
@@ -79,11 +82,17 @@ function render() {
   $('z').textContent = tr('狂热者','Zealots');
   $('d').textContent = tr('龙骑士','Dragoons');
   $('model').textContent = model(game);
-  $('verdict').textContent = tr('第 '+game.lock+' 帧判定 · ','Frame '+game.lock+' · ') + result(game);
-  $('note').textContent = tr('按生命值大于零统计存活单位，一方全灭即判胜负。到第 960 帧仍有双方单位存活，记为超时。可点击帧号暂停复盘。', 'Units with positive HP count as alive. Elimination decides the winner. If both sides survive to frame 960 the result is a timeout. Select a frame to review it.');
-  $('chapters').replaceChildren(...[0,180,360,game.lock].map(f => {
+  $('model').dataset.color = game.side ? 'blue' : 'red';
+  $('opponent').dataset.color = game.side ? 'red' : 'blue';
+  $('verdict').textContent = tr('第 ' + game.lock + ' 帧 · ', 'Frame ' + game.lock + ' · ') + model(game) + ' ' + result(game);
+  $('note').textContent = tr('点击帧号暂停复盘。兵力按回放逐帧统计，一方全灭时停止播放。', 'Select a frame to pause there. Counts follow the replay until one army is eliminated.');
+  const i = games.indexOf(game);
+  const other = [3,4,5,0,1,2,7,6,5][i];
+  $('compare').href = matchURL(games[other]);
+  $('compare').textContent = tr('对照第 ' + number(other) + ' 场 · ', 'Compare ' + number(other) + ' · ') + tr(...captions[games[other].id].slice(0,2)) + ' →';
+  $('chapters').replaceChildren(...[0,...game.marks,game.lock].map(f => {
     const b = document.createElement('button');
-    b.textContent = f === 0 ? tr('开局','Start') : tr(f+' 帧','F'+f);
+    b.textContent = f === 0 ? tr('开局','Start') : f === game.lock ? tr('终局','End') : tr(f+' 帧','F'+f);
     b.disabled = !viewer;
     b.onclick = () => jump(f);
     return b;
@@ -94,7 +103,7 @@ function render() {
   $('full').textContent = document.fullscreenElement ? tr('退出全屏','Exit') : tr('全屏','Fullscreen');
   $('retry').textContent = tr('重试','Retry');
   $('seek').setAttribute('aria-label', tr('回放进度','Replay position'));
-  $('play').textContent = tr('播放','Play');
+  $('play').textContent = state === 'end' ? tr('重播','Replay') : viewer && !viewer._replay_get_value(1) ? tr('暂停','Pause') : tr('播放','Play');
   renderStatus();
 }
 function update(f) {
@@ -200,4 +209,4 @@ window.addEventListener('message', e => {
   if (e.data.state === 'error') fail(e.data.message);
   if (e.data.state === 'download' && !viewer) $('status').textContent = tr('加载游戏数据 ','Loading game data ') + Math.round(e.data.percent) + '%';
 });
-fetch('matches.json',{cache:'no-cache'}).then(r => r.json()).then(data => { games = data; load(); }).catch(fail);
+fetch('matches.json?v=a068b0495a7d',{cache:'no-cache'}).then(r => r.json()).then(data => { games = data; load(); }).catch(fail);
