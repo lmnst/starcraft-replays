@@ -6,6 +6,9 @@ let lang = document.documentElement.lang.startsWith('zh') ? 'zh' : 'en';
 const tr = (zh, en) => lang === 'zh' ? zh : en;
 
 const captions = {
+  'duel': ['V3 · 龙骑士 3 对 3（原始测试）', 'V3 · 3v3 Dragoons (original test)', 'V3 赢下最后的单挑', 'V3 wins the final duel',
+    '这是 V3 在原始 24 场测试中的胜局。第 360 帧双方各有 3 名龙骑士，随后打成一对一。第 467 帧，V3 击败 Pluto 最后一名龙骑士。',
+    'This win comes from the original 24-game V3 test. Each side still has three Dragoons at frame 360. The fight comes down to a duel, and V3 eliminates the final Pluto Dragoon at frame 467.'],
   'rl-3v3': ['旧版 · 龙骑士 3 对 3', 'RL · 3v3 Dragoons', '从一打二追到单挑', 'Down to a duel',
     '第 351 帧，旧版只剩 1 名龙骑士，对面还有 2 名。第 498 帧，双方各剩 1 名，Pluto 在 32 帧后拿下最后一击。',
     'RL has one Dragoon against two at frame 351. The fight becomes a duel at frame 498. Pluto lands the final shot 32 frames later.'],
@@ -65,10 +68,11 @@ function render() {
   const notice = retired ? tr('旧版链接对应的回放已撤下，当前显示第 01 场。', 'This replay has been retired. Showing match 01. ') : '';
   $('intro').hidden = !retired;
   $('intro').textContent = notice;
-  $('foot').textContent = tr('选取此前未分胜负的开局重新对战。双方兵力相同，不采矿、不造兵。交战期间不设固定时限，长期僵持才中断。首次加载游戏数据约 90 MB。', 'Previously unresolved setups were played again from the start with equal forces, no mining or production, and no fixed time limit during combat. Prolonged stalemates were stopped. The first visit loads about 90 MB of game data.');
+  $('foot').textContent = tr('第 01 至 09 场为不限时重赛，第 10 场为原始测试中的胜局。双方兵力相同，不采矿、不造兵。首次加载游戏数据约 90 MB。', 'Matches 01–09 are rematches without a fixed time limit. Match 10 is a win from the original test. Both sides start with equal forces and there is no mining or production. The first visit loads about 90 MB of game data.');
   $('matches').replaceChildren(...games.map((g,i) => {
     const link = document.createElement('a');
     link.href = matchURL(g);
+    if (g.id === 'duel') link.dataset.win = '';
     const meta = document.createElement('small');
     meta.textContent = number(i);
     link.append(meta, tr(...captions[g.id].slice(0,2)) + ' · ' + result(g));
@@ -88,7 +92,7 @@ function render() {
   $('verdict').textContent = tr('第 ' + game.lock + ' 帧 · ', 'Frame ' + game.lock + ' · ') + model(game) + ' ' + result(game);
   $('note').textContent = tr('点击帧号暂停复盘。兵力按回放逐帧统计，一方全灭时停止播放。', 'Select a frame to pause there. Counts follow the replay until one army is eliminated.');
   const i = games.indexOf(game);
-  const other = [3,4,5,0,1,2,7,6,5][i];
+  const other = [3,4,5,0,1,2,7,6,5,3][i];
   $('compare').href = matchURL(games[other]);
   $('compare').textContent = tr('对照第 ' + number(other) + ' 场 · ', 'Compare ' + number(other) + ' · ') + tr(...captions[games[other].id].slice(0,2)) + ' →';
   $('chapters').replaceChildren(...[0,...game.marks,game.lock].map(f => {
