@@ -23,7 +23,16 @@ const captions = {
     'Each side fields four Zealots and six Dragoons. V3 loses a Dragoon before frame 180. All six Pluto Dragoons survive the engagement.'],
   ramp: ['坡道战', 'Ramp', 'Destination 坡道上的混编战', 'Fighting on the Destination ramp',
     '把同样的兵种组合放到真实地图的坡道上。第 360 帧，V3 和 Pluto 各剩 3 名狂热者，龙骑士数量已是 3 对 6。',
-    'The same unit mix now fights on a real map. At frame 360 both sides have three Zealots left, but V3 has three Dragoons to Pluto’s six.']
+    'The same unit mix now fights on a real map. At frame 360 both sides have three Zealots left, but V3 has three Dragoons to Pluto’s six.'],
+  dragoon: ['6 对 6 龙骑士', '6v6 Dragoons', '龙骑士从 3 对 3 扩大到 6 对 6', 'Six Dragoons on each side',
+    '对照第 02 场。第 360 帧，双方还剩 5 名和 6 名龙骑士。到第 712 帧，V3 已全灭，Pluto 还剩 4 名。',
+    'Compare with 02. V3 has five Dragoons to Pluto’s six at frame 360. At frame 712 Pluto has four left and V3 has none.'],
+  zealot: ['5 对 5 狂热者', '5v5 Zealots', '狂热者近距离交战', 'Zealots at close range',
+    '双方各有 5 名狂热者。第 360 帧，V3 已经损失 1 名。到时间上限时，V3 剩 1 名，Pluto 的 5 名狂热者全部存活。',
+    'Five Zealots start on each side. V3 has lost one at frame 360. At the time limit one V3 Zealot and all five Pluto Zealots survive.'],
+  choke: ['狭窄路口', 'Choke point', 'Destination 狭窄路口的混编战', 'A narrow passage on Destination',
+    '与第 06 场使用相同兵力。第 360 帧双方仍然满员。到第 960 帧，V3 只剩 2 名龙骑士，Pluto 仍有 6 名。',
+    'The armies match those in 06. No units have fallen at frame 360. At frame 960 V3 has two Dragoons left and Pluto still has six.']
 };
 const model = g => g.id === 'rl' ? 'RL 607' : 'V3';
 const number = i => String(i + 1).padStart(2, '0');
@@ -51,8 +60,8 @@ function renderStatus() {
 }
 function render() {
   $('heading').textContent = tr('原版 Pluto 微操对照', 'Micro battles against Pluto v2.0');
-  $('intro').textContent = tr('12 月第二次汇报精选 6 场。双方兵力相同，直接交战，不采矿、不造兵。胜负均从我方视角记录。', 'December report 02. Six selected battles with equal armies, no mining or production. Results are from our perspective.');
-  $('foot').textContent = tr('红色为我方，蓝色为 Pluto。第 01 场为旧版自博弈模型，第 02–06 场为先模仿 Pluto 再强化学习的 V3。回放沿用原始 .rep 文件，首次加载游戏数据约 90 MB。', 'We play red, Pluto blue. 01 uses the earlier self-play build. 02–06 use V3 trained by imitation and reinforcement learning. Original .rep files. First visit loads about 90 MB of game data.');
+  $('intro').textContent = tr('12 月第二次汇报精选 9 场。双方兵力相同，直接交战，不采矿、不造兵。胜负均从我方视角记录。', 'December report 02. Nine selected battles with equal armies, no mining or production. Results are from our perspective.');
+  $('foot').textContent = tr('红色为我方，蓝色为 Pluto。第 01 场为旧版自博弈模型，第 02–09 场为先模仿 Pluto 再强化学习的 V3。回放沿用原始 .rep 文件，首次加载游戏数据约 90 MB。', 'We play red, Pluto blue. 01 uses the earlier self-play build. 02–09 use V3 trained by imitation and reinforcement learning. Original .rep files. First visit loads about 90 MB of game data.');
   $('matches').replaceChildren(...games.map((g,i) => {
     const link = document.createElement('a');
     link.href = matchURL(g);
