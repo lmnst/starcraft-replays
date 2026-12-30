@@ -15,7 +15,7 @@ const mapLabel = m => m==='HeartbreakRidge'?'Heartbreak Ridge':m;
 const cases = [
   {id:'locutus',block:'tb-031',frame:21952,actor:310,lo:21880,hi:22030,
    tag:['Locutus　补刀','Locutus · Last hit'],
-   question:['这只龙骑士为什么值得再打一发？','Why fire one more shot at this Dragoon?'],
+   question:['同一套 V5 权重，为什么会选中不同目标？','Same V5 weights, different targets?'],
    note:['旧规则把已到终点的炮弹又算了一次，退回原目标 #411。修正后，#310 转火击杀 #403。它的价值是 125 + 2 × 50 = 225。','The old rule counted a shot that had already arrived and fell back to #411. With the fix, #310 switched to #403 and killed it. Its value was 125 + 2 × 50 = 225.']},
   {id:'bananabrain',block:'tc-018',frame:14320,actor:294,lo:14260,hi:14400,
    tag:['BananaBrain　局部得失','BananaBrain · Trade'],
@@ -103,16 +103,26 @@ function showSummary(){
       return `<tr><td>${title(a)}</td>${[1,2].map(i=>`<td>${sum(blocks.filter(b=>b.round===i).map(b=>b.games[a]),'win')} / 60</td>`).join('')}<td>${w} / ${rows.length-w}</td><td class="${a==='V'?'good':''}">${rate(w,rows.length)}</td><td>${sum(rows,'battles')}</td><td class="${tone(net)}">${net>0?'+':''}${net.toFixed(1)}</td><td>${rows.filter(t=>t.changes>0).length} / 120</td></tr>`;
     }).join('')+'</tbody>');
   set('interpretation',L('弹体修正版比原版多赢 6 局，每局净交换提高 350.4 点。净交换差的 95% 配对置信区间为 [−38.0, +738.9]。去掉 Skynet 和 Locutus，两版都是 60 胜 36 负。两款 V5 都学过 Pluto，无法单独归因于模仿学习。','The projectile fix won six more games than stock, gaining 350.4 resources per game. The paired 95% interval for the trade difference was [−38.0, +738.9]. Without Skynet and Locutus both went 60–36. Both V5 variants learned from Pluto, so these results do not isolate imitation learning.'));
+  set('training-head',L('两版 V5 如何训练，实战时有何区别？','How the two V5 variants were trained and deployed'));
+  const train=L([
+    ['V5 模仿后强化','从 444 局 Pluto 对战中提取 7,729 次龙骑士选敌。网络根据距离、血盾和友军火力等信息预测优势方的目标，训练 10 轮。随后从 58 局历史规则对战中提取 104 个局部场景，加入 24 个人工场景反复对战，将后续敌我阵亡价值之差除以初始总兵力价值作为奖励，用 PPO 更新选敌策略。每个副本经历 44,800 个短回合、1,400 次强化学习更新。'],
+    ['V5 弹体修正版','直接复用模仿后强化得到的三个副本，未重新训练。同组两版使用同一份权重。普通 V5 统计指向该目标的所有可见友方龙骑士弹体。修正版只计入剩余计时大于 0 且尚未到达飞行终点的弹体。两版都计入同帧已分配的火力，再按网络评分选敌。']
+  ],[
+    ['V5 imitation + RL','The network learned from 7,729 target choices by the stronger side in 444 Pluto games over 10 epochs. Inputs include distance, health, shields and allied fire. PPO then optimized target selection across 104 scenarios drawn from 58 historical games and 24 synthetic scenarios using subsequent enemy losses minus allied losses, scaled by starting army value. Each replica ran 44,800 short episodes and 1,400 PPO updates.'],
+    ['V5 projectile fix','The fix reuses all three trained replicas without retraining. Each matched pair uses identical weights. Standard V5 counts all visible allied Dragoon projectiles aimed at a target. The fix counts only those with time left that have yet to reach their endpoint. Both include fire already assigned this frame and rank eligible targets using the network.']
+  ]);
+  html('training',train.map(([head,body])=>`<article><h3>${head}</h3><p>${body}</p></article>`).join(''));
+  set('training-note',L('三次训练分别使用不同的随机种子，每个副本在每版各测 40 局。全部 360 局只用于评测。生产、调兵和走位均由 N2937 控制。','Three independent training seeds, 40 games per replica per variant. All 360 matches were evaluation only. N2937 handles production, deployment and movement.'));
   const terms=L([
     '单位价值按矿物 + 2 × 瓦斯计算，合体单位按组成成本折算。交战净交换为敌军阵亡价值减我军阵亡价值。按局加总时只计无静态防御参与的部队交战，工人及建筑另计。64 局没有符合条件的交战，记零。',
     '地图为 Benzene、Destination、Heartbreak Ridge。每版每轮对 10 个对手各打 6 局。全部 360 局自然结束。技术异常按原条件补跑，出生位不符的启动不计胜负。Stardust 与 tscmoo 使用本地候选版。',
-    '修正版与普通 V5 使用同一套 Pluto 模仿后强化的权重。弹体必须仍有剩余计时且未到飞行终点才算在途，选敌时还计入同帧已分配的火力。预计每发对龙骑士扣 18 点、对狂热者扣 8 点，仅用于选敌，不代替伤害结算。',
+    '预计每发对龙骑士扣 18 点、对狂热者扣 8 点，仅用于选敌，不代替伤害结算。',
     '对修正版的 3,726 个决策点固定输入和评分，旧规则会在 58 局的 291 个时刻选出不同目标。其中 192 次实际发令，99 次维持当前目标。同帧重算只描述选择，不预测后续战果。改令指实战中改变 C++ 原定目标，和新旧规则差异是不同的统计。',
     '两轮的原始 .rep 已清理，本页使用保存的指令、单位时间轴和交战记录。龙骑士选敌按当时可见信息重算，复盘图可显示双方。43 条常规攻击指令无法确定目标，未画出目标连线。所有模型改令都能定位目标。'
   ],[
     'Unit value is minerals + 2 × gas, with merged units valued by inputs. Subtract our lost army value from theirs. Game totals count direct army fights without static defenses. Workers and structures are separate. All 64 games with no such fights count as zero.',
     'Each round pairs six games per bot and variant across Benzene, Destination and Heartbreak Ridge. All 360 games ended naturally. Failed attempts were retried under the original assignment. Reversed spawns did not count. Stardust and tscmoo are local candidate builds.',
-    'Both learned V5 variants use the same Pluto imitation and reinforcement learning weights. A shot counts as incoming only before its endpoint with a positive timer. The estimate also includes fire assigned earlier that frame. The 18 points per Dragoon target and 8 per Zealot target are planning estimates, not recorded damage.',
+    'The 18 points per Dragoon target and 8 per Zealot target are planning estimates, not recorded damage.',
     'Recomputing the old rule on 3,726 fixed-version decisions, with identical inputs and scores, changes 291 picks across 58 games. The fixed version sent 192 orders and kept 99 targets at these points. This does not simulate an alternate outcome. An actual targeting change is a departure from the C++ order, a separate count.',
     'The original .rep files were pruned. This view reconstructs recorded commands, positions and engagements for both sides. Targeting is evaluated only on what was visible at the time. Targets could not be resolved for 43 ordinary attacks. All model changes have known targets.'
   ]);

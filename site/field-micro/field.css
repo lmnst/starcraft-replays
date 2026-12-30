@@ -99,3 +99,9 @@ footer a{flex:none}
 header nav{gap:4px}header nav a,header nav button{padding:5px 7px}
 footer{flex-wrap:wrap}#play{min-width:70px}}
 @media(max-height:480px){#stage.expanded .control,#stage:fullscreen .control{padding-block:4px}#stage.expanded #views,#stage:fullscreen #views{position:absolute;top:37px;right:4px}#stage.expanded #views label,#stage:fullscreen #views label{display:none}}
+#results #training-head{margin-top:24px}
+#training{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#training article{padding:14px 16px;background:var(--panel);border-radius:6px;border:1px solid var(--line)}
+#training h3{font-size:15px;font-weight:620;color:var(--accent)}
+#training article p{margin:7px 0 0;color:var(--text)}
+@media(max-width:740px){#training{grid-template-columns:1fr;gap:10px}}
