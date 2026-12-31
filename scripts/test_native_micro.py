@@ -130,6 +130,7 @@ class NativeMicroTests(unittest.TestCase):
         self.assertEqual(rows[100, 7], (attack, 114))  # replay frames 99..114
         self.assertEqual(rows[100, 8], (concurrent, 199))
         self.assertEqual(windows([attack, repeat], 110)[100, 7], (attack, 109))
+        self.assertEqual(windows([attack, repeat], 200, {(116, 7)})[116, 7], (repeat, 199))
         with self.assertRaisesRegex(ValueError, "empty command window"):
             windows([attack, dict(repeat, frame=100)], 200)
         with self.assertRaisesRegex(ValueError, "ambiguous actor identity"):
@@ -154,6 +155,47 @@ class NativeMicroTests(unittest.TestCase):
         self.assertEqual(windows["tc-058-V", 10767, 3548], 10870)
         self.assertEqual(windows["tc-018-V", 13199, 5551], 13301)  # actor dies
         self.assertEqual(windows["tb-031-V", 12111, 3533], 12126)  # same-target reissue
+
+    def test_all_v5_decisions(self):
+        # Columns are changed attack, same attack, hold agreeing with the
+        # C++ proposal, hold disagreeing with the C++ proposal.
+        expected = {
+            "tb-031-V": (31, 27, 20, 15),
+            "tc-058-V": (38, 50, 17, 10),
+            "tc-018-V": (19, 17, 13, 6),
+        }
+        overlaps = Counter()
+        for meta in self.games:
+            game = published(BASE / meta["data"])
+            if meta["arm"] == "A":
+                self.assertNotIn("extra", game)
+                self.assertNotIn("agree", meta)
+                continue
+            changes, extra = game["changes"], game["extra"]
+            self.assertTrue(all("hold" not in c and c["old"] for c in changes))
+            for c in extra:
+                self.assertEqual(set(c), {"frame", "until", "actor", "old", "new", "hold"})
+                self.assertIs(type(c["hold"]), bool)
+                if not c["hold"]:
+                    self.assertIsNone(c["old"])
+            counts = Counter((c["old"] is None, c["hold"]) for c in extra)
+            self.assertEqual((len(changes), counts[True, False], counts[True, True], counts[False, True]),
+                             expected[meta["id"]])
+            self.assertEqual(meta["agree"], counts[True, False] + counts[True, True])
+            self.assertEqual(meta["opportunities"], len(changes) + len(extra))
+            # Holds may refresh the display. They must not change the
+            # existing command's target, generate a shot or renew its expiry.
+            last = {}
+            for c in sorted(changes + extra, key=lambda c: c["frame"]):
+                uid = c["actor"]["uid"]
+                prev = last.get(uid)
+                if prev and c["frame"] <= prev["until"]:
+                    self.assertIs(c.get("hold"), True)
+                    self.assertEqual(prev["new"]["uid"], c["new"]["uid"])
+                    self.assertEqual(prev["until"], c["until"])
+                    overlaps["changed" if "hold" not in prev else "other"] += 1
+                last[uid] = c
+        self.assertEqual(overlaps, {"changed": 9, "other": 45})
 
     @staticmethod
     def archive_tiles(name):
@@ -206,19 +248,9 @@ class NativeMicroTests(unittest.TestCase):
             self.assertFalse(g["changes"])
         deaths = {(d["uid"], d["frame"]): d for d in g["deaths"]}
         seen = set()
-        roles, samples, last_order = {}, {}, {}
-        self.assertEqual(g["changes"], sorted(g["changes"], key=lambda c: (c["frame"], c["actor"]["uid"])))
+        roles, samples = {}, {}
         for c in g["changes"]:
-            f, until = c["frame"], c["until"]
-            self.assertIs(type(until), int)
-            self.assertTrue(0 <= f <= until < g["end"])
-            event = (f, c["actor"]["uid"])
-            self.assertNotIn(event, seen)
-            seen.add(event)
-            self.assertLess(last_order.get(event[1], -1), f)
-            last_order[event[1]] = until
-            self.assertEqual(c["actor"]["type"], 66)
-            self.assertNotEqual(c["old"]["uid"], c["new"]["uid"])
+            f = c["frame"]
             self.assertEqual(c["packet"], f + 3)
             if c["shot"] is not None:
                 self.assertTrue(f + 3 <= c["shot"] <= g["end"])
@@ -227,8 +259,22 @@ class NativeMicroTests(unittest.TestCase):
                 self.assertGreaterEqual(min(c["damage"], c["excess"]), 0)
             else:
                 self.assertEqual((c["damage"], c["excess"]), (0, 0))
+        for rows in (g["changes"], g.get("extra", [])):
+            self.assertEqual(rows, sorted(rows, key=lambda c: (c["frame"], c["actor"]["uid"])))
+        for c in g["changes"] + g.get("extra", []):
+            f, until = c["frame"], c["until"]
+            self.assertIs(type(until), int)
+            self.assertTrue(0 <= f <= until < g["end"])
+            event = (f, c["actor"]["uid"])
+            self.assertNotIn(event, seen)
+            seen.add(event)
+            self.assertEqual(c["actor"]["type"], 66)
+            if c["old"] is not None:
+                self.assertNotEqual(c["old"]["uid"], c["new"]["uid"])
             for k in ("actor", "old", "new"):
                 u = c[k]
+                if k == "old" and u is None:
+                    continue
                 role = (int(k != "actor"), u["type"], u["id"])
                 self.assertEqual(roles.setdefault(u["uid"], role), role)
                 pts = u["points"]

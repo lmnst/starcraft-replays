@@ -1,4 +1,4 @@
-:root{--ice:#9bccec;--peach:#f0af8e;--deep:#121a19;--shine:#d9eaad;--cyan:#22d3ee;--target:#ff647e}
+:root{--ice:#9bccec;--peach:#f0af8e;--deep:#121a19;--shine:#d9eaad;--cyan:#22d3ee;--target:#ff647e;--gold:#ffc857}
 [hidden]{display:none!important}
 main{padding:22px 3.4vw 30px;font-variant-numeric:tabular-nums}
 h1,h2,h3,p{margin:0}
@@ -55,12 +55,15 @@ progress{height:6px;accent-color:var(--accent);width:min(300px,80%);border:0}
 #marks{position:absolute;left:8px;right:8px;top:18px;height:5px;pointer-events:none}
 #marks i{position:absolute;width:3px;top:0;height:5px;background:var(--accent);border-radius:1px}
 #marks i.order{background:var(--cyan);width:2px;height:4px}
+#marks i.order.same{background:var(--gold);top:3px}
 .actions{justify-content:flex-start;flex-wrap:wrap;gap:6px}
 .actions button,.actions select{font-size:12.5px;white-space:nowrap;padding:6px 10px}
 #play{min-width:66px}#time{font:13px Consolas,monospace;color:#d8e1db;margin:0 5px}
 #vision{margin-left:auto}
 #legend,#notes,#independent,#story{font-size:13px;color:var(--muted);line-height:1.6}
 #legend{margin-top:7px;color:var(--ice)}
+#legend[data-choice=same]{color:var(--gold)}
+#legend[data-choice=different]{color:#83e6f1}
 aside{display:flex;flex-direction:column}
 aside>section,.context{padding:14px 16px}
 aside>section{border-top:1px solid var(--line)}
@@ -108,11 +111,13 @@ aside>section{border-top:1px solid var(--line)}
 .micro-key>span{gap:6px;white-space:nowrap}
 .micro-key i{display:inline-block;font:600 14px Consolas,monospace;color:var(--target)}
 .micro-key .shooter{width:14px;height:14px;border:2px solid var(--cyan);border-radius:50%;background:#22d3ee20}
+.micro-key .shooter.same{border-color:var(--gold);background:#ffc85720}
 .micro-key .arrow{position:relative;background:currentColor;width:21px;height:2px;margin-right:2px}
 .micro-key .arrow::after{content:"";position:absolute;top:-4px;right:-2px;border:solid transparent;border-width:5px 0 5px 8px;border-left-color:currentColor}
 .micro-card .micro-key{flex:1;justify-content:space-between;margin-top:10px;gap:6px}
 #micro-bar{background:#102022;justify-content:space-between;padding:7px 12px;gap:7px;flex-wrap:wrap;border-top:1px solid var(--line)}
 #micro-bar b{color:var(--cyan);font:600 15px Consolas,monospace}
+#micro-bar #same-count{color:var(--gold)}
 #micro-bar #target-count{color:var(--target)}
 .order-nav{gap:6px;margin-left:auto}
 .order-nav button{font-size:12px;padding:4px 8px;min-height:28px;background:transparent}
@@ -179,10 +184,15 @@ aside>section{border-top:1px solid var(--line)}
   #switcher a{font-size:12px;padding:5px 6px}
   #micro-bar{padding:7px 8px}
   #micro-bar .micro-key{font-size:12px;gap:10px}
+  #micro-bar .micro-key>span{gap:4px}
+  #micro-bar .shooter{width:12px;height:12px}
   #micro-bar .focus-key{display:none}
   .order-nav button{padding:4px 6px}
 }
 @container (max-width: 394px){
+  #micro-bar .micro-key{width:100%;justify-content:space-between;gap:4px;font-size:11px}
+  #micro-bar .micro-key>span{gap:3px}
+  #micro-bar .arrow{width:14px}
   #switcher{width:100%;justify-content:space-between}
   #switcher a{padding:5px 3px;font-size:clamp(10px,3.4cqw,12px)}
   #teams{order:0;flex:auto;justify-content:flex-start}

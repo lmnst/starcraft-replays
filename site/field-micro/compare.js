@@ -1,4 +1,4 @@
-import { NativePlayer } from './native.js?orders=3';
+import { NativePlayer } from './native.js?decisions=4';
 const $=id=>document.getElementById(id);
 const set=(id,s)=>{const node=$(id);if(node.textContent!==String(s))node.textContent=s};
 const zh=()=>document.documentElement.lang==='zh-CN';
@@ -42,8 +42,9 @@ function headings(){
     headline:['V5 实战对比','V5 match comparison'], 'count-label':['3 个对手 · 6 场完整对局','3 opponents · 6 full matches'],
     globalVision:['全局视野','Full map'],ownVision:['我方视野','Our vision'],retry:['重新加载','Retry'],follow:['跟随战斗','Follow fights'],
     'vision-end':['我方已退出对局。切换至全局视野可查看终局。','Our player has left the game. Select Full map to see the final position.'],
-    prevOrder:['上一次改令','Prev order'],nextOrder:['下一次改令','Next order'],
-    shooters:['龙骑士','V5 Dragoons'],targets:['攻击目标','Targets'],'focus-key':['集火数','Focus fire'],
+    prevOrder:['上一次选敌','Prev pick'],nextOrder:['下一次选敌','Next pick'],
+    'same-label':['与原版一致','Same pick'],'different-label':['与原版不同','Different pick'],
+    targets:['攻击目标','Targets'],'focus-key':['集火数','Focus fire'],
     'l-head':['实时战损','Live army losses'],'cum-label':['累计净交换','Net so far'],
     'jump-label':['关键时刻','Key moments'],restart:['从头播放','Play from start'],
     share:['复制当前时刻链接','Copy timestamp link'],download:['下载 .rep','Download .rep'],
@@ -69,34 +70,48 @@ function panels(){
   set('versus',policy(meta.arm)+' vs '+meta.opponent);
   set('result',L('重跑','Rerun · ')+result(meta));
   $('result').className=meta.win?'positive':'negative';
+  const different=v5.opportunities-v5.agree,held=different-v5.changes;
   set('story',highlight
-    ?L(`与「N2937 + V5」同一场回放。青圈标出 V5 改选目标的龙骑士，红箭头指向所选敌军。全局共改令 ${meta.changes} 次。`,`Same match as N2937 + V5. Cyan rings mark Dragoons retargeted by V5. Red arrows point to their targets. ${meta.changes} changes in total.`)
+    ?L(`本局 V5 参与选敌 ${v5.opportunities} 次，${v5.agree} 次与原版在同一时刻建议的目标一致。其余 ${different} 次中，${v5.changes} 次发出新指令，${held} 次龙骑士已经在攻击 V5 选中的目标。`,`Of ${v5.opportunities} V5 decisions, ${v5.agree} matched the C++ proposal at that moment. Of the ${different} different picks, ${v5.changes} issued new orders and ${held} kept attacking the current target.`)
     :meta.arm==='A'
     ?L('原版 C++ 规则决定龙骑士的攻击目标。切到 V5，观察相同开局下双方如何集火。','C++ rules choose each Dragoon’s target. Switch to V5 to compare focus fire from the same starting setup.')
-    :L(`V5 只调整龙骑士的攻击目标，本局共改令 ${meta.changes} 次。走位和调兵仍由原版负责。`,`V5 changed ${meta.changes} Dragoon target orders in this match. Movement and deployment stayed with N2937.`));
+    :L(`本局 V5 参与了 ${meta.opportunities} 次龙骑士选敌。切到「V5 微操高亮」，可以对比 V5 与原版的选择。走位和调兵仍由原版负责。`,`V5 made ${meta.opportunities} Dragoon targeting decisions. Use V5 highlights to compare them with C++ proposals. Movement and deployment stayed with N2937.`));
   $('download').href=base+meta.rep;
   $('download').download=meta.rep;
   set('pair-heading',meta.opponent+L(' · 回放对照',' · Replay comparison'));
   set('conditions',mapTitle(meta.map)+' · '+L('相同出生点和种子','Same spawns and seed')+' '+meta.seed);
   $('pair-summary').innerHTML=pair.map(r=>{
-    const values=[[L('时长','Duration'),time(r.end)],[L('交战次数','Fights'),r.battles],[L('V5 改令','V5 changes'),r.arm==='A'?'—':r.changes],[L('净交换','Net'),sign(r.net),tone(r.net)]];
+    const values=[[L('时长','Duration'),time(r.end)],[L('交战次数','Fights'),r.battles],[L('V5 选敌','V5 picks'),r.arm==='A'?'—':r.opportunities],[L('净交换','Net'),sign(r.net),tone(r.net)]];
     return link(r,'sum-card',`<div class="bar"><b>${policy(r.arm)}</b><b class="${r.win?'positive':'negative'}">${result(r)}</b></div>
     <div class="sum-grid">${values.map(([k,v,c])=>`<div><small>${k}</small><strong class="${c||''}">${v}</strong></div>`).join('')}</div>`);
   }).join('')+link(v5,'sum-card micro-card',`
     <div class="bar"><b>${title}</b><small>${L('同一场 V5 回放','Same V5 match')}</small></div>
     <div class="micro-key">
-      <span><i class="shooter" aria-hidden="true"></i>${L('龙骑士','Dragoon')}</span>
-      <span><i class="arrow" aria-hidden="true"></i>${L('攻击目标','Target')}</span>
-      <span><i aria-hidden="true">×N</i>${L('集火数','Focus fire')}</span>
+      <span><i class="shooter same" aria-hidden="true"></i>${L('与原版一致','Same pick')} <b>${v5.agree}</b></span>
+      <span><i class="shooter" aria-hidden="true"></i>${L('与原版不同','Different pick')} <b>${different}</b></span>
     </div>`,true);
   set('independent',L('净交换 = 敌方战损 − 我方战损。阵亡单位按矿物 + 2 × 瓦斯计价。','Net = enemy losses − our losses. Each fallen combat unit counts as minerals + 2 × gas.'));
 }
 
-// Open on a simultaneous retarget where at least two shots connected.
-// A "change" itself is an accepted targeting command, not a guaranteed hit.
+// All inferences, including an explicit choice to continue the current attack.
+// Keep the original override list intact for links using the old order index.
+function decisions(data){
+  const rows=[...data.changes,...(data.extra||[])].map(o=>({
+    ...o,kept:o.old==null||o.old.uid===o.new.uid
+  })).sort((a,b)=>a.frame-b.frame||a.actor.uid-b.actor.uid);
+  const last=new Map();
+  for(const row of rows){
+    const older=last.get(row.actor.uid);
+    if(older)older.until=Math.min(older.until,row.frame-1);
+    last.set(row.actor.uid,row);
+  }
+  return rows;
+}
+// Start with both colors on the same target so the comparison is visible.
 function featuredOrder(){
-  const hits=game.changes.filter(o=>o.hit!=null);
-  return hits.find((o,i)=>hits[i+1]?.frame===o.frame) || hits[0] || game.changes[0];
+  const rows=game.decisions;
+  const mixed=rows.find(o=>o.hit!=null && rows.some(s=>s.kept&&s.frame===o.frame&&s.new.uid===o.new.uid));
+  return mixed?rows.find(o=>o.frame===mixed.frame):rows[0];
 }
 const inWindow=(o,f)=>o?.actor && o.frame<=f && f<=(o.until??o.frame+48);
 const activeAt=(o,f)=>inWindow(o,f)&&(vision!=='self'||o.frame===f);
@@ -122,8 +137,8 @@ function makeChapters(){
   }
   chapters=choices.sort((a,b)=>a.at-b.at);
   $('chapters').innerHTML=chapters.map((c,i)=>`<button data-chapter="${i}" ${ready?'':'disabled'}><small>${time(c.at)}</small><span>${c.label}</span><b aria-hidden="true">${c.order?'◎':'▶'}</b></button>`).join('');
-  const orders=highlight?game.changes:[];
-  $('marks').innerHTML=[...fights.map(f=>[f.start,'']),...orders.map(o=>[o.frame,'order'])].map(([at,k])=>`<i class="${k}" style="left:${(100*at/game.end).toFixed(3)}%"></i>`).join('');
+  const orders=highlight?game.decisions:[];
+  $('marks').innerHTML=[...fights.map(f=>[f.start,'']),...orders.map(o=>[o.frame,o.kept?'order same':'order'])].map(([at,k])=>`<i class="${k}" style="left:${(100*at/game.end).toFixed(3)}%"></i>`).join('');
 }
 function teamLabel(id,color,name){
   const team=$(id);
@@ -146,7 +161,7 @@ function updateOptions(){
   $('follow').disabled=!ready||self;
   $('follow').title=self?L('切回全局视野可开启战斗跟随','Switch to full map to follow fights'):'';
   set('camera-help',self&&highlight
-    ? L('我方视野下，仅在改令当帧标出目标。切换到全局视野可连续跟踪。','Our vision marks targets only on the decision frame. Use Full map for continuous tracking.')
+    ? L('我方视野下，仅在选敌当帧标出目标。切换到全局视野可连续跟踪。','Our vision marks targets only on the decision frame. Use Full map for continuous tracking.')
     :self
     ? L('我方视野已开启战争迷雾。可拖动主画面或左下角小地图，战损统计来自整局回放。','Fog of war is on. Drag the view or minimap. Losses use full replay data.')
     : L('拖动画面平移，点击或拖动左下角小地图定位，滚轮或双指缩放。','Drag to pan. Click or drag the lower-left minimap to move. Scroll or pinch to zoom.'));
@@ -163,7 +178,6 @@ function controls(){
   $('share').disabled=!ready;
   updateOptions();
 }
-// C++ only proposed the original target. The accepted command went to the new target.
 function target(u){
   const names={61:['黑暗圣堂武士','Dark Templar'],64:['探机','Probe'],65:['狂热者','Zealot'],66:['龙骑士','Dragoon'],67:['高阶圣堂武士','High Templar'],68:['执政官','Archon'],83:['金甲虫','Reaver'],162:['光子炮','Photon Cannon']};
   const unit=names[u.type]?L(...names[u.type]):L('单位','Unit');
@@ -173,14 +187,20 @@ function showOrder(frame){
   if(!game||!highlight)return;
   const event=state.activeOrder;
   const active=!state.seeking && activeAt(event,frame);
-  set('active-count',active?state.activeCount:0);
+  set('same-count',active?state.keptCount:0);
+  set('different-count',active?state.activeCount-state.keptCount:0);
   set('target-count',active?state.targetCount:0);
   if(!active){
-    set('legend',L('当前帧无高亮。点击「上一次改令」或「下一次改令」定位。','No highlights on this frame. Jump to the previous or next order.'));
+    delete $('legend').dataset.choice;
+    set('legend',L('当前帧无高亮。点击「上一次选敌」或「下一次选敌」定位。','No highlights on this frame. Jump to the previous or next pick.'));
     return;
   }
-  set('legend',L('改令 ','Order ')+(game.changes.indexOf(event)+1)+' / '+game.changes.length+' · F'+event.frame+' · '+L('龙骑士','Dragoon')+' #'+event.actor.id+'　'+
-    L('原建议','Proposed')+' '+target(event.old)+' → V5 '+target(event.new)+'　'+L('（改令时生命 + 护盾）','(HP + shields at decision)'));
+  $('legend').dataset.choice=event.kept?'same':'different';
+  const pick=event.kept?L('原版与 V5 均选','C++ and V5 chose')+' '+target(event.new):
+    L('原版建议','C++ proposed')+' '+target(event.old)+' → V5 '+target(event.new);
+  const command=event.hold?L('继续攻击，未另发指令','Continued attack, no new order'):L('已发出攻击指令','Attack order issued');
+  set('legend',L('选敌 ','Pick ')+state.orderNumber+' / '+game.decisions.length+' · F'+event.frame+' · '+L('龙骑士','Dragoon')+' #'+event.actor.id+'　'+
+    pick+L('（选敌时生命 + 护盾）',' (HP + shields at selection)')+' · '+command);
 }
 let ledgerKey='';
 function updateFrame(s){
@@ -262,7 +282,7 @@ async function openMatch(){
   controls();
   try{
     if(!records){
-      const index=await getJSON(base+'index.json?orders=3');
+      const index=await getJSON(base+'index.json?decisions=4');
       if(token!==serial)return;
       records=index.games;
     }
@@ -273,14 +293,14 @@ async function openMatch(){
         const old=q.get('match');
         const named=records.find(r=>r.arm==='V' && r.opponent.toLowerCase()===q.get('case'));
         const candidate=old?row(old):named;
-        for(const k of ['frame','actor','order','targets'])q.delete(k);
+        for(const k of ['frame','actor','order','pick','targets'])q.delete(k);
         if(candidate)q.set('game',candidate.id);
       }
       q.delete('match');q.delete('case');url.hash='';
       history.replaceState(null,'',url);
     }
     meta=row(q.get('game')) || row('tb-031-V');
-    highlight=meta.arm==='V' && meta.changes>0 && (q.get('targets')==='1'||q.has('order'));
+    highlight=meta.arm==='V' && meta.opportunities>0 && (q.get('targets')==='1'||q.has('order')||q.has('pick'));
     if(highlight&&vision==='all')view='follow';
     panels();
     $('seek').max=meta.end;
@@ -288,16 +308,20 @@ async function openMatch(){
     const data=await getJSON(base+meta.data+'?v='+meta.data_sha256.slice(0,12));
     if(token!==serial)return;
     if(data.id!==meta.id||data.end!==meta.end||data.changes.length!==meta.changes)throw Error('Replay / timeline mismatch');
-    game={...meta,...data};
+    const rows=decisions(data);
+    if(meta.arm==='V'&&(rows.length!==meta.opportunities||rows.filter(o=>o.kept).length!==meta.agree))throw Error('Incomplete targeting log');
+    game={...meta,...data,decisions:rows};
     makeChapters();
     const main=chapters.find(c=>c.item.fight===game.focus.fight && c.at===Math.max(0,game.focus.start-64,game.focus.frame-100))||chapters[0];
     const custom=q.has('frame')&&/^\d+$/.test(q.get('frame'));
     const featured=highlight?featuredOrder():null;
     const frame=custom?Math.min(+q.get('frame'),game.end):(featured?.frame??main.at);
-    const specified=game.changes[Number(q.get('order'))-1];
-    const changed=highlight&&(activeAt(specified,frame)?specified:
-      game.changes.find(c=>c.frame===frame)||game.changes.find(c=>activeAt(c,frame)));
-    focus=changed||(custom?game.fights.find(f=>f.start<=frame&&frame<=f.end):main.item)||null;
+    const legacy=game.changes[Number(q.get('order'))-1];
+    const specified=rows[Number(q.get('pick'))-1]||(!custom?featured:
+      legacy&&rows.find(o=>o.actor.uid===legacy.actor.uid&&activeAt(o,frame)));
+    const selected=highlight&&(activeAt(specified,frame)?specified:
+      rows.find(c=>c.frame===frame)||rows.find(c=>activeAt(c,frame)));
+    focus=selected||(custom?game.fights.find(f=>f.start<=frame&&frame<=f.end):main.item)||null;
     player=new NativePlayer($('host'),{
       onFrame:s=>{if(token===serial)updateFrame(s)},
       onStatus:m=>{
@@ -330,7 +354,8 @@ function switchV5(micro,fromCard){
   if(featured)view=vision==='all'?'follow':'free';
   if(!micro)view='free';
   const url=new URL(href(meta.id,micro,frame));
-  if(micro&&!featured&&activeAt(focus,frame))url.searchParams.set('order',game.changes.indexOf(focus)+1);
+  const selected=featured||focus;
+  if(micro&&activeAt(selected,frame))url.searchParams.set('pick',game.decisions.indexOf(selected)+1);
   history.pushState({},'',url);
   panels();
   makeChapters();
@@ -368,7 +393,7 @@ $('seek').onchange=()=>{
   scrubbing=false;
   const at=+$('seek').value;
   // Scrubbing within a shared attack should keep the selected Dragoon.
-  if(!inWindow(focus,at))focus=(highlight&&game.changes.find(o=>o.frame===at))||null;
+  if(!inWindow(focus,at))focus=(highlight&&game.decisions.find(o=>o.frame===at))||null;
   updateOptions();
   player.seek(at,state.playing);
 };
@@ -389,7 +414,7 @@ $('ownVision').onclick=()=>setVision('self');
 $('follow').onclick=()=>{view=view==='follow'?'free':'follow';updateOptions()};
 function stepOrder(step){
   if(!ready||!highlight)return;
-  const rows=game.changes,frame=state.frame;
+  const rows=game.decisions,frame=state.frame;
   const same=state.activeOrder?.frame===frame;
   const c=same?rows[(state.orderNumber-1+step+rows.length)%rows.length]:
     step>0?rows.find(o=>o.frame>frame)||rows[0]:rows.findLast(o=>o.frame<frame)||rows.at(-1);
@@ -405,7 +430,7 @@ $('chapters').onclick=e=>{
 };
 $('share').onclick=async()=>{
   const u=new URL(href(meta.id,highlight,state.frame));
-  if(highlight&&state.orderNumber)u.searchParams.set('order',state.orderNumber);
+  if(highlight&&state.orderNumber)u.searchParams.set('pick',state.orderNumber);
   try{
     await navigator.clipboard.writeText(u.href);
     set('share',L('链接已复制','Copied'));

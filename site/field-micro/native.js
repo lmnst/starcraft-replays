@@ -3,10 +3,11 @@
 const clamp = (x,lo,hi) => Math.min(hi,Math.max(lo,x));
 const lerp = (a,b,t) => a+(b-a)*t;
 const speedOf = x => clamp(Number(x)||1,.25,64);
-const SHOT = '#22d3ee', TARGET = '#ff647e', INK = '#091112';
+const CHANGED = '#22d3ee', KEPT = '#ffc857', TARGET = '#ff647e', INK = '#091112';
 // New traces include the last valid frame of each order. Older bundles keep
 // only 48 frames of samples and have no explicit command-expiry field.
 const lastFrame = event => event.until ?? event.frame+48;
+const decisions = game => game.decisions ?? game.changes ?? [];
 
 function wake(w) {
   w.hold_viewer_main_loop_awake?.(1400);
@@ -40,8 +41,7 @@ function cameraAt(path,frame) {
   return {x:lerp(a[1],b[1],t),y:lerp(a[2],b[2],t)};
 }
 
-// Only interpolate between observations of the same unit during this one order.
-// A killed unit, a reused UID or a stale command cannot remain a live target.
+// Only interpolate observations of the same unit during this decision window.
 function position(unit,event,frame) {
   const start=event.frame;
   if (!unit || (unit.death!=null && frame>=unit.death)) return null;
@@ -63,14 +63,15 @@ function position(unit,event,frame) {
 function activeOrders(game,opts,frame) {
   if (!opts.orders && !opts.labels) return [];
   const active=[],seen=new Set();
-  const rows=game.changes||[];
+  const rows=decisions(game);
   for (let i=rows.length-1;i>=0;i--) {
     const event=rows[i];
     if (event.frame>frame) continue;
     // In our vision, only mark a confirmed target on the actual decision frame.
     if (opts.vision==='self' && event.frame<frame) break;
     if (seen.has(event.actor.uid)) continue;
-    // Even a command whose target has since died supersedes the older command.
+    // A newer decision supersedes the previous one even if it did not send a
+    // command. Mark it seen before testing expiry so stale choices never return.
     seen.add(event.actor.uid);
     // Expiry is per actor, so an earlier order can outlive a later one.
     if (frame>lastFrame(event)) continue;
@@ -86,7 +87,7 @@ function activeOrders(game,opts,frame) {
 
 function followTarget(game,opts,frame,orders,screen) {
   if (orders.length) {
-    // Keep simultaneous retargets together on narrow displays. If they span
+    // Keep simultaneous choices together on narrow displays. If they span
     // separate fights, keep the selected Dragoon and its target in view.
     if (orders.length>1) {
       const units=orders.flatMap(o=>[o.a,o.b]);
@@ -99,7 +100,9 @@ function followTarget(game,opts,frame,orders,screen) {
     return {x:(a.x+b.x)/2,y:(a.y+b.y)/2};
   }
   const q=opts.focus;
-  if (q?.actor && q.new && opts.vision!=='self' && frame>=q.frame-36 && frame<=lastFrame(q)) {
+  // Once a highlighted choice expires or is superseded, release its camera too.
+  if (q?.actor && q.new && opts.vision!=='self' && frame>=q.frame-36 && frame<=lastFrame(q)
+      && (frame<q.frame || (!opts.orders && !opts.labels))) {
     return {x:(q.actor.x+q.new.x)/2,y:(q.actor.y+q.new.y)/2};
   }
   if (q && frame>=(q.start??q.frame-64) && frame<=(q.end??q.frame+64)) {
@@ -177,7 +180,7 @@ export class NativePlayer {
     this.frame=0;
     this.end=game.end;
     this.activeOrder=this.ownColor=this.enemyColor=null;
-    this.activeCount=this.targetCount=0;
+    this.activeCount=this.keptCount=this.targetCount=0;
     this.speed=speedOf(options.speed);
     this.playing=!!options.playing;
     this.target=Math.max(0,Math.round(Number(options.frame)||0));
@@ -298,7 +301,7 @@ export class NativePlayer {
     this.playing=!!playing;
     this.target=clamp(Math.round(Number(frame)||0),0,this.end);
     this.activeOrder=null;
-    this.activeCount=this.targetCount=0;
+    this.activeCount=this.keptCount=this.targetCount=0;
     const w=this.w;
     if (!w) return;
     w._replay_set_value(1,1);
@@ -311,14 +314,14 @@ export class NativePlayer {
   }
   emit() {
     if (!this.w || this.stopped) return;
-    const {frame,end,playing,speed,activeOrder,activeCount,targetCount,ownColor,enemyColor}=this;
-    const orderNumber=activeOrder ? this.game.changes.indexOf(activeOrder)+1 : 0;
+    const {frame,end,playing,speed,activeOrder,activeCount,keptCount,targetCount,ownColor,enemyColor}=this;
+    const orderNumber=activeOrder ? decisions(this.game).indexOf(activeOrder)+1 : 0;
     // OpenBW clears the vision bit on the frame a player leaves the game.
     // Mask the viewer instead of revealing the whole map on that frame.
     const noVision=this.opts.vision==='self' && !this.w._player_get_value(this.mySlot,this.w.C_PLAYER_ACTIVE);
-    const state={frame,end,playing,seeking:this.target!=null,speed,activeOrder,orderNumber,activeCount,targetCount,ownColor,enemyColor,noVision};
+    const state={frame,end,playing,seeking:this.target!=null,speed,activeOrder,orderNumber,activeCount,keptCount,targetCount,ownColor,enemyColor,noVision};
     // A new selection may refer to another Dragoon on the same paused frame.
-    const key=[frame,end,playing,state.seeking,speed,orderNumber,activeCount,targetCount,ownColor,enemyColor,noVision].join('/');
+    const key=[frame,end,playing,state.seeking,speed,orderNumber,activeCount,keptCount,targetCount,ownColor,enemyColor,noVision].join('/');
     if (key===this.cachedKey) return;
     this.cachedKey=key;
     this.onFrame?.(state);
@@ -363,6 +366,7 @@ export class NativePlayer {
         this.activeOrder=orders[0]?.event||null;
         // Counts describe the replay frame even when the camera is panned away.
         this.activeCount=orders.length;
+        this.keptCount=orders.filter(o=>o.event.kept===true).length;
         this.targetCount=new Set(orders.map(o=>o.event.new.uid)).size;
         if (this.dirty || this.previousSize!==size)this.syncMinimap();
         if (this.snap || (this.opts.view==='follow' && this.opts.vision!=='self')) {
@@ -452,7 +456,7 @@ export class NativePlayer {
     // converge all arrows at the same projected position, matching by replay UID.
     const targets=new Map();
     const links=orders.map(({a,b,event},i)=>{
-      const from={...project(a),r:radius(event.actor),id:event.actor.id};
+      const from={...project(a),r:radius(event.actor),id:event.actor.id,ink:event.kept===true?KEPT:CHANGED};
       const uid=event.new.uid;
       if (!targets.has(uid)) {
         targets.set(uid,{...project(b),r:radius(event.new),id:event.new.id,count:0,main:i===0});
@@ -468,11 +472,11 @@ export class NativePlayer {
         if (!visible(from) && !visible(to)) continue;
         arrow(c,from,to,from.r,to.r,main);
       }
-      for (const {from,main} of links) if (visible(from)) ring(c,from,from.r,SHOT,main);
+      for (const {from,main} of links) if (visible(from)) ring(c,from,from.r,from.ink,main);
       for (const to of targets.values()) if (visible(to)) ring(c,to,to.r,TARGET,to.main||to.count>1);
       if (this.opts.labels) {
         const shooter=links[0].from;
-        if (visible(shooter)) label(c,shooter,'V5 #'+shooter.id,SHOT,bounds,taken,links);
+        if (visible(shooter)) label(c,shooter,'V5 #'+shooter.id,shooter.ink,bounds,taken,links);
         for (const to of targets.values()) {
           if (!visible(to) || (!to.main && to.count===1)) continue;
           const text=to.count>1 ? '#'+to.id+'  ×'+to.count : (this.opts.zh?'目标 #':'Target #')+to.id;
@@ -500,7 +504,7 @@ export class NativePlayer {
     for(const slot of w.players)w._fog_of_war_player_set_value(slot, !self||slot===this.mySlot?1:0);
     this.clear();
     this.activeOrder=null;
-    this.activeCount=this.targetCount=0;
+    this.activeCount=this.keptCount=this.targetCount=0;
     w._ui_force_static_redraw?.();
     this.invalidate();
   }
@@ -617,7 +621,7 @@ export class NativePlayer {
     this.resolveLoad?.(false);
     this.resolveLoad=null;
     this.activeOrder=this.ownColor=this.enemyColor=null;
-    this.activeCount=this.targetCount=0;
+    this.activeCount=this.keptCount=this.targetCount=0;
     this.iframe?.remove();
     this.canvas?.remove();
     this.w=this.iframe=this.canvas=this.ctx=this.game=this.opts=null;

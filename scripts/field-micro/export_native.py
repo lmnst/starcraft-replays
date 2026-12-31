@@ -8,10 +8,12 @@ The old 360-game catalog is never changed. --audit-previous tests the converter
 without writing anything or requiring the old (pruned) replay bytes.
 All exported times are native replay frames (logged BWAPI F maps to F-1).
 All coordinates are absolute map pixels. Side 0 in deaths denotes our model.
-The top-level side is its actual replay slot. old is the C++ target proposal,
-new is the observed replacement. No alternate outcome is simulated.
-frame..until is the inclusive lifetime of the controller's accepted command,
-not a claim of continuous firing. packet is the later replay action. Points
+The top-level side is its actual replay slot. new is the final V5 selection.
+old is the C++ target proposal, null when the two selections agree. changes
+contains only actual overrides. extra contains all other V5 decisions. A
+hold continues the existing attack without issuing a fresh command.
+frame..until covers the decision through the last inclusive frame of its
+command. A later hold may overlap it. packet is the later replay action. Points
 are real samples and may bracket until to permit interpolation without prediction.
 """
 
@@ -136,9 +138,8 @@ def assignment(root, key, previous):
     return r, src, rep
 
 
-def verify_commands(src, orders):
+def verify_commands(src, orders, ids):
     """Cross-check the entire accepted stream for every highlighted actor."""
-    ids = {o["id"] for o in orders if o["source"] == "network"}
     requests, results = {}, {}
     for line in io.BytesIO(src.get("model-engine-trace.jsonl")):
         if b'"command_' not in line:
@@ -166,7 +167,7 @@ def verify_commands(src, orders):
     check(sorted(accepted) == sorted(recorded), "accepted command stream differs from orders")
 
 
-def command_windows(orders, end):
+def command_windows(orders, end, requested=()):
     """A new accepted command supersedes the previous one, even on the same target."""
     next_frame, ids, uids, windows = {}, {}, {}, {}
     # Order by the original engine sequence within a live BWAPI frame.
@@ -174,8 +175,8 @@ def command_windows(orders, end):
         ident, uid, live = o["id"], o["uid"], o["frame"]
         check(ids.setdefault(ident, uid) == uid and uids.setdefault(uid, ident) == ident,
               "ambiguous actor identity")
-        if o["source"] == "network":
-            key = (live, ident)
+        key = (live, ident)
+        if o["source"] == "network" or key in requested:
             # The successor's replay frame is live-1. Exclude that frame, and
             # refuse to display a full frame for an already superseded order.
             stop = min(next_frame.get(uid, end), end)
@@ -185,27 +186,42 @@ def command_windows(orders, end):
     return windows
 
 
-def read_changes(src, expected, previous):
+def read_inferences(src, game, previous):
     raw = src.get("views.raw")
-    decisions = [json.loads(s) for s in io.BytesIO(src.get("decisions.jsonl")) if b'"changed":1' in s]
-    check(len(decisions) == expected, "change count")
+    rows = src.get("decisions.jsonl")
+    if game["arm"] != "V":
+        check(b'"changed":1' not in rows, "unexpected intervention")
+        return [], []
+    decisions = [json.loads(s) for s in io.BytesIO(rows) if b'"inferred":1' in s]
+    check(len(decisions) == game["opportunities"] and
+          sum(d["changed"] for d in decisions) == game["changed"], "inference count")
     if not decisions:
-        return []
+        return [], []
     audit = {int(row["row"]): row for row in csv.DictReader(
-        io.StringIO(src.get("target_audit.csv").decode("utf-8-sig"))) if row["changed"] == "1"}
+        io.StringIO(src.get("target_audit.csv").decode("utf-8-sig"))) if row["inferred"] == "1"}
     observations = {e["row"]: e for e in src.records("evidence")
                     if e["row"] in audit and e["raw"] == e["live"] - 1}
     stream = list(src.records("orders"))
     # The pruned historical set lacks engine traces and is only used for a dry run.
     if not previous:
-        verify_commands(src, stream)
-    orders = command_windows(stream, src.proof["end"])
-    check(len(orders) == len(observations) == len(audit) == expected, "change evidence")
-    changes = []
+        verify_commands(src, stream, {d["actor"] for d in decisions})
+    # A hold points to the existing, already accepted order. The decision
+    # does not extend its lifetime or supersede it with a synthetic attack.
+    requested = {(d["last"] if d["action"] == "keep" else d["frame"], d["actor"]) for d in decisions}
+    orders = command_windows(stream, src.proof["end"], requested)
+    check(set(orders) == requested and len(observations) == len(audit) == len(decisions),
+          "inference evidence")
+    changes, extra = [], []
     for d in decisions:
         i, f = d["row"], d["frame"]
-        a, obs = audit[i], observations[i]
-        check(d["changed"] and d["accepted"] and d["type"] == 66 and d["rule"] != d["chosen"]
+        a, obs = audit.pop(i), observations.pop(i)
+        hold = d["action"] == "keep"
+        agree = d["rule"] == d["chosen"]
+        check(d["type"] == 66 and d["suggested"] == d["chosen"] == int(a["chosen"])
+              and d["why"] == a["why"] == ("agree" if agree else "replace")
+              and d["action"] == a["action"] and d["action"] in ("keep", "accepted")
+              and d["sent"] == d["accepted"] == int(a["sent"]) == (not hold)
+              and d["changed"] == int(a["changed"]) == (not agree and not hold)
               and d["actor"] == int(a["actor"]) and f == int(a["frame"]) == obs["live"]
               and a["actor_exact"] == a["all_matches"] == "True", "decision evidence")
         u = struct.unpack_from("<12i", raw, 816 * i)
@@ -218,26 +234,41 @@ def read_changes(src, expected, previous):
             check(t[0] == id_ and len(matches) == 1, "target identity")
             return dict(id=t[0], uid=matches[0][0], type=t[1], x=d["x"] + t[3], y=d["y"] + t[4],
                         hp=t[5], shield=t[6])
-        old, new = target(d["rule"]), target(d["chosen"])
-        order, until = orders.pop((f, d["actor"]))
+        old, new = None if agree else target(d["rule"]), target(d["chosen"])
+        issued = d["last"] if hold else f
+        order, until = orders[issued, d["actor"]]
         check(order["target"] == new["id"] and order["type"] == 1 and order["uid"] == actor["uid"]
-              and new["uid"] == int(a["actual"]) and old["uid"] != new["uid"], "accepted attack")
+              and new["uid"] == int(a["actual"]) and (agree or old["uid"] != new["uid"])
+              and until >= f - 1, "accepted attack")
+        if hold:
+            check(issued + 3 <= f and d["holding"] and d["current"] == d["chosen"]
+                  and obs["order"] == 10 and obs["self"][7] == new["uid"], "existing attack target")
+        else:
+            check(order["source"] == ("cpp" if agree else "network"), "issued order source")
+        if not d["changed"]:
+            extra.append(dict(frame=f - 1, until=until, actor=actor, old=old, new=new, hold=hold,
+                              _issued=issued - 1))
+            continue
         shot, hit = (int(a[k]) if int(a[k]) >= 0 else None for k in ("shot", "hit"))
         changes.append(dict(frame=f - 1, until=until, actor=actor, old=old, new=new, packet=None, shot=shot,
                             hit=hit, damage=float(a["damage"]), excess=float(a["excess"])))
-    return sorted(changes, key=lambda c: (c["frame"], c["actor"]["uid"]))
+    def by_frame(c):
+        return c["frame"], c["actor"]["uid"]
+    check(len({by_frame(c) for c in changes + extra}) == len(decisions), "repeated decision")
+    return sorted(changes, key=by_frame), sorted(extra, key=by_frame)
 
 
-def track(src, changes, casualties, tiles):
-    """Keep only the factual unit observations near a target override."""
+def track(src, decisions, casualties, tiles):
+    """Keep only the factual unit observations near a targeting decision."""
     frames, packets, hits, shots = defaultdict(set), defaultdict(list), set(), set()
     samples, roles = defaultdict(dict), {}
     deaths = defaultdict(list)
     for d in casualties.values():
         deaths[d["uid"]].append(d["frame"])
-    for c in changes:
+    for c in decisions:
         first = c["frame"]
-        for key in ("actor", "old", "new"):
+        names = ("actor", "old", "new") if c["old"] else ("actor", "new")
+        for key in names:
             u = c[key]
             role = (src.proof["side"] if key == "actor" else 1 - src.proof["side"], u["type"])
             check(roles.setdefault(u["uid"], role) == role, "conflicting replay roles")
@@ -247,7 +278,7 @@ def track(src, changes, casualties, tiles):
         check(first <= c["until"] < src.proof["end"], "no observable command window")
         # Preserve the existing 48-frame clips and, for longer commands, keep
         # the first observation at/after until (timeline snapshots every 6 frames).
-        for key in ("actor", "old", "new"):
+        for key in names:
             u = c[key]
             last = first + 48 if key == "old" else max(first + 48, c["until"] + 5)
             for f in range(first, last + 1):
@@ -285,19 +316,25 @@ def track(src, changes, casualties, tiles):
     for row in csv.DictReader(io.StringIO(src.get("contacts.csv.gz").decode("utf-8-sig"))):
         hits.add((int(row["raw"]), int(row["source"]), int(row["target"]),
                   int(row["effective"]) / 256, int(row["excess"]) / 256))
-    for c in changes:
+    for c in decisions:
         f, actor, dest = c["frame"], c["actor"]["uid"], c["new"]["uid"]
-        packet = packets[f + 3, (actor & 2047) - 1]
-        if packet:
+        # For hold decisions, verify the packet of the *earlier* command.
+        packet_frame = c.pop("_issued", f) + 3
+        packet = packets[packet_frame, (actor & 2047) - 1]
+        if "hold" in c:
+            check(packet == [(dest, 1)], "unverified original attack packet")
+        elif packet:
             check(packet == [(dest, 1)], "different packet target")
             c["packet"] = f + 3
-        if c["shot"] is not None:
+        if c.get("shot") is not None:
             check((c["shot"], actor, dest) in shots and c["shot"] >= f + 3, "shot")
-        if c["hit"] is not None:
+        if c.get("hit") is not None:
             check(c["shot"] <= c["hit"] <= c["shot"] + 32 and
                   (c["hit"], actor, dest, c["damage"], c["excess"]) in hits, "hit")
         for name in ("actor", "old", "new"):
             u = c[name]
+            if u is None:
+                continue
             track_points = samples[u["uid"]]
             xy = (u["x"], u["y"])
             check(track_points.get(f, xy) == xy, "initial position disagrees with timeline")
@@ -392,10 +429,10 @@ def convert(root, key, previous):
     account = src.json("account")
     check(account["network"] == r["changed"] and not account["control"]["faults"] and
           (r["arm"] == "V" or not r["changed"]), "intervention log")
-    changes = read_changes(src, r["changed"], previous)
+    changes, extra = read_inferences(src, r, previous)
     fights, casualties = ledger(src)
     tiles = TILES[r["map"]]
-    track(src, changes, casualties, tiles)
+    track(src, changes + extra, casualties, tiles)
     if not previous:
         check(all(c["packet"] is not None for c in changes), "missing replay command packet")
     deaths = sorted(casualties.values(), key=lambda d: d["frame"])
@@ -407,13 +444,18 @@ def convert(root, key, previous):
     check(enemy - own == account["primary"] == r["primary"] and len(army) == account["army"],
           "scored army engagements")
     common = dict(id=key, end=src.proof["end"], side=src.proof["side"], tiles=tiles, focus=focus)
-    data = public(dict(**common, fights=list(fights.values()), deaths=deaths, changes=changes, camera=camera))
+    game = dict(**common, fights=list(fights.values()), deaths=deaths, changes=changes, camera=camera)
+    if r["arm"] == "V":
+        game["extra"] = extra
+    data = public(game)
     entry = dict(**common, **{k: r[k] for k in ("block", "arm", "opponent", "map", "seed",
                                                  "replica", "host", "spawn", "outcome")},
                  win=r["outcome"] == "win", own_loss=own, enemy_loss=enemy, net=enemy - own,
                  battles=len(army), changes=len(changes), opportunities=r["opportunities"],
                  rep=key + ".rep", data=key + ".json", sha256=src.proof["rep"],
                  bytes=src.seal["bytes"], data_sha256=sha(data))
+    if r["arm"] == "V":
+        entry["agree"] = sum(c["old"] is None for c in extra)
     print(key, r["outcome"], entry["end"], entry["net"], "fight", focus["fight"], "at", focus["frame"],
           "changes", len(changes), "packets", sum(bool(c["packet"]) for c in changes),
           "hits", sum(bool(c["hit"]) for c in changes))
