@@ -44,7 +44,7 @@ function headings(){
     'l-head':['实时战损','Live army losses'],'cum-label':['累计净交换','Net so far'],
     'jump-label':['关键时刻','Key moments'],restart:['从头播放','Play from start'],
     share:['复制当前时刻链接','Copy timestamp link'],download:['下载 .rep','Download .rep'],
-    'pair-link':['对照两局 ↓','Compare ↓'],top:['回到播放器 ↑','Back to player ↑'],
+    'pair-link':['对照两局 ↑','Compare ↑'],watch:['观看回放 ↓','Watch replay ↓'],
     notes:['这 6 场是按原实验条件重跑后筛选的对局，未计入原实验统计。','These six selected reruns are separate from the original experiment.'],
     legend:['蓝圈标出龙骑士，绿箭头指向 V5 选择的目标。点击「下一次改令」逐条查看。','Blue marks the Dragoon. Green points to the chosen target. Use Next order to inspect each change.']
   };
@@ -289,12 +289,19 @@ async function openMatch(){
   }
 }
 
+function jumpToSection(id){
+  const section=$(id);
+  section.focus({preventScroll:true});
+  section.scrollIntoView({block:'start'});
+}
 document.addEventListener('click',e=>{
-  const a=e.target.closest('a[data-game]');
+  const a=e.target.closest('a[data-game],#watch,#pair-link');
   if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   e.preventDefault();
+  // In-page navigation must not reload the current match or reset its camera.
+  if(!a.dataset.game)return jumpToSection(a.hash.slice(1));
   if(a.dataset.game!==meta?.id){history.pushState({},'',a.href);openMatch()}
-  if(a.classList.contains('sum-card'))$('fixtures').scrollIntoView({block:'start'});
+  if(a.classList.contains('sum-card'))jumpToSection('theater');
 });
 $('retry').onclick=openMatch;
 $('play').onclick=()=>player.play(!state.playing);
