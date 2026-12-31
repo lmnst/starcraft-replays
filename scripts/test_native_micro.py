@@ -14,7 +14,13 @@ ROOT = Path(__file__).resolve().parents[1]
 ROOM = ROOT / "site/field-micro"
 BASE = ROOM / "native-data"
 VALIDATOR = ROOT / "build" / ("validate-replay.exe" if os.name == "nt" else "validate-replay")
-BLOCKS = {"tb-031": "Locutus", "tc-058": "Skynet", "tc-018": "BananaBrain"}
+# Independently pin both arms of each unscored illustration.
+# Opponent, map, seed, host, spawn, replica, replay slot.
+BLOCKS = {
+    "tb-031": ("Locutus", "Benzene", 630025871, True, 0, 3, 1),
+    "tc-022": ("Steamhammer", "Benzene", 1010934642, False, 0, 2, 1),
+    "hs-003": ("BananaBrain", "Destination", 2070253105, True, 0, 1, 0),
+}
 ORDER = [block + "-" + arm for block in BLOCKS for arm in "AV"]
 COST = {61: 325, 65: 100, 66: 225, 67: 350, 68: 700, 83: 400}
 
@@ -39,14 +45,19 @@ class NativeMicroTests(unittest.TestCase):
         self.assertEqual(set(BASE.glob("*.json")), {BASE / (k + ".json") for k in ORDER + ["index"]})
         for g in self.games:
             key = g["id"]
-            b = self.archive[key[:-2]]
-            self.assertEqual((g["block"], g["arm"], g["opponent"]), (b["id"], key[-1], BLOCKS[b["id"]]))
-            for field in ("map", "seed", "host", "spawn", "opponent", "replica"):
-                self.assertEqual(g[field], b[field], (key, field))
-            self.assertIn(g["outcome"], ("win", "loss", "draw"))
+            self.assertEqual((g["block"], g["arm"]), (key[:-2], key[-1]))
+            fields = ("opponent", "map", "seed", "host", "spawn", "replica", "side")
+            self.assertEqual(tuple(g[k] for k in fields), BLOCKS[g["block"]], key)
+            if g["block"] in self.archive:
+                original = self.archive[g["block"]]
+                for field in fields[:-1]:
+                    self.assertEqual(g[field], original[field], (key, field))
+            # Hand-picked outcomes are for illustration only. The original
+            # experiment is checked separately, including every loss.
+            self.assertEqual(g["outcome"], "win" if g["arm"] == "V" else "loss")
             self.assertIs(g["win"], g["outcome"] == "win")
-            self.assertEqual(g["win"], b["games"][g["arm"]]["win"], key)
             if g["arm"] == "V":
+                self.assertGreater(g["agree"], 0, key)
                 self.assertGreater(g["changes"], 0, key)
             self.assertEqual(g["rep"], key + ".rep")
             self.assertEqual(g["data"], key + ".json")
@@ -79,11 +90,21 @@ class NativeMicroTests(unittest.TestCase):
 
     def test_opponent_leave_frames(self):
         departures = {g["id"]: g["opponent_left"] for g in self.games if "opponent_left" in g}
-        self.assertEqual(departures, {"tc-058-V": 19283, "tb-031-V": 16598})
+        self.assertEqual(departures, {"tb-031-V": 16598, "tc-022-V": 19380, "hs-003-V": 37442})
         for g in self.games:
             if g["id"] in departures:
                 self.assertTrue(g["win"])
-                self.assertTrue(0 <= g["end"] - g["opponent_left"] <= 24)
+                self.assertTrue(0 <= g["end"] - g["opponent_left"] <= 33)
+
+    def test_last_building_before_departure(self):
+        destroyed = [g for g in self.games if "last_building" in g]
+        self.assertEqual([g["opponent"] for g in destroyed], ["Steamhammer"])
+        m = destroyed[0]
+        self.assertTrue(m["win"])
+        self.assertLess(m["last_building"], m.get("opponent_left", m["end"] + 1))
+        losses = [x for x in published(BASE / m["data"])["deaths"]
+                  if x["side"] == 1 and x["category"] in ("building", "static")]
+        self.assertEqual(losses[-1]["frame"], m["last_building"])
 
     def test_native_bytes_and_header(self):
         for g in self.games:
@@ -149,19 +170,19 @@ class NativeMicroTests(unittest.TestCase):
         # from shots, which may land after the attacker has begun to move.
         expected = {
             "tb-031-V": {16: 17, 24: 4, 29: 1, 32: 4, 38: 1, 62: 1, 64: 2, 72: 1},
-            "tc-058-V": {16: 29, 24: 5, 68: 2, 104: 1, 133: 1},
-            "tc-018-V": {16: 13, 24: 3, 32: 1, 48: 1, 103: 1},
+            "tc-022-V": {5: 1, 16: 9, 24: 1},
+            "hs-003-V": {13: 2, 16: 39, 22: 1, 24: 4, 32: 2, 40: 1, 56: 1, 63: 1, 64: 1, 72: 1},
         }
         windows = {}
         for key, counts in expected.items():
             changes = published(BASE / (key + ".json"))["changes"]
             self.assertEqual(Counter(c["until"] - c["frame"] + 1 for c in changes), counts)
             windows.update({(key, c["frame"], c["actor"]["uid"]): c["until"] for c in changes})
-        self.assertEqual(len(windows), 88)
+        self.assertEqual(len(windows), 95)
         # Same start and new target, two actors, two different cutoffs.
-        self.assertEqual(windows["tc-058-V", 10767, 3546], 10899)
-        self.assertEqual(windows["tc-058-V", 10767, 3548], 10870)
-        self.assertEqual(windows["tc-018-V", 13199, 5551], 13301)  # actor dies
+        self.assertEqual(windows["tb-031-V", 10311, 3547], 10334)
+        self.assertEqual(windows["tb-031-V", 10311, 3555], 10326)
+        self.assertEqual(windows["hs-003-V", 22231, 11697], 22243)  # actor dies
         self.assertEqual(windows["tb-031-V", 12111, 3533], 12126)  # same-target reissue
 
     def test_all_v5_decisions(self):
@@ -169,8 +190,8 @@ class NativeMicroTests(unittest.TestCase):
         # C++ proposal, hold disagreeing with the C++ proposal.
         expected = {
             "tb-031-V": (31, 27, 20, 15),
-            "tc-058-V": (38, 50, 17, 10),
-            "tc-018-V": (19, 17, 13, 6),
+            "tc-022-V": (11, 2, 5, 6),
+            "hs-003-V": (53, 61, 80, 19),
         }
         overlaps = Counter()
         for meta in self.games:
@@ -203,7 +224,7 @@ class NativeMicroTests(unittest.TestCase):
                     self.assertEqual(prev["until"], c["until"])
                     overlaps["changed" if "hold" not in prev else "other"] += 1
                 last[uid] = c
-        self.assertEqual(overlaps, {"changed": 9, "other": 45})
+        self.assertEqual(overlaps, {"other": 70, "changed": 7})
 
     @staticmethod
     def archive_tiles(name):

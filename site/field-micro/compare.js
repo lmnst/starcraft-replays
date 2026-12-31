@@ -14,7 +14,8 @@ const mapTitle=m=>m==='HeartbreakRidge'?'Heartbreak Ridge':m;
 const policy=a=>a==='V'?'N2937 + V5':L('N2937 原版','Stock N2937');
 const result=m=>m.win?L('胜','Win'):L('负','Loss');
 const base='./native-data/';
-const blocks=['tb-031','tc-058','tc-018'];
+const previousPairs=new Map([['tc-058','Steamhammer'],['tc-018','BananaBrain']]);
+const replayURL=meta=>base+meta.rep+'?v='+meta.sha256.slice(0,12);
 let records,meta,game,player,ready=false,serial=0;
 let state={frame:0,end:1,playing:false,seeking:false},scrubbing=false;
 let view='free',vision=locVision(),highlight=false,focus=null,chapters=[],shareTimer;
@@ -39,7 +40,7 @@ function fullLabel(){
 }
 function headings(){
   const labels={
-    headline:['V5 实战对比','V5 match comparison'], 'count-label':['3 个对手 · 6 场完整对局','3 opponents · 6 full matches'],
+    headline:['V5 实战对比','V5 match comparison'], 'count-label':['3 个对手 · 6 场精选重跑对局','3 opponents · 6 selected reruns'],
     globalVision:['全局视野','Full map'],ownVision:['我方视野','Our vision'],retry:['重新加载','Retry'],follow:['跟随战斗','Follow fights'],
     'vision-end':['我方已退出对局。切换至全局视野可查看终局。','Our player has left the game. Select Full map to see the final position.'],
     prevOrder:['上一次选敌','Prev pick'],nextOrder:['下一次选敌','Next pick'],
@@ -49,7 +50,7 @@ function headings(){
     'jump-label':['关键时刻','Key moments'],restart:['从头播放','Play from start'],
     share:['复制当前时刻链接','Copy timestamp link'],download:['下载 .rep','Download .rep'],
     'pair-link':['对照两局 ↑','Compare ↑'],watch:['观看回放 ↓','Watch replay ↓'],
-    notes:['这 6 场是按原实验条件重跑后筛选的对局，未计入原实验统计。','These six selected reruns are separate from the original experiment.']
+    notes:['这 3 组特意选取了原版负、V5 胜的重跑对局，仅作演示，未计入原实验的 240 局。','These three rerun pairs were selected for a stock loss and a V5 win. They are separate from the 240 experimental games.']
   };
   Object.entries(labels).forEach(([id,s])=>set(id,L(...s)));
   fullLabel();
@@ -59,18 +60,18 @@ function headings(){
   $('seek').setAttribute('aria-label',L('回放进度','Replay position'));
 }
 function panels(){
-  $('fixtures').innerHTML=blocks.map((b,i)=>{
-    const r=row(b+'-'+meta.arm);
+  $('fixtures').innerHTML=records.filter(r=>r.arm===meta.arm).map((r,i)=>{
     return link(r,'fixture',`<em>${num(i+1)}</em><b>${r.opponent}</b><small>${mapTitle(r.map)}</small>`,highlight);
   }).join('');
   const pair=['A','V'].map(a=>row(meta.block+'-'+a));
   const v5=pair[1], title=L('V5 微操高亮','V5 highlights');
   set('map',mapTitle(meta.map)+'　·　'+time(meta.end));
   set('versus',policy(meta.arm)+' vs '+meta.opponent);
-  const left=meta.opponent_left!=null;
-  set('result',L('重跑','Rerun · ')+result(meta)+(left?L(' · 对手退出',' · Opponent left'):''));
+  const cleared=meta.last_building!=null;
+  const left=!cleared&&meta.opponent_left!=null;
+  set('result',L('重跑','Rerun · ')+result(meta)+(cleared?L(' · 敌方建筑全毁',' · All enemy buildings destroyed'):left?L(' · 对手退出',' · Opponent left'):''));
   const winner=meta.win?policy(meta.arm):meta.opponent;
-  set('finish',(left?meta.opponent+L(' 退出对局',' left the game'):L('对局结束','Game over'))+
+  set('finish',(cleared?meta.opponent+L(' 建筑全毁',' lost all buildings'):left?meta.opponent+L(' 退出对局',' left the game'):L('对局结束','Game over'))+
     ' · '+winner+L(' 获胜',' wins'));
   $('result').className=meta.win?'positive':'negative';
   const different=v5.opportunities-v5.agree,held=different-v5.changes;
@@ -79,10 +80,10 @@ function panels(){
     :meta.arm==='A'
     ?L('原版 C++ 规则决定龙骑士的攻击目标。切到 V5，观察相同开局下双方如何集火。','C++ rules choose each Dragoon’s target. Switch to V5 to compare focus fire from the same starting setup.')
     :L(`本局 V5 参与了 ${meta.opportunities} 次龙骑士选敌。切到「V5 微操高亮」，可以对比 V5 与原版的选择。走位和调兵仍由原版负责。`,`V5 made ${meta.opportunities} Dragoon targeting decisions. Use V5 highlights to compare them with C++ proposals. Movement and deployment stayed with N2937.`));
-  $('download').href=base+meta.rep;
+  $('download').href=replayURL(meta);
   $('download').download=meta.rep;
   set('pair-heading',meta.opponent+L(' · 回放对照',' · Replay comparison'));
-  set('conditions',mapTitle(meta.map)+' · '+L('相同出生点和种子','Same spawns and seed')+' '+meta.seed);
+  set('conditions',mapTitle(meta.map)+' · '+L('相同出生点 · 实验种子','Same spawns · Experiment seed')+' '+meta.seed);
   $('pair-summary').innerHTML=pair.map(r=>{
     const values=[[L('时长','Duration'),time(r.end)],[L('交战次数','Fights'),r.battles],[L('V5 选敌','V5 picks'),r.arm==='A'?'—':r.opportunities],[L('净交换','Net'),sign(r.net),tone(r.net)]];
     return link(r,'sum-card',`<div class="bar"><b>${policy(r.arm)}</b><b class="${r.win?'positive':'negative'}">${result(r)}</b></div>
@@ -113,8 +114,12 @@ function decisions(data){
 // Start with both colors on the same target so the comparison is visible.
 function featuredOrder(){
   const rows=game.decisions;
-  const mixed=rows.find(o=>o.hit!=null && rows.some(s=>s.kept&&s.frame===o.frame&&s.new.uid===o.new.uid));
-  return mixed?rows.find(o=>o.frame===mixed.frame):rows[0];
+  const shared=rows.find(o=>o.hit!=null && rows.some(s=>s.kept&&s.frame===o.frame&&s.new.uid===o.new.uid));
+  if(shared)return shared;
+  // Some games never have a simultaneous volley at a shared target.
+  const mixed=rows.find(o=>rows.some(s=>s.kept!==o.kept && activeAt(s,o.frame)
+    && Math.hypot(s.actor.x-o.actor.x,s.actor.y-o.actor.y)<320));
+  return mixed || rows.find(o=>o.hit!=null) || rows[0];
 }
 const inWindow=(o,f)=>o?.actor && o.frame<=f && f<=(o.until??o.frame+48);
 const activeAt=(o,f)=>inWindow(o,f)&&(vision!=='self'||o.frame===f);
@@ -138,10 +143,10 @@ function makeChapters(){
     if(last!==big) add(last,L('最后一次交战','Last engagement'),last.start-72);
     else if(last.end-big.frame>300) add(last,L('交战尾声','Closing exchange'),last.end-150);
   }
-  if(game.opponent_left!=null){
-    const at=Math.max(0,game.opponent_left-Math.round(12/.042));
-    add({frame:at},L('对手退出前 12 秒','12s before opponent leaves'),at);
-  }
+  const closing=Math.max(0,(game.last_building??game.opponent_left??game.end)-Math.round(12/.042));
+  const label=game.last_building!=null?L('最后一栋被摧毁前 12 秒','12s before the final building falls'):
+    game.opponent_left!=null?L('对手退出前 12 秒','12s before opponent leaves'):L('对局最后 12 秒','Final 12 seconds');
+  choices.push({item:{frame:closing},label,at:closing,order:false});
   chapters=choices.sort((a,b)=>a.at-b.at);
   $('chapters').innerHTML=chapters.map((c,i)=>`<button data-chapter="${i}" ${ready?'':'disabled'}><small>${time(c.at)}</small><span>${c.label}</span><b aria-hidden="true">${c.order?'◎':'▶'}</b></button>`).join('');
   const orders=highlight?game.decisions:[];
@@ -291,7 +296,7 @@ async function openMatch(){
   controls();
   try{
     if(!records){
-      const index=await getJSON(base+'index.json?finish=5');
+      const index=await getJSON(base+'index.json?pairs=6');
       if(token!==serial)return;
       records=index.games;
     }
@@ -308,7 +313,20 @@ async function openMatch(){
       q.delete('match');q.delete('case');url.hash='';
       history.replaceState(null,'',url);
     }
-    meta=row(q.get('game')) || row('tb-031-V');
+    // Open the replacement pair with the same arm and view on old report links.
+    // A replacement recording has different frames and targeting decisions.
+    const id=q.get('game')||'';
+    const oldOpponent=previousPairs.get(id.slice(0,-2));
+    if(!row(id)&&oldOpponent&&/-[AV]$/.test(id)){
+      const replacement=records.find(r=>r.opponent===oldOpponent && r.arm===id.at(-1));
+      if(replacement){
+        if(q.has('order')||q.has('pick'))q.set('targets','1');
+        for(const k of ['frame','actor','order','pick'])q.delete(k);
+        q.set('game',replacement.id);
+        history.replaceState(null,'',url);
+      }
+    }
+    meta=row(q.get('game')) || records.find(r=>r.arm==='V');
     highlight=meta.arm==='V' && meta.opportunities>0 && (q.get('targets')==='1'||q.has('order')||q.has('pick'));
     if(highlight&&vision==='all')view='follow';
     panels();
@@ -342,7 +360,7 @@ async function openMatch(){
       },
       onViewChange:v=>{if(token===serial){view=v;updateOptions()}}
     });
-    await player.load(game,{rep:base+meta.rep,frame,playing:false,speed:+$('speed').value,zh:zh(),view,vision,labels:highlight,orders:highlight,focus});
+    await player.load(game,{rep:replayURL(meta),frame,playing:false,speed:+$('speed').value,zh:zh(),view,vision,labels:highlight,orders:highlight,focus});
   }catch(e){
     if(token===serial) showStatus({state:'error',message:e.message});
   }

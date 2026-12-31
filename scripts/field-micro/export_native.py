@@ -1,11 +1,12 @@
 """Publish paired A/V reruns with their real .rep files. Standard library only.
 
 python -B scripts/field-micro/export_native.py --audit-previous
-python -B scripts/field-micro/export_native.py [--input /path/to/mx30-show8-selected]
+python -B scripts/field-micro/export_native.py [--input /path/to/mx30-pairs31-selected]
 python -B scripts/field-micro/export_native.py --check
 
-The old 360-game catalog is never changed. --audit-previous tests the converter
-without writing anything or requiring the old (pruned) replay bytes.
+The selected index must contain one matched A/V pair per opponent. The old
+360-game catalog is never changed. --audit-previous tests the original three
+pairs without needing a selection folder or the old (pruned) replay bytes.
 All exported times are native replay frames (logged BWAPI F maps to F-1).
 All coordinates are absolute map pixels. Side 0 in deaths denotes our model.
 The top-level side is its actual replay slot. new is the final V5 selection.
@@ -35,8 +36,10 @@ REPO = Path(__file__).resolve().parents[2]
 SESSIONS = REPO.parent / "StarCraftAI/sessions"
 BASE = SESSIONS / "micro-n2937-20261230-v5"
 OUT = REPO / "site/field-micro/native-data"
-BLOCKS = {"tb-031": "Locutus", "tc-058": "Skynet", "tc-018": "BananaBrain"}
-KEYS = [b + "-" + a for b in BLOCKS for a in "AV"]
+PREVIOUS = {"tb-031": "Locutus", "tc-058": "Skynet", "tc-018": "BananaBrain"}
+OPPONENTS = ("Locutus", "Steamhammer", "BananaBrain")
+KEY = re.compile(r"(?:t[bc]|[fh]s)-[0-9]{3}-[AV]")
+CONDITION = ("block", "opponent", "map", "seed", "host", "spawn", "replica")
 TILES = {"Benzene": [128, 112], "Destination": [96, 128], "HeartbreakRidge": [128, 96]}
 MAGIC = bytes.fromhex("a77e7e2b010000000400000072655253")
 
@@ -86,32 +89,109 @@ class Source:
         return map(json.loads, io.BytesIO(self.get(name + ".jsonl.gz")))
 
 
+def selected_keys(root):
+    """Validate the whole selection before reading any large replay logs."""
+    files = list((root / "index").glob("*.json"))
+    check(len(files) == 2 * len(OPPONENTS), f"expected six game indexes in {root / 'index'}")
+    pairs = {name: {} for name in OPPONENTS}
+    for file in files:
+        r = doc(file)
+        check(KEY.fullmatch(file.stem) and file.stem == r["key"] == r["block"] + "-" + r["arm"]
+              and r["opponent"] in pairs, "unexpected game index " + file.name)
+        pair = pairs[r["opponent"]]
+        check(r["arm"] not in pair, "duplicate opponent and arm " + file.name)
+        pair[r["arm"]] = r
+    keys = []
+    for name, pair in pairs.items():
+        check(pair.keys() == {"A", "V"} and all(pair["A"][k] == pair["V"][k] for k in
+              (*CONDITION, "planned", "schedule", "side")), "unmatched A/V pair " + name)
+        keys.extend(pair[a]["key"] for a in "AV")
+    return keys
+
+
+def condition(plan, block):
+    matches = [q for q in plan["conditions"] if q["block"] == block]
+    check(len(matches) == 1, "missing or duplicate condition " + block)
+    return matches[0]
+
+
+def extended_condition(block, plan, origin):
+    """Verify the rerun plan and its source independently of the selected index."""
+    field = block.startswith("fs-")
+    folder = "mx30-pairs31-plan" if field else "mx30-pairs31-history"
+    raw = (SESSIONS / folder / "schedule.json").read_bytes()
+    extension = json.loads(raw)
+    check(extension["origin"] == origin and extension["phase"] == "showcase_rerun"
+          and extension["scored"] is False, "showcase plan origin")
+    q = condition(extension, block)
+    t = condition(plan, q["template"])
+    check(q["opponent"] in ("Skynet", "BananaBrain") and
+          all(t[k] == q[k] for k in ("opponent", "map", "package")) and
+          q["spawn"] in (0, 1) and len(q["starts"]) == 2 and all(
+              t["starts"][i ^ t["spawn"]] == q["starts"][i ^ q["spawn"]] for i in (0, 1)),
+          "showcase template " + block)
+    if field:
+        fixtures = (BASE / "field5/schedule.csv").read_bytes()
+        check(extension["fixtures"] == sha(fixtures), "field schedule digest")
+        rows = csv.DictReader(io.StringIO(fixtures.decode("utf-8-sig")))
+        row, = [r for r in rows if "fs-" + r["index"].zfill(3) == block]
+        first = next(c for c in plan["conditions"] if
+                     (c["opponent"], c["map"]) == (row["opponent"], row["map"]))
+        check(q == dict(block=block, source=row["block"], template=first["block"], package=first["package"],
+                        opponent=row["opponent"], map=row["map"], host=row["host"] == "True",
+                        seed=int(row["seed"]), starts=json.loads(row["starts"]), spawn=int(row["spawn"]),
+                        replica=int(row["replica"]), opponent_sha=row["opponent_sha"], map_sha=row["map_sha"]),
+              "field schedule condition " + block)
+    else:
+        relative = Path(q["source"])
+        check(not relative.anchor and ".." not in relative.parts and relative.name == "match.json",
+              "historical match path")
+        source = (SESSIONS / relative).resolve(strict=True)
+        check(source.is_relative_to(SESSIONS) and source.name == "match.json", "historical match path")
+        data = source.read_bytes()
+        check(sha(data) == q["source_sha"], "historical match digest")
+        old = json.loads(data)
+        check(all(old[k] == q[k] for k in ("host", "seed", "opponent", "map"))
+              and old["planned"] == q["starts"] and old["meta"]["sha256"] == q["opponent_sha"]
+              and old["meta"]["map_sha"] == q["map_sha"], "historical match " + block)
+    return q, t, sha(raw)
+
+
 def assignment(root, key, previous):
+    check(KEY.fullmatch(key), "unknown game key")
     b, a = key[:-2], key[-1]
-    batch = BASE / ("ten30b" if b.startswith("tb") else "ten30")
-    plan = doc(batch / "schedule.json")
-    q = next(x for x in plan["conditions"] if x["block"] == b)
-    check(q["opponent"] == BLOCKS[b], "opponent")
+    batch = BASE / ("ten30b" if b.startswith("tb-") else "ten30")
+    raw = (batch / "schedule.json").read_bytes()
+    frozen = sha(raw)
+    check(frozen == (batch / "schedule.sha256").read_text().strip(), "certified schedule digest")
+    plan = json.loads(raw)
+    if b.startswith(("fs-", "hs-")):
+        q, template, frozen = extended_condition(b, plan, frozen)
+    else:
+        q = template = condition(plan, b)
+    check(q["opponent"] in (*OPPONENTS, *PREVIOUS.values()) and a in template["arms"] and
+          1 <= q["replica"] <= len(plan["models"][a]), "opponent or model assignment")
     if previous:
+        check(PREVIOUS.get(b) == q["opponent"], "original opponent")
         r = doc(batch / "index" / (key + ".json"))
         path = BASE.parent / ("mx30-" + b) / "games" / r["game"]
         rep = None
     else:
         r = doc(root / "index" / (key + ".json"))
-        check(r["key"] == key and re.fullmatch(f"pilot-{key}-show-[0-9]+", r["game"]), "show case")
+        check(r["key"] == key and r["game"] == r["game_id"] and r["scored"] is False
+              and r["schedule"] == frozen and re.fullmatch(f"pilot-{key}-show-[0-9]+", r["game"]),
+              "showcase index " + key)
         path = Path(r["dir"]).resolve(strict=True)
         check(path.parent.parent.parent == root.parent and path.name == r["game"] and
-              path.parent.name == "games" and re.fullmatch("mx30-show8(?:-r[0-9]{2})?-" + key,
-                                                          path.parent.parent.name)
+              path.parent.name == "games" and re.fullmatch(
+                  "mx30-(?:show8(?:-r[0-9]{2})?|pairs31-r[0-9]{3})-" + key, path.parent.parent.name)
               and r["planned"] == q["starts"], "log folder")
         replay = root / "replays" / (key + ".rep")
         check(Path(r["rep"]).resolve() in (replay.resolve(), path.parent.parent.with_name(
               path.parent.parent.name[:-(len(key) + 1)]) / "replays" / (key + ".rep")), "replay source")
         rep = replay.read_bytes()
-        check(rep.startswith(MAGIC) and sha(rep) == r["sha256"] and
-              sha((batch / "schedule.json").read_bytes()) == r["schedule"], "native replay bytes")
-    check(r["arm"] == a and all(r[k] == q[k] for k in (
-        "block", "opponent", "map", "seed", "host", "spawn", "replica")), "paired condition")
+        check(rep.startswith(MAGIC) and sha(rep) == r["sha256"], "native replay bytes")
+    check(r["arm"] == a and all(r[k] == q[k] for k in CONDITION), "paired condition")
     src = Source(path)
     match, result, ends = (src.json(k) for k in ("match", "result", "ends"))
     asset = plan["models"][a][q["replica"] - 1]
@@ -119,6 +199,28 @@ def assignment(root, key, previous):
           (asset["variant"], asset["model"], asset["dll"]), "controller")
     check(all(match[k] == r[k] for k in ("opponent", "map", "seed", "host", "arm"))
           and match["planned"] == q["starts"], "game assignment")
+    if not previous:
+        dll = BASE / "build" / ("player_n5.dll" if a == "A" else "player_air5.dll")
+        weights = BASE / "rl/paired" / f"I-{122900 + q['replica']}" / "final.bin"
+        check(sha(dll.read_bytes()) == asset["dll"] and sha(weights.read_bytes()) == asset["model"]
+              and match["mode"] == asset["mode"] == 2 and match["previous"] == 1
+              and r["variant"] == asset["variant"] == (1 if a == "A" else 15), "frozen controller")
+        check(src.json("study") == dict(parent=BASE.name, block=b, arm=a, phase="showcase_rerun",
+              schedule=frozen, model=asset["dll"], scored=False) and src.json("allocation")["accepted"],
+              "sealed showcase assignment")
+        ref_block = template["block"]
+        ref = doc(batch / "index" / f"{ref_block}-{a}.json")
+        original = Source(SESSIONS / ("mx30-" + ref_block) / "games" / ref["game"]).json("match")
+        check(original["meta"]["signature"] == q["package"] and original["model_sha256"] == asset["dll"]
+              and match == dict(original, created=match["created"], seed=q["seed"], host=q["host"],
+                                planned=q["starts"], weights=asset["model"]), "template match")
+        if ref_block != b:
+            check(match["meta"]["sha256"] == q["opponent_sha"] and match["meta"]["map_sha"] == q["map_sha"],
+                  "showcase map and opponent")
+        check(r["side"] == src.proof["side"] and all(p["map_hash"] == match["meta"]["map_sha1"]
+              for p in result["starts"]), "replay slot and map")
+        check(r["reason"] == result["game"]["reason"] == "natural_end" and result["natural_end"] is True
+              and r["outcome"] in ("win", "loss"), "showcase requires a natural end")
     check(result["passed"] and not result["issues"] and result["game"]["outcome"] == r["outcome"]
           and result["game"]["frame"] == ends["frames"][0] == r["frames"] == src.proof["end"] + 1
           and ends["equal_scores"] and ends["points"][0] == ends["points"][1], "result")
@@ -189,6 +291,8 @@ def command_windows(orders, end, requested=()):
 def read_inferences(src, game, previous):
     raw = src.get("views.raw")
     rows = src.get("decisions.jsonl")
+    check(json.loads(io.BytesIO(rows).readline()) == dict(event="start", mode=2, loaded=1,
+          variant=1 if game["arm"] == "A" else 15, budget=3000, prev=1), "controller startup")
     if game["arm"] != "V":
         check(b'"changed":1' not in rows, "unexpected intervention")
         return [], []
@@ -262,6 +366,7 @@ def track(src, decisions, casualties, tiles):
     """Keep only the factual unit observations near a targeting decision."""
     frames, packets, hits, shots = defaultdict(set), defaultdict(list), set(), set()
     opponent_left = None
+    neutralized = set()
     samples, roles = defaultdict(dict), {}
     deaths = defaultdict(list)
     for d in casualties.values():
@@ -316,7 +421,15 @@ def track(src, decisions, casualties, tiles):
             if f in frames:
                 for z in (u, v):
                     if z and z[0] in frames[f]:
-                        check(roles[z[0]] == (z[1], z[2]), "wrong unit side or type")
+                        # OpenBW can transfer the departing player's units to
+                        # neutral slot 11. A later impact still counts as an
+                        # event, but cannot provide an enemy trajectory point.
+                        if (opponent_left is not None and f > opponent_left and z[1] == 11 and
+                                roles[z[0]] == (1 - src.proof["side"], z[2])):
+                            neutralized.add(z[0])
+                            continue
+                        check(z[0] not in neutralized and roles[z[0]] == (z[1], z[2]),
+                              "wrong unit side or type")
                         xy = (z[3], z[4])
                         check(samples[z[0]].setdefault(f, xy) == xy, "conflicting positions")
     for row in csv.DictReader(io.StringIO(src.get("contacts.csv.gz").decode("utf-8-sig"))):
@@ -324,6 +437,13 @@ def track(src, decisions, casualties, tiles):
                   int(row["effective"]) / 256, int(row["excess"]) / 256))
     for c in decisions:
         f, actor, dest = c["frame"], c["actor"]["uid"], c["new"]["uid"]
+        if dest in neutralized:
+            # Stop at a verified enemy position, never extrapolate towards
+            # the first neutral point or bridge a pre-existing sampling gap.
+            last_enemy = max(samples[dest], default=-1)
+            if c["until"] > last_enemy:
+                check(f <= last_enemy <= opponent_left < last_enemy + 6, "gap before opponent leave")
+                c["until"] = last_enemy
         # For hold decisions, verify the packet of the *earlier* command.
         packet_frame = c.pop("_issued", f) + 3
         packet = packets[packet_frame, (actor & 2047) - 1]
@@ -431,9 +551,35 @@ def framing(src, fights, deaths, changes):
     return focus, path
 
 
+def last_building(src, left):
+    """Prove destruction before the first exit, while ownership is still intact."""
+    enemy = 1 - src.proof["side"]
+    departure = next((json.loads(line) for line in io.BytesIO(src.get("timeline.events.gz"))
+                      if line.startswith(b'{"t":"preleave"')), None)
+    check(departure and departure["player"] == enemy, "missing opponent end state")
+    limit = departure["f"]
+    check(left is None or limit == left, "conflicting leave frames")
+    # Skipping this check would also count units transferred to neutral on exit.
+    alive = departure["alive"].get(str(enemy), {})
+    check(not alive.get("other", 0), "opponent still had structures or workers")
+    losses = [d for d in src.records("casualties") if d["side"] == "enemy"
+              and d["category"] in ("building", "static") and d["frame"] - 1 < limit]
+    check(losses and losses[-1]["hostile"], "no hostile final destruction")
+    frame = losses[-1]["frame"] - 1
+    samples = list(csv.DictReader(io.StringIO(src.get("opponent-engine-telemetry.csv").decode("utf-8-sig"))))
+    before = next(row for row in reversed(samples) if int(row["frame"]) <= frame)
+    check(int(before["buildings"]) == 1 and frame - int(before["frame"]) < 24
+          and all(int(row["buildings"]) == 0 for row in samples if frame < int(row["frame"]) <= limit),
+          "last building not confirmed by telemetry")
+    return frame
+
+
 def convert(root, key, previous):
     r, src, rep = assignment(root, key, previous)
     account = src.json("account")
+    check(all(account[k] == r[k] for k in ("game", "arm", "frames")) and
+          account["ticks"] == r["opportunities"] and (previous or account["army"] == r["army"]),
+          "account and index")
     check(account["network"] == r["changed"] and not account["control"]["faults"] and
           (r["arm"] == "V" or not r["changed"]), "intervention log")
     changes, extra = read_inferences(src, r, previous)
@@ -463,6 +609,8 @@ def convert(root, key, previous):
                  bytes=src.seal["bytes"], data_sha256=sha(data))
     if r["arm"] == "V":
         entry["agree"] = sum(c["old"] is None for c in extra)
+    if not previous and entry["opponent"] == OPPONENTS[1] and entry["win"]:
+        entry["last_building"] = last_building(src, opponent_left)
     if opponent_left is not None:
         check(entry["win"] and 0 <= opponent_left <= entry["end"], "unexpected opponent leave")
         entry["opponent_left"] = opponent_left
@@ -474,16 +622,18 @@ def convert(root, key, previous):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--input", type=Path, default=SESSIONS / "mx30-show8-selected")
+    ap.add_argument("--input", type=Path, default=SESSIONS / "mx30-pairs31-selected")
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--audit-previous", action="store_true")
     mode.add_argument("--check", action="store_true")
     args = ap.parse_args()
-    records = [convert(args.input.resolve(), key, args.audit_previous) for key in KEYS]
+    root = args.input.resolve()
+    keys = [b + "-" + a for b in PREVIOUS for a in "AV"] if args.audit_previous else selected_keys(root)
+    records = [convert(root, key, args.audit_previous) for key in keys]
     if args.audit_previous:
         return
     games = [entry for entry, _, _ in records]
-    check(len({z["sha256"] for z in games}) == len(KEYS), "repeated replay")
+    check(len({z["sha256"] for z in games}) == len(games) == 2 * len(OPPONENTS), "repeated replay")
     payload = {g["rep"]: rep for g, _, rep in records}
     payload.update({g["data"]: data for g, data, _ in records})
     payload["index.json"] = public(dict(games=games))
