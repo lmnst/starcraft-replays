@@ -53,7 +53,7 @@ function headings(){
   };
   Object.entries(labels).forEach(([id,s])=>set(id,L(...s)));
   fullLabel();
-  for(const id of ['pair-summary','switcher'])$(id).setAttribute('aria-label',L('选择回放','Choose replay'));
+  $('pair-summary').setAttribute('aria-label',L('选择回放','Choose replay'));
   $('vision').setAttribute('aria-label',L('回放视野','Replay vision'));
   $('speed').setAttribute('aria-label',L('播放速度','Speed'));
   $('seek').setAttribute('aria-label',L('回放进度','Replay position'));
@@ -65,10 +65,13 @@ function panels(){
   }).join('');
   const pair=['A','V'].map(a=>row(meta.block+'-'+a));
   const v5=pair[1], title=L('V5 微操高亮','V5 highlights');
-  $('switcher').innerHTML=pair.map(r=>link(r,'',policy(r.arm))).join('')+link(v5,'',title,true);
   set('map',mapTitle(meta.map)+'　·　'+time(meta.end));
   set('versus',policy(meta.arm)+' vs '+meta.opponent);
-  set('result',L('重跑','Rerun · ')+result(meta));
+  const left=meta.opponent_left!=null;
+  set('result',L('重跑','Rerun · ')+result(meta)+(left?L(' · 对手退出',' · Opponent left'):''));
+  const winner=meta.win?policy(meta.arm):meta.opponent;
+  set('finish',(left?meta.opponent+L(' 退出对局',' left the game'):L('对局结束','Game over'))+
+    ' · '+winner+L(' 获胜',' wins'));
   $('result').className=meta.win?'positive':'negative';
   const different=v5.opportunities-v5.agree,held=different-v5.changes;
   set('story',highlight
@@ -134,6 +137,10 @@ function makeChapters(){
     const last=fights.at(-1);
     if(last!==big) add(last,L('最后一次交战','Last engagement'),last.start-72);
     else if(last.end-big.frame>300) add(last,L('交战尾声','Closing exchange'),last.end-150);
+  }
+  if(game.opponent_left!=null){
+    const at=Math.max(0,game.opponent_left-Math.round(12/.042));
+    add({frame:at},L('对手退出前 12 秒','12s before opponent leaves'),at);
   }
   chapters=choices.sort((a,b)=>a.at-b.at);
   $('chapters').innerHTML=chapters.map((c,i)=>`<button data-chapter="${i}" ${ready?'':'disabled'}><small>${time(c.at)}</small><span>${c.label}</span><b aria-hidden="true">${c.order?'◎':'▶'}</b></button>`).join('');
@@ -207,6 +214,7 @@ function updateFrame(s){
   state=s;
   $('vision-end').hidden=!s.noVision;
   const {frame,end,seeking,playing}=s;
+  $('finish').hidden=seeking || frame<end || !game;
   if(!scrubbing)$('seek').value=frame;
   set('frame','F'+frame);
   set('time',time(scrubbing?+$('seek').value:frame)+' / '+time(end));
@@ -274,6 +282,7 @@ async function openMatch(){
   view='free'; vision=locVision(); highlight=scrubbing=false;
   $('teams').hidden=true;
   $('vision-end').hidden=true;
+  $('finish').hidden=true;
   ledgerKey='';
   $('alert').hidden=true;
   $('chapters').replaceChildren();$('marks').replaceChildren();
@@ -282,7 +291,7 @@ async function openMatch(){
   controls();
   try{
     if(!records){
-      const index=await getJSON(base+'index.json?decisions=4');
+      const index=await getJSON(base+'index.json?finish=5');
       if(token!==serial)return;
       records=index.games;
     }
@@ -344,12 +353,12 @@ function jumpToSection(id){
   section.focus({preventScroll:true});
   section.scrollIntoView({block:'start'});
 }
-// Switch the overlay on the running V5 viewer. The summary card opens a
-// featured decision. The player tabs let the viewer compare the same frame.
-function switchV5(micro,fromCard){
+// Reuse the simulator when switching V5 views through the summary cards.
+// Open on a mixed example on first entry; retain an ongoing replay's frame.
+function switchV5(micro){
   highlight=micro;
   const opening=!state.playing && state.frame===Math.max(0,game.focus.start-64,game.focus.frame-100);
-  const featured=micro&&(fromCard||opening)?featuredOrder():null;
+  const featured=micro&&opening?featuredOrder():null;
   const frame=featured?.frame??state.frame;
   if(featured)view=vision==='all'?'follow':'free';
   if(!micro)view='free';
@@ -363,7 +372,6 @@ function switchV5(micro,fromCard){
   updateFrame(state);
   if(featured)selectMoment(featured,frame,false);
   else updateOptions();
-  if(!fromCard)$('switcher').querySelector('[aria-current=true]').focus({preventScroll:true});
 }
 document.addEventListener('click',e=>{
   const a=e.target.closest('a[data-game],#watch,#pair-link');
@@ -373,7 +381,7 @@ document.addEventListener('click',e=>{
   if(!a.dataset.game)return jumpToSection(a.hash.slice(1));
   const fromCard=a.classList.contains('sum-card'),micro=!!a.dataset.micro;
   if(a.dataset.game!==meta?.id||micro!==highlight){
-    if(ready&&!state.seeking&&a.dataset.game===meta.id)switchV5(micro,fromCard);
+    if(ready&&!state.seeking&&a.dataset.game===meta.id)switchV5(micro);
     else{history.pushState({},'',a.href);openMatch()}
   }else if(fromCard&&highlight&&ready&&!state.activeOrder){
     const order=featuredOrder();

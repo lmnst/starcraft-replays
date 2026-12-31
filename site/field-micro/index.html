@@ -43,7 +43,6 @@
     <div id="theater" tabindex="-1">
       <section id="stage">
         <div class="bar topbar">
-          <div id="switcher" role="group"></div>
           <div id="teams" hidden>
             <span class="team" id="own-team"><b></b><strong></strong></span>
             <span class="versus">vs</span>
@@ -62,6 +61,7 @@
             <button id="retry" hidden>Retry</button>
           </div>
           <div id="osd" hidden></div>
+          <div id="finish" role="status" hidden></div>
         </div>
         <div id="micro-bar" hidden>
           <div class="micro-key">
@@ -94,7 +94,7 @@
         </div>
       </section>
       <aside>
-        <div class="context">
+        <div class="match-context">
           <div class="bar"><span id="map"></span><span id="result"></span></div>
           <h2 id="versus"></h2>
           <p id="story"></p>

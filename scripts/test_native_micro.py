@@ -77,6 +77,14 @@ class NativeMicroTests(unittest.TestCase):
             self.assertEqual(round(net / fights, 1), per_fight)
             self.assertEqual(round(net / len(games), 1), per_game)
 
+    def test_opponent_leave_frames(self):
+        departures = {g["id"]: g["opponent_left"] for g in self.games if "opponent_left" in g}
+        self.assertEqual(departures, {"tc-058-V": 19283, "tb-031-V": 16598})
+        for g in self.games:
+            if g["id"] in departures:
+                self.assertTrue(g["win"])
+                self.assertTrue(0 <= g["end"] - g["opponent_left"] <= 24)
+
     def test_native_bytes_and_header(self):
         for g in self.games:
             with self.subTest(game=g["id"]):

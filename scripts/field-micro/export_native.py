@@ -261,6 +261,7 @@ def read_inferences(src, game, previous):
 def track(src, decisions, casualties, tiles):
     """Keep only the factual unit observations near a targeting decision."""
     frames, packets, hits, shots = defaultdict(set), defaultdict(list), set(), set()
+    opponent_left = None
     samples, roles = defaultdict(dict), {}
     deaths = defaultdict(list)
     for d in casualties.values():
@@ -288,10 +289,15 @@ def track(src, decisions, casualties, tiles):
         check(h["tiles"] == tiles and h["end_frame"] == src.proof["end"], "replay map and duration")
         for n, line in enumerate(timeline, 2):
             if line[0] == 123:
-                if b'"order":8,' not in line:
+                if b'"order":8,' not in line and b'"a":87,' not in line:
                     continue
                 cmd = json.loads(line)
-                if cmd["p"] == src.proof["side"] and cmd["a"] == 21 and cmd["queue"] == 0:
+                # A clean leave (0x57, reason 0) can precede a disconnect
+                # notification in the same packet. Don't infer a bot's motive.
+                if cmd.get("a") == 87 and cmd["p"] == 1 - src.proof["side"] and cmd["reason"] == 0:
+                    if opponent_left is None:
+                        opponent_left = cmd["f"]
+                elif cmd["p"] == src.proof["side"] and cmd["a"] == 21 and cmd["queue"] == 0:
                     for unit in cmd["sel"]:
                         packets[cmd["f"], unit["idx"]].append((cmd["tuid"], len(cmd["sel"])))
                 continue
@@ -348,6 +354,7 @@ def track(src, decisions, casualties, tiles):
                     check(pts[-3] >= needed or at - pts[-3] <= 6, "gap in highlight trajectory")
                     pts.extend([at, *track_points[at]])
             check(pts[-3] >= needed, "missing end of highlight trajectory")
+    return opponent_left
 
 
 def ledger(src):
@@ -432,7 +439,7 @@ def convert(root, key, previous):
     changes, extra = read_inferences(src, r, previous)
     fights, casualties = ledger(src)
     tiles = TILES[r["map"]]
-    track(src, changes + extra, casualties, tiles)
+    opponent_left = track(src, changes + extra, casualties, tiles)
     if not previous:
         check(all(c["packet"] is not None for c in changes), "missing replay command packet")
     deaths = sorted(casualties.values(), key=lambda d: d["frame"])
@@ -456,6 +463,9 @@ def convert(root, key, previous):
                  bytes=src.seal["bytes"], data_sha256=sha(data))
     if r["arm"] == "V":
         entry["agree"] = sum(c["old"] is None for c in extra)
+    if opponent_left is not None:
+        check(entry["win"] and 0 <= opponent_left <= entry["end"], "unexpected opponent leave")
+        entry["opponent_left"] = opponent_left
     print(key, r["outcome"], entry["end"], entry["net"], "fight", focus["fight"], "at", focus["frame"],
           "changes", len(changes), "packets", sum(bool(c["packet"]) for c in changes),
           "hits", sum(bool(c["hit"]) for c in changes))
