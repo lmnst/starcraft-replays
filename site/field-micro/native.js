@@ -3,8 +3,10 @@
 const clamp = (x,lo,hi) => Math.min(hi,Math.max(lo,x));
 const lerp = (a,b,t) => a+(b-a)*t;
 const speedOf = x => clamp(Number(x)||1,.25,64);
-const HORIZON = 48;
-const SHOT = '#83cdf9', TARGET = '#c4db91', INK = '#091112';
+const SHOT = '#22d3ee', TARGET = '#ff647e', INK = '#091112';
+// New traces include the last valid frame of each order. Older bundles keep
+// only 48 frames of samples and have no explicit command-expiry field.
+const lastFrame = event => event.until ?? event.frame+48;
 
 function wake(w) {
   w.hold_viewer_main_loop_awake?.(1400);
@@ -40,8 +42,9 @@ function cameraAt(path,frame) {
 
 // Only interpolate between observations of the same unit during this one order.
 // A killed unit, a reused UID or a stale command cannot remain a live target.
-function position(unit,start,frame) {
-  if (!unit || frame<start || frame>start+HORIZON || (unit.death!=null && frame>unit.death)) return null;
+function position(unit,event,frame) {
+  const start=event.frame;
+  if (!unit || (unit.death!=null && frame>=unit.death)) return null;
   let {x,y}=unit,t=start;
   if (frame===start) return {x,y};
   const points=unit.points||[];
@@ -54,7 +57,7 @@ function position(unit,start,frame) {
     }
     x=points[i+1]; y=points[i+2]; t=next;
   }
-  return frame-t<=6 ? {x,y} : null;
+  return event.until==null && frame-t<=6 ? {x,y} : null;
 }
 
 function activeOrders(game,opts,frame) {
@@ -65,12 +68,14 @@ function activeOrders(game,opts,frame) {
     const event=rows[i];
     if (event.frame>frame) continue;
     // In our vision, only mark a confirmed target on the actual decision frame.
-    if (event.frame<frame-(opts.vision==='self'?0:HORIZON)) break;
+    if (opts.vision==='self' && event.frame<frame) break;
     if (seen.has(event.actor.uid)) continue;
     // Even a command whose target has since died supersedes the older command.
     seen.add(event.actor.uid);
-    const a=position(event.actor,event.frame,frame);
-    const b=position(event.new,event.frame,frame);
+    // Expiry is per actor, so an earlier order can outlive a later one.
+    if (frame>lastFrame(event)) continue;
+    const a=position(event.actor,event,frame);
+    const b=position(event.new,event,frame);
     if (!a || !b) continue;
     const item={event,a,b};
     if (event===opts.focus) active.unshift(item);
@@ -79,13 +84,22 @@ function activeOrders(game,opts,frame) {
   return active;
 }
 
-function followTarget(game,opts,frame,orders) {
+function followTarget(game,opts,frame,orders,screen) {
   if (orders.length) {
+    // Keep simultaneous retargets together on narrow displays. If they span
+    // separate fights, keep the selected Dragoon and its target in view.
+    if (orders.length>1) {
+      const units=orders.flatMap(o=>[o.a,o.b]);
+      const xs=units.map(p=>p.x),ys=units.map(p=>p.y);
+      const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
+      if (right-left+42<=screen.width && bottom-top+42<=screen.height)
+        return {x:(left+right)/2,y:(top+bottom)/2};
+    }
     const {a,b}=orders[0];
     return {x:(a.x+b.x)/2,y:(a.y+b.y)/2};
   }
   const q=opts.focus;
-  if (q?.actor && q.new && frame>=q.frame-36 && frame<=q.frame+HORIZON) {
+  if (q?.actor && q.new && opts.vision!=='self' && frame>=q.frame-36 && frame<=lastFrame(q)) {
     return {x:(q.actor.x+q.new.x)/2,y:(q.actor.y+q.new.y)/2};
   }
   if (q && frame>=(q.start??q.frame-64) && frame<=(q.end??q.frame+64)) {
@@ -98,24 +112,28 @@ function followTarget(game,opts,frame,orders) {
 
 function ring(c,p,r,ink,active) {
   c.beginPath(); c.arc(p.x,p.y,r,0,2*Math.PI);
-  c.strokeStyle=INK; c.lineWidth=active?4.5:3; c.stroke();
-  c.strokeStyle=ink; c.lineWidth=active?2.4:1.5; c.stroke();
+  c.fillStyle=ink+(active?'26':'17'); c.fill();
+  c.strokeStyle=INK+'d6'; c.lineWidth=active?4.7:3.6; c.stroke();
+  c.strokeStyle=ink; c.lineWidth=active?2.6:2; c.stroke();
 }
 function arrow(c,a,b,r0,r1,active) {
   const d=Math.hypot(b.x-a.x,b.y-a.y);
   if (d<10) return;
   const ux=(b.x-a.x)/d,uy=(b.y-a.y)/d;
-  const from=Math.min(r0+1,d*.23), to=Math.min(r1+1,d*.23);
-  const x=b.x-to*ux,y=b.y-to*uy,s=Math.min(d*.22,active?10:7);
-  c.beginPath(); c.moveTo(a.x+ux*from,a.y+uy*from); c.lineTo(x,y);
-  c.moveTo(x-s*(ux+.54*uy),y-s*(uy-.54*ux));
-  c.lineTo(x,y); c.lineTo(x-s*(ux-.54*uy),y-s*(uy+.54*ux));
-  c.strokeStyle=INK; c.lineWidth=active?5:3.7; c.stroke();
-  c.strokeStyle=TARGET; c.lineWidth=active?2.8:1.7; c.stroke();
+  const from=Math.min(r0+1,d*.31), to=Math.min(r1+2,d*.31);
+  const x=b.x-to*ux,y=b.y-to*uy,s=Math.min(d*.20,active?11:9);
+  c.beginPath(); c.moveTo(a.x+ux*from,a.y+uy*from); c.lineTo(x-s*.65*ux,y-s*.65*uy);
+  c.strokeStyle=INK+'bc'; c.lineWidth=active?4.5:3.3; c.stroke();
+  c.strokeStyle=TARGET; c.lineWidth=active?2.5:1.8; c.stroke();
+  c.beginPath(); c.moveTo(x,y);
+  c.lineTo(x-s*(ux+.48*uy),y-s*(uy-.48*ux));
+  c.lineTo(x-s*(ux-.48*uy),y-s*(uy+.48*ux)); c.closePath();
+  c.strokeStyle=INK; c.lineWidth=1; c.stroke(); c.fillStyle=TARGET; c.fill();
 }
-function label(c,p,other,r,text,ink,bounds,taken) {
+function label(c,p,text,ink,bounds,taken,links) {
   c.font='600 12px system-ui, "Microsoft YaHei", sans-serif';
   const width=Math.ceil(c.measureText(text).width)+14, height=22;
+  const r=p.r;
   let best=null;
   for (const shift of [0,26,52]) for (let i=0;i<8;i++) {
     const a=i*Math.PI/4,ux=Math.cos(a),uy=Math.sin(a);
@@ -124,13 +142,17 @@ function label(c,p,other,r,text,ink,bounds,taken) {
     const x=clamp(tx,bounds.left+4,bounds.right-4-width);
     const y=clamp(ty,bounds.top+4,bounds.bottom-4-height);
     let score=shift+Math.abs(tx-x)+Math.abs(ty-y);
-    for (const rect of taken) if (x<rect.right+4 && y<rect.bottom+4 && x+width+4>rect.left && y+height+4>rect.top) score+=1000;
-    for (let k=0;k<=10;k++) {
-      const ax=lerp(p.x,other.x,k/10),ay=lerp(p.y,other.y,k/10);
-      if (Math.hypot(ax-clamp(ax,x,x+width),ay-clamp(ay,y,y+height))<(k===0||k===10?r+2:5)) score+=90;
+    if (taken.some(rect=>x<rect.right+4 && y<rect.bottom+4 && x+width+4>rect.left && y+height+4>rect.top)) continue;
+    for (const {from,to} of links) {
+      for (let k=0;k<=10;k++) {
+        const ax=lerp(from.x,to.x,k/10),ay=lerp(from.y,to.y,k/10);
+        const gap=k===0?from.r+2:k===10?to.r+2:5;
+        if (Math.hypot(ax-clamp(ax,x,x+width),ay-clamp(ay,y,y+height))<gap) score+=90;
+      }
     }
     if (!best || score<best.score) best={x,y,score};
   }
+  if (!best) return;
   const {x,y}=best;
   c.beginPath();
   if (c.roundRect) c.roundRect(x,y,width,height,4);
@@ -155,6 +177,7 @@ export class NativePlayer {
     this.frame=0;
     this.end=game.end;
     this.activeOrder=this.ownColor=this.enemyColor=null;
+    this.activeCount=this.targetCount=0;
     this.speed=speedOf(options.speed);
     this.playing=!!options.playing;
     this.target=Math.max(0,Math.round(Number(options.frame)||0));
@@ -275,6 +298,7 @@ export class NativePlayer {
     this.playing=!!playing;
     this.target=clamp(Math.round(Number(frame)||0),0,this.end);
     this.activeOrder=null;
+    this.activeCount=this.targetCount=0;
     const w=this.w;
     if (!w) return;
     w._replay_set_value(1,1);
@@ -287,14 +311,14 @@ export class NativePlayer {
   }
   emit() {
     if (!this.w || this.stopped) return;
-    const {frame,end,playing,speed,activeOrder,ownColor,enemyColor}=this;
+    const {frame,end,playing,speed,activeOrder,activeCount,targetCount,ownColor,enemyColor}=this;
     const orderNumber=activeOrder ? this.game.changes.indexOf(activeOrder)+1 : 0;
     // OpenBW clears the vision bit on the frame a player leaves the game.
     // Mask the viewer instead of revealing the whole map on that frame.
     const noVision=this.opts.vision==='self' && !this.w._player_get_value(this.mySlot,this.w.C_PLAYER_ACTIVE);
-    const state={frame,end,playing,seeking:this.target!=null,speed,activeOrder,orderNumber,ownColor,enemyColor,noVision};
+    const state={frame,end,playing,seeking:this.target!=null,speed,activeOrder,orderNumber,activeCount,targetCount,ownColor,enemyColor,noVision};
     // A new selection may refer to another Dragoon on the same paused frame.
-    const key=[frame,end,playing,state.seeking,speed,orderNumber,ownColor,enemyColor,noVision].join('/');
+    const key=[frame,end,playing,state.seeking,speed,orderNumber,activeCount,targetCount,ownColor,enemyColor,noVision].join('/');
     if (key===this.cachedKey) return;
     this.cachedKey=key;
     this.onFrame?.(state);
@@ -337,10 +361,13 @@ export class NativePlayer {
       if (this.previousFrame!==current || this.dirty || this.previousSize!==size) {
         const orders=activeOrders(this.game,this.opts,current);
         this.activeOrder=orders[0]?.event||null;
+        // Counts describe the replay frame even when the camera is panned away.
+        this.activeCount=orders.length;
+        this.targetCount=new Set(orders.map(o=>o.event.new.uid)).size;
         if (this.dirty || this.previousSize!==size)this.syncMinimap();
         if (this.snap || (this.opts.view==='follow' && this.opts.vision!=='self')) {
           this.snap=false;
-          const target=followTarget(this.game,this.opts,current,orders);
+          const target=followTarget(this.game,this.opts,current,orders,w.Module.canvas);
           if (target) this.center(target.x,target.y);
         }
         if (!this.playing) w._ui_force_static_redraw?.();
@@ -393,7 +420,8 @@ export class NativePlayer {
   draw(orders) {
     this.clear();
     if (!orders.length) return;
-    const {bounds,kx,ky,project,host}=this.projection();
+    const projection=this.projection();
+    const {bounds,kx,ky,project,host}=projection;
     const {left,top,right,bottom}=bounds;
     if (right<=left || bottom<=top || !kx || !ky) return;
     const {width,height}=host;
@@ -403,27 +431,53 @@ export class NativePlayer {
     if (canvas.width!==cw || canvas.height!==ch) { canvas.width=cw; canvas.height=ch; }
     c.setTransform(cw/width,0,0,ch/height,0,0);
     c.save();
-    c.beginPath(); c.rect(left,top,right-left,bottom-top); c.clip();
+    // Keep the native minimap usable and clear even while dragging or zooming.
+    const mini=this.minimapRect(projection),taken=[];
+    const excluded=mini && {
+      left:mini.left-3,top:mini.top-3,
+      right:mini.left+mini.width+3,bottom:mini.top+mini.height+3
+    };
+    c.beginPath(); c.rect(left,top,right-left,bottom-top);
+    if (excluded) {
+      const x=Math.max(left,excluded.left),y=Math.max(top,excluded.top);
+      c.rect(x,y,Math.min(right,excluded.right)-x,Math.min(bottom,excluded.bottom)-y);
+      taken.push(excluded);
+    }
+    c.clip('evenodd');
     c.lineCap='round'; c.lineJoin='round';
     const radius=unit=>clamp((unit.type===65?14:21)*(kx+ky)/2,8,48);
-    const visible=p=>p.x>=left && p.y>=top && p.x<=right && p.y<=bottom;
-    for (let i=orders.length-1;i>=0;i--) {
-      const {a,b,event}=orders[i];
-      const from=project(a),to=project(b);
-      const active=i===0;
-      const age=this.frame-event.frame;
-      const r0=radius(event.actor),r1=radius(event.new);
-      if (!visible(from) && !visible(to)) continue;
-      this.overlayVisible=true;
-      c.globalAlpha=(active?1:.68)*clamp((HORIZON-age+1)/9,.18,1);
-      ring(c,from,r0,SHOT,active); ring(c,to,r1,TARGET,active);
-      if (this.opts.orders) arrow(c,from,to,r0,r1,active);
-      if (active && this.opts.labels) {
-        const taken=[];
-        const zh=this.opts.zh;
-        const targetText=event.hit!=null && this.frame>=event.hit ? (zh?'命中':'Hit') : (zh?'目标':'Target');
-        if (visible(from)) label(c,from,to,r0,'V5 #'+event.actor.id,SHOT,bounds,taken);
-        if (visible(to)) label(c,to,from,r1,targetText+' #'+event.new.id,TARGET,bounds,taken);
+    const visible=p=>p.x>=left && p.y>=top && p.x<=right && p.y<=bottom &&
+      !(excluded && p.x>=excluded.left && p.x<=excluded.right && p.y>=excluded.top && p.y<=excluded.bottom);
+    // A target can be shared by several Dragoons. Draw its marker once and
+    // converge all arrows at the same projected position, matching by replay UID.
+    const targets=new Map();
+    const links=orders.map(({a,b,event},i)=>{
+      const from={...project(a),r:radius(event.actor),id:event.actor.id};
+      const uid=event.new.uid;
+      if (!targets.has(uid)) {
+        targets.set(uid,{...project(b),r:radius(event.new),id:event.new.id,count:0,main:i===0});
+      }
+      const to=targets.get(uid);
+      to.count++;
+      return {from,to,main:i===0};
+    });
+    this.overlayVisible=links.some(({from,to})=>visible(from)||visible(to));
+    if (this.overlayVisible) {
+      if (this.opts.orders) for (let i=links.length-1;i>=0;i--) {
+        const {from,to,main}=links[i];
+        if (!visible(from) && !visible(to)) continue;
+        arrow(c,from,to,from.r,to.r,main);
+      }
+      for (const {from,main} of links) if (visible(from)) ring(c,from,from.r,SHOT,main);
+      for (const to of targets.values()) if (visible(to)) ring(c,to,to.r,TARGET,to.main||to.count>1);
+      if (this.opts.labels) {
+        const shooter=links[0].from;
+        if (visible(shooter)) label(c,shooter,'V5 #'+shooter.id,SHOT,bounds,taken,links);
+        for (const to of targets.values()) {
+          if (!visible(to) || (!to.main && to.count===1)) continue;
+          const text=to.count>1 ? '#'+to.id+'  ×'+to.count : (this.opts.zh?'目标 #':'Target #')+to.id;
+          label(c,to,text,TARGET,bounds,taken,links);
+        }
       }
     }
     c.restore();
@@ -446,6 +500,7 @@ export class NativePlayer {
     for(const slot of w.players)w._fog_of_war_player_set_value(slot, !self||slot===this.mySlot?1:0);
     this.clear();
     this.activeOrder=null;
+    this.activeCount=this.targetCount=0;
     w._ui_force_static_redraw?.();
     this.invalidate();
   }
@@ -467,9 +522,9 @@ export class NativePlayer {
     this.miniSize={width:Math.round(this.game.tiles[0]*src.width/rw),
       height:Math.round(this.game.tiles[1]*src.height/rh)};
   }
-  minimapRect() {
-    if(!this.miniSize||!this.ready)return null;
-    const {kx,ky,bounds}=this.projection();
+  minimapRect(projection) {
+    if(!this.miniSize||!this.w)return null;
+    const {kx,ky,bounds}=projection||this.projection();
     const height=ky*this.miniSize.height;
     return {left:bounds.left+4*kx,top:bounds.bottom-4*ky-height,width:kx*this.miniSize.width,height};
   }
@@ -562,6 +617,7 @@ export class NativePlayer {
     this.resolveLoad?.(false);
     this.resolveLoad=null;
     this.activeOrder=this.ownColor=this.enemyColor=null;
+    this.activeCount=this.targetCount=0;
     this.iframe?.remove();
     this.canvas?.remove();
     this.w=this.iframe=this.canvas=this.ctx=this.game=this.opts=null;

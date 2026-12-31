@@ -10,6 +10,9 @@ All exported times are native replay frames (logged BWAPI F maps to F-1).
 All coordinates are absolute map pixels. Side 0 in deaths denotes our model.
 The top-level side is its actual replay slot. old is the C++ target proposal,
 new is the observed replacement. No alternate outcome is simulated.
+frame..until is the inclusive lifetime of the controller's accepted command,
+not a claim of continuous firing. packet is the later replay action. Points
+are real samples and may bracket until to permit interpolation without prediction.
 """
 
 from __future__ import annotations
@@ -133,7 +136,56 @@ def assignment(root, key, previous):
     return r, src, rep
 
 
-def read_changes(src, expected):
+def verify_commands(src, orders):
+    """Cross-check the entire accepted stream for every highlighted actor."""
+    ids = {o["id"] for o in orders if o["source"] == "network"}
+    requests, results = {}, {}
+    for line in io.BytesIO(src.get("model-engine-trace.jsonl")):
+        if b'"command_' not in line:
+            continue
+        cmd = json.loads(line)
+        if cmd["event"] == "command_request":
+            table = requests
+        elif cmd["event"] == "command_result":
+            table = results
+        else:
+            continue
+        check(cmd["id"] not in table, "duplicate command trace")
+        table[cmd["id"]] = cmd
+    check(requests.keys() == results.keys(), "incomplete command trace")
+    accepted = []
+    for seq, cmd in requests.items():
+        result = results[seq]
+        check(result["frame"] == cmd["frame"], "command clock")
+        if result["accepted"]:
+            for actor in cmd["units"]:
+                if actor in ids:
+                    accepted.append((cmd["frame"], seq, actor, cmd["command_type"], cmd["target_unit"]))
+    recorded = [(o["frame"], o["seq"], o["id"], o["type"], o["target"])
+                for o in orders if o["id"] in ids]
+    check(sorted(accepted) == sorted(recorded), "accepted command stream differs from orders")
+
+
+def command_windows(orders, end):
+    """A new accepted command supersedes the previous one, even on the same target."""
+    next_frame, ids, uids, windows = {}, {}, {}, {}
+    # Order by the original engine sequence within a live BWAPI frame.
+    for o in sorted(orders, key=lambda r: (r["frame"], r["seq"]), reverse=True):
+        ident, uid, live = o["id"], o["uid"], o["frame"]
+        check(ids.setdefault(ident, uid) == uid and uids.setdefault(uid, ident) == ident,
+              "ambiguous actor identity")
+        if o["source"] == "network":
+            key = (live, ident)
+            # The successor's replay frame is live-1. Exclude that frame, and
+            # refuse to display a full frame for an already superseded order.
+            stop = min(next_frame.get(uid, end), end)
+            check(key not in windows and stop > live - 1, "ambiguous or empty command window")
+            windows[key] = (o, stop - 1)
+        next_frame[uid] = live - 1
+    return windows
+
+
+def read_changes(src, expected, previous):
     raw = src.get("views.raw")
     decisions = [json.loads(s) for s in io.BytesIO(src.get("decisions.jsonl")) if b'"changed":1' in s]
     check(len(decisions) == expected, "change count")
@@ -143,7 +195,11 @@ def read_changes(src, expected):
         io.StringIO(src.get("target_audit.csv").decode("utf-8-sig"))) if row["changed"] == "1"}
     observations = {e["row"]: e for e in src.records("evidence")
                     if e["row"] in audit and e["raw"] == e["live"] - 1}
-    orders = {(o["frame"], o["id"]): o for o in src.records("orders") if o["source"] == "network"}
+    stream = list(src.records("orders"))
+    # The pruned historical set lacks engine traces and is only used for a dry run.
+    if not previous:
+        verify_commands(src, stream)
+    orders = command_windows(stream, src.proof["end"])
     check(len(orders) == len(observations) == len(audit) == expected, "change evidence")
     changes = []
     for d in decisions:
@@ -163,11 +219,11 @@ def read_changes(src, expected):
             return dict(id=t[0], uid=matches[0][0], type=t[1], x=d["x"] + t[3], y=d["y"] + t[4],
                         hp=t[5], shield=t[6])
         old, new = target(d["rule"]), target(d["chosen"])
-        order = orders[f, d["actor"]]
+        order, until = orders.pop((f, d["actor"]))
         check(order["target"] == new["id"] and order["type"] == 1 and order["uid"] == actor["uid"]
               and new["uid"] == int(a["actual"]) and old["uid"] != new["uid"], "accepted attack")
         shot, hit = (int(a[k]) if int(a[k]) >= 0 else None for k in ("shot", "hit"))
-        changes.append(dict(frame=f - 1, actor=actor, old=old, new=new, packet=None, shot=shot,
+        changes.append(dict(frame=f - 1, until=until, actor=actor, old=old, new=new, packet=None, shot=shot,
                             hit=hit, damage=float(a["damage"]), excess=float(a["excess"])))
     return sorted(changes, key=lambda c: (c["frame"], c["actor"]["uid"]))
 
@@ -175,11 +231,26 @@ def read_changes(src, expected):
 def track(src, changes, casualties, tiles):
     """Keep only the factual unit observations near a target override."""
     frames, packets, hits, shots = defaultdict(set), defaultdict(list), set(), set()
-    samples = defaultdict(dict)
+    samples, roles = defaultdict(dict), {}
+    deaths = defaultdict(list)
+    for d in casualties.values():
+        deaths[d["uid"]].append(d["frame"])
     for c in changes:
+        first = c["frame"]
         for key in ("actor", "old", "new"):
             u = c[key]
-            for f in range(c["frame"], c["frame"] + 49):
+            role = (src.proof["side"] if key == "actor" else 1 - src.proof["side"], u["type"])
+            check(roles.setdefault(u["uid"], role) == role, "conflicting replay roles")
+            u["death"] = min((t for t in deaths[u["uid"]] if t >= first), default=None)
+            if key != "old" and u["death"] is not None:
+                c["until"] = min(c["until"], u["death"] - 1)
+        check(first <= c["until"] < src.proof["end"], "no observable command window")
+        # Preserve the existing 48-frame clips and, for longer commands, keep
+        # the first observation at/after until (timeline snapshots every 6 frames).
+        for key in ("actor", "old", "new"):
+            u = c[key]
+            last = first + 48 if key == "old" else max(first + 48, c["until"] + 5)
+            for f in range(first, last + 1):
                 frames[f].add(u["uid"])
     with io.BytesIO(src.get("timeline.events.gz")) as timeline:
         h = json.loads(next(timeline))
@@ -207,8 +278,10 @@ def track(src, changes, casualties, tiles):
                 shots.add((f, u[0], v[0]))
             if f in frames:
                 for z in (u, v):
-                    if z and z[0] in frames[f] and z[2] in (65, 66):
-                        samples[z[0]][f] = (z[3], z[4])
+                    if z and z[0] in frames[f]:
+                        check(roles[z[0]] == (z[1], z[2]), "wrong unit side or type")
+                        xy = (z[3], z[4])
+                        check(samples[z[0]].setdefault(f, xy) == xy, "conflicting positions")
     for row in csv.DictReader(io.StringIO(src.get("contacts.csv.gz").decode("utf-8-sig"))):
         hits.add((int(row["raw"]), int(row["source"]), int(row["target"]),
                   int(row["effective"]) / 256, int(row["excess"]) / 256))
@@ -225,14 +298,19 @@ def track(src, changes, casualties, tiles):
                   (c["hit"], actor, dest, c["damage"], c["excess"]) in hits, "hit")
         for name in ("actor", "old", "new"):
             u = c[name]
-            death = min((d["frame"] for d in casualties.values()
-                         if d["uid"] == u["uid"] and d["frame"] >= f), default=None)
-            u["death"] = death
-            u["points"] = [f, u["x"], u["y"]]
-            until = min(death if death is not None else src.proof["end"], f + 48)
-            for at in range(f + 1, until + 1):
-                if at in samples[u["uid"]]:
-                    u["points"].extend([at, *samples[u["uid"]][at]])
+            track_points = samples[u["uid"]]
+            xy = (u["x"], u["y"])
+            check(track_points.get(f, xy) == xy, "initial position disagrees with timeline")
+            pts = u["points"] = [f, *xy]
+            last = u["death"] if u["death"] is not None else src.proof["end"]
+            needed = f if name == "old" else c["until"]
+            for at in range(f + 1, min(last, max(f + 48, needed + 5)) + 1):
+                if at > f + 48 and pts[-3] >= needed:
+                    break
+                if at in track_points:
+                    check(pts[-3] >= needed or at - pts[-3] <= 6, "gap in highlight trajectory")
+                    pts.extend([at, *track_points[at]])
+            check(pts[-3] >= needed, "missing end of highlight trajectory")
 
 
 def ledger(src):
@@ -314,10 +392,12 @@ def convert(root, key, previous):
     account = src.json("account")
     check(account["network"] == r["changed"] and not account["control"]["faults"] and
           (r["arm"] == "V" or not r["changed"]), "intervention log")
-    changes = read_changes(src, r["changed"])
+    changes = read_changes(src, r["changed"], previous)
     fights, casualties = ledger(src)
     tiles = TILES[r["map"]]
     track(src, changes, casualties, tiles)
+    if not previous:
+        check(all(c["packet"] is not None for c in changes), "missing replay command packet")
     deaths = sorted(casualties.values(), key=lambda d: d["frame"])
     check(len(deaths) == account["deaths"] and all("type" in d for d in deaths), "death records")
     focus, camera = framing(src, fights, deaths, changes)
@@ -358,7 +438,7 @@ def main():
     if not args.check:
         OUT.mkdir(exist_ok=True, parents=True)
     for name, raw in payload.items():
-        if not args.check:
+        if not args.check and (not (OUT / name).exists() or (OUT / name).read_bytes() != raw):
             (OUT / name).write_bytes(raw)
         check((OUT / name).read_bytes() == raw, "published data differs " + name)
     print(len(games), "native games", sum(map(len, payload.values())), "bytes")

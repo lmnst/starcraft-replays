@@ -5,6 +5,7 @@ import json
 import os
 from collections import Counter
 from pathlib import Path
+import runpy
 import subprocess
 import unittest
 
@@ -116,6 +117,44 @@ class NativeMicroTests(unittest.TestCase):
                 self.ledger(m, g)
                 self.changes(m, g)
 
+    def test_command_sequence_and_inclusive_end(self):
+        mod = runpy.run_path(str(ROOT / "scripts/field-micro/export_native.py"))
+        windows = mod["command_windows"]
+        attack = dict(id=7, uid=2100, frame=100, seq=2, source="network", target=99)
+        before = dict(attack, seq=1, source="cpp")
+        repeat = dict(attack, seq=4, source="cpp", frame=116)
+        concurrent = dict(attack, id=8, uid=2101, seq=3)
+        # Even a repeat of the same target is a new command. An earlier
+        # order in the same frame and a different actor must not cut it short.
+        rows = windows([repeat, concurrent, attack, before], 200)
+        self.assertEqual(rows[100, 7], (attack, 114))  # replay frames 99..114
+        self.assertEqual(rows[100, 8], (concurrent, 199))
+        self.assertEqual(windows([attack, repeat], 110)[100, 7], (attack, 109))
+        with self.assertRaisesRegex(ValueError, "empty command window"):
+            windows([attack, dict(repeat, frame=100)], 200)
+        with self.assertRaisesRegex(ValueError, "ambiguous actor identity"):
+            windows([attack, dict(repeat, uid=2101)], 200)
+
+    def test_observed_highlight_windows(self):
+        # Independent reference from accepted engine commands, not inferred
+        # from shots, which may land after the attacker has begun to move.
+        expected = {
+            "tb-031-V": {16: 17, 24: 4, 29: 1, 32: 4, 38: 1, 62: 1, 64: 2, 72: 1},
+            "tc-058-V": {16: 29, 24: 5, 68: 2, 104: 1, 133: 1},
+            "tc-018-V": {16: 13, 24: 3, 32: 1, 48: 1, 103: 1},
+        }
+        windows = {}
+        for key, counts in expected.items():
+            changes = published(BASE / (key + ".json"))["changes"]
+            self.assertEqual(Counter(c["until"] - c["frame"] + 1 for c in changes), counts)
+            windows.update({(key, c["frame"], c["actor"]["uid"]): c["until"] for c in changes})
+        self.assertEqual(len(windows), 88)
+        # Same start and new target, two actors, two different cutoffs.
+        self.assertEqual(windows["tc-058-V", 10767, 3546], 10899)
+        self.assertEqual(windows["tc-058-V", 10767, 3548], 10870)
+        self.assertEqual(windows["tc-018-V", 13199, 5551], 13301)  # actor dies
+        self.assertEqual(windows["tb-031-V", 12111, 3533], 12126)  # same-target reissue
+
     @staticmethod
     def archive_tiles(name):
         return json.loads((ROOM / "data/maps" / (name.lower() + ".json")).read_bytes())["tiles"]
@@ -165,18 +204,22 @@ class NativeMicroTests(unittest.TestCase):
         self.assertLessEqual(meta["changes"], meta["opportunities"])
         if meta["arm"] == "A":
             self.assertFalse(g["changes"])
-        deaths = {(d["uid"], d["frame"]) for d in g["deaths"]}
+        deaths = {(d["uid"], d["frame"]): d for d in g["deaths"]}
         seen = set()
+        roles, samples, last_order = {}, {}, {}
+        self.assertEqual(g["changes"], sorted(g["changes"], key=lambda c: (c["frame"], c["actor"]["uid"])))
         for c in g["changes"]:
-            f = c["frame"]
-            self.assertTrue(0 <= f <= g["end"])
+            f, until = c["frame"], c["until"]
+            self.assertIs(type(until), int)
+            self.assertTrue(0 <= f <= until < g["end"])
             event = (f, c["actor"]["uid"])
             self.assertNotIn(event, seen)
             seen.add(event)
+            self.assertLess(last_order.get(event[1], -1), f)
+            last_order[event[1]] = until
             self.assertEqual(c["actor"]["type"], 66)
             self.assertNotEqual(c["old"]["uid"], c["new"]["uid"])
-            if c["packet"] is not None:
-                self.assertEqual(c["packet"], f + 3)
+            self.assertEqual(c["packet"], f + 3)
             if c["shot"] is not None:
                 self.assertTrue(f + 3 <= c["shot"] <= g["end"])
             if c["hit"] is not None:
@@ -186,15 +229,27 @@ class NativeMicroTests(unittest.TestCase):
                 self.assertEqual((c["damage"], c["excess"]), (0, 0))
             for k in ("actor", "old", "new"):
                 u = c[k]
+                role = (int(k != "actor"), u["type"], u["id"])
+                self.assertEqual(roles.setdefault(u["uid"], role), role)
                 pts = u["points"]
                 self.assertEqual(len(pts) % 3, 0)
                 self.assertEqual(pts[:3], [f, u["x"], u["y"]])
                 self.assertEqual(pts[::3], sorted(set(pts[::3])))
-                self.assertLessEqual(pts[-3], min(g["end"], f + 48))
+                needed = f if k == "old" else until
+                self.assertLessEqual(needed, pts[-3])
+                self.assertLessEqual(pts[-3], min(g["end"], max(f + 48, needed + 5)))
+                for start, stop in zip(pts[::3], pts[3::3]):
+                    if start < needed:
+                        self.assertLessEqual(stop - start, 6)
                 if u["death"] is not None:
                     self.assertIn((u["uid"], u["death"]), deaths)
+                    d = deaths[u["uid"], u["death"]]
+                    self.assertEqual(role[:2], (d["side"], d["type"]))
+                    if k != "old":
+                        self.assertLess(until, u["death"])
                     self.assertLessEqual(pts[-3], u["death"])
-                for x, y in zip(pts[1::3], pts[2::3]):
+                for frame, x, y in zip(pts[::3], pts[1::3], pts[2::3]):
+                    self.assertEqual(samples.setdefault((u["uid"], frame), (x, y)), (x, y))
                     self.within(g, x, y)
 
 

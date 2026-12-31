@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title data-nav-title="field">V5 matches · Replay Archive</title>
-  <meta name="description" content="Watch six Brood War matches with original game graphics. Compare stock N2937 with its V5 Dragoon targeting module.">
+  <meta name="description" content="Compare stock N2937 and V5 in six full matches. Replay each V5 game with live Dragoon targeting highlights.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../app.css">
   <link rel="stylesheet" href="compare.css">
@@ -37,13 +37,13 @@
     <div role="alert" id="alert" hidden></div>
     <section id="pair" aria-labelledby="pair-heading" tabindex="-1">
       <div class="bar heading"><h2 id="pair-heading"></h2><span id="conditions"></span></div>
-      <div id="pair-summary"></div>
+      <div id="pair-summary" role="group"></div>
       <div class="bar more"><p id="independent"></p><a id="watch" href="#theater"></a></div>
     </section>
     <div id="theater" tabindex="-1">
       <section id="stage">
         <div class="bar topbar">
-          <div id="switcher"></div>
+          <div id="switcher" role="group"></div>
           <div id="teams" hidden>
             <span class="team" id="own-team"><b></b><strong></strong></span>
             <span class="versus">vs</span>
@@ -63,6 +63,17 @@
           </div>
           <div id="osd" hidden></div>
         </div>
+        <div id="micro-bar" hidden>
+          <div class="micro-key">
+            <span><i class="shooter" aria-hidden="true"></i><span id="shooters"></span> <b id="active-count">0</b></span>
+            <span><i class="arrow" aria-hidden="true"></i><span id="targets"></span> <b id="target-count">0</b></span>
+            <span class="focus-key"><i aria-hidden="true">×N</i><span id="focus-key"></span></span>
+          </div>
+          <div class="order-nav">
+            <button id="prevOrder" disabled></button>
+            <button id="nextOrder" disabled></button>
+          </div>
+        </div>
         <div id="controls">
           <div class="track">
             <div id="marks"></div><input type="range" step="1" value="0" min="0" max="1" id="seek" disabled>
@@ -76,8 +87,6 @@
               <button id="ownVision" aria-pressed="false" disabled>Our vision</button>
             </div>
             <button id="follow" aria-pressed="false"></button>
-            <button id="highlight" aria-pressed="false"></button>
-            <button id="nextOrder"></button>
           </div>
           <p id="camera-help"></p>
           <p id="legend" hidden></p>
