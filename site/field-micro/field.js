@@ -31,7 +31,7 @@ const cases = [
    note:['#307 保留目标，4 帧后友军先将其击杀。修正版赢下整局，却在部队交战中净亏 2,525 点。原版也赢了，净赚 800 点。','Dragoon #307 kept its target. An ally finished it four frames later. The fixed version won but traded at −2,525. Stock N2937 also won, with a net +800.']}
 ];
 const drawing = new Battle($('battle'));
-const base = new URL('./',location.href);
+const base = new URL('./archive.html',location.href);
 const metric = (label,value,cl='') => `<div class="metric"><span>${label}</span><strong class="${cl}">${value}</strong></div>`;
 const button = (f,label,actor='') => `<button data-frame="${f}" data-actor="${actor}">${label} ${fmt(f)}</button>`;
 function options(id,rows,value) {

@@ -1,0 +1,188 @@
+"""Check the public native A/V replay set independently of the lab scripts."""
+
+import hashlib
+import json
+import os
+from collections import Counter
+from pathlib import Path
+import subprocess
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+ROOM = ROOT / "site/field-micro"
+BASE = ROOM / "native-data"
+VALIDATOR = ROOT / "build" / ("validate-replay.exe" if os.name == "nt" else "validate-replay")
+BLOCKS = {"tb-031": "Locutus", "tc-058": "Skynet", "tc-018": "BananaBrain"}
+ORDER = [block + "-" + arm for block in BLOCKS for arm in "AV"]
+COST = {61: 325, 65: 100, 66: 225, 67: 350, 68: 700, 83: 400}
+
+
+def published(path):
+    data = path.read_bytes()
+    if b"\\" in data or b"/" in data:
+        raise AssertionError("Private paths or escapes in " + path.name)
+    return json.loads(data)
+
+
+class NativeMicroTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.games = published(BASE / "index.json")["games"]
+        cls.archive = {b["id"]: b for b in published(ROOM / "data/index.json")}
+
+    def test_paired_rerun_conditions(self):
+        self.assertEqual([g["id"] for g in self.games], ORDER)
+        self.assertEqual(len({g["sha256"] for g in self.games}), len(ORDER))
+        self.assertEqual(set(BASE.glob("*.rep")), {BASE / (k + ".rep") for k in ORDER})
+        self.assertEqual(set(BASE.glob("*.json")), {BASE / (k + ".json") for k in ORDER + ["index"]})
+        for g in self.games:
+            key = g["id"]
+            b = self.archive[key[:-2]]
+            self.assertEqual((g["block"], g["arm"], g["opponent"]), (b["id"], key[-1], BLOCKS[b["id"]]))
+            for field in ("map", "seed", "host", "spawn", "opponent", "replica"):
+                self.assertEqual(g[field], b[field], (key, field))
+            self.assertIn(g["outcome"], ("win", "loss", "draw"))
+            self.assertIs(g["win"], g["outcome"] == "win")
+            self.assertEqual(g["win"], b["games"][g["arm"]]["win"], key)
+            if g["arm"] == "V":
+                self.assertGreater(g["changes"], 0, key)
+            self.assertEqual(g["rep"], key + ".rep")
+            self.assertEqual(g["data"], key + ".json")
+
+    def test_original_experiment_is_separate(self):
+        self.assertEqual(len(self.archive), 120)
+        for arm, wins, fights, per_fight, per_game in [
+            ("A", 71, 501, -24.5, -102.3), ("V", 77, 527, 56.5, 248.1)
+        ]:
+            games = [b["games"][arm] for b in self.archive.values()]
+            self.assertEqual(sum(g["win"] for g in games), wins)
+            self.assertEqual(sum(g["battles"] for g in games), fights)
+            net = sum(g["net"] for g in games)
+            self.assertEqual(round(net / fights, 1), per_fight)
+            self.assertEqual(round(net / len(games), 1), per_game)
+
+    def test_native_bytes_and_header(self):
+        for g in self.games:
+            with self.subTest(game=g["id"]):
+                self.assertIn(g["id"], ORDER)
+                path = BASE / (g["id"] + ".rep")
+                raw = path.read_bytes()
+                self.assertEqual(len(raw), g["bytes"])
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), g["sha256"])
+                self.assertEqual(raw[:16], bytes.fromhex("a77e7e2b010000000400000072655253"))
+                self.assertGreater(len(raw), 1024)
+                # Pages CI builds this repository's own validator before unittest discovery.
+                # A standalone checkout still checks the magic, size and sealed digest.
+                if VALIDATOR.is_file():
+                    res = subprocess.run([str(VALIDATOR), str(path)], check=True, timeout=30,
+                                         capture_output=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                    info = json.loads(res.stdout)
+                    self.assertTrue(info["structure_valid"])
+                    self.assertEqual(info["frames"], g["end"])
+                    self.assertEqual({q["slot"]: q["name"] for q in info["players"]},
+                                     {g["side"]: "ModelBot", 1 - g["side"]: g["opponent"]})
+
+    def test_replay_timing_camera_and_death_ledger(self):
+        for m in self.games:
+            with self.subTest(game=m["id"]):
+                self.assertIn(m["id"], ORDER)
+                path = BASE / (m["id"] + ".json")
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), m["data_sha256"])
+                g = published(path)
+                for k in ("id", "end", "side", "tiles", "focus"):
+                    self.assertEqual(g[k], m[k])
+                self.assertEqual(g["tiles"], self.archive_tiles(m["map"]))
+                self.assertTrue(g["camera"])
+                prev = -1
+                for f, x, y in g["camera"]:
+                    self.assertTrue(prev < f <= g["end"])
+                    self.within(g, x, y)
+                    prev = f
+                self.ledger(m, g)
+                self.changes(m, g)
+
+    @staticmethod
+    def archive_tiles(name):
+        return json.loads((ROOM / "data/maps" / (name.lower() + ".json")).read_bytes())["tiles"]
+
+    def within(self, g, x, y):
+        self.assertTrue(0 <= x < g["tiles"][0] * 32 and 0 <= y < g["tiles"][1] * 32, (x, y))
+
+    def ledger(self, meta, g):
+        fights = {e["fight"]: e for e in g["fights"]}
+        self.assertEqual(len(fights), len(g["fights"]))
+        self.assertTrue(fights)
+        army = [e for e in fights.values() if e["category"] == "army"]
+        self.assertEqual(len(army), meta["battles"])
+        sums = Counter()
+        full = Counter()
+        prev = -1
+        for d in g["deaths"]:
+            self.assertTrue(prev <= d["frame"] <= g["end"])
+            prev = d["frame"]
+            side, k = d["side"], d["fight"]
+            self.assertIn(side, (0, 1))
+            self.within(g, d["x"], d["y"])
+            scored = bool(k and fights[k]["category"] == "army" and d["category"] == "army")
+            self.assertIs(d["scored"], scored)
+            if k:
+                self.assertTrue(fights[k]["start"] <= prev <= fights[k]["end"])
+            if d["category"] == "army":
+                self.assertEqual(d["cost"], COST[d["type"]])
+                sums[k, side] += d["cost"]
+                if scored:
+                    full[side] += d["cost"]
+        for k, e in fights.items():
+            self.assertTrue(0 <= e["start"] <= e["frame"] <= e["end"] <= g["end"])
+            self.within(g, e["x"], e["y"])
+            self.assertEqual((e["own_loss"], e["enemy_loss"], e["net"]),
+                             (sums[k, 0], sums[k, 1], sums[k, 1] - sums[k, 0]))
+        self.assertEqual((meta["own_loss"], meta["enemy_loss"], meta["net"]),
+                         (full[0], full[1], full[1] - full[0]))
+        key = max(army or g["fights"], key=lambda e: (
+            e["own_loss"] + e["enemy_loss"], e["end"] - e["start"], -e["start"]))
+        self.assertEqual(key["fight"], g["focus"]["fight"])
+        for name in ("start", "end", "frame", "x", "y", "category"):
+            self.assertEqual(g["focus"][name], key[name])
+
+    def changes(self, meta, g):
+        self.assertEqual(len(g["changes"]), meta["changes"])
+        self.assertLessEqual(meta["changes"], meta["opportunities"])
+        if meta["arm"] == "A":
+            self.assertFalse(g["changes"])
+        deaths = {(d["uid"], d["frame"]) for d in g["deaths"]}
+        seen = set()
+        for c in g["changes"]:
+            f = c["frame"]
+            self.assertTrue(0 <= f <= g["end"])
+            event = (f, c["actor"]["uid"])
+            self.assertNotIn(event, seen)
+            seen.add(event)
+            self.assertEqual(c["actor"]["type"], 66)
+            self.assertNotEqual(c["old"]["uid"], c["new"]["uid"])
+            if c["packet"] is not None:
+                self.assertEqual(c["packet"], f + 3)
+            if c["shot"] is not None:
+                self.assertTrue(f + 3 <= c["shot"] <= g["end"])
+            if c["hit"] is not None:
+                self.assertTrue(c["shot"] <= c["hit"] <= min(g["end"], c["shot"] + 32))
+                self.assertGreaterEqual(min(c["damage"], c["excess"]), 0)
+            else:
+                self.assertEqual((c["damage"], c["excess"]), (0, 0))
+            for k in ("actor", "old", "new"):
+                u = c[k]
+                pts = u["points"]
+                self.assertEqual(len(pts) % 3, 0)
+                self.assertEqual(pts[:3], [f, u["x"], u["y"]])
+                self.assertEqual(pts[::3], sorted(set(pts[::3])))
+                self.assertLessEqual(pts[-3], min(g["end"], f + 48))
+                if u["death"] is not None:
+                    self.assertIn((u["uid"], u["death"]), deaths)
+                    self.assertLessEqual(pts[-3], u["death"])
+                for x, y in zip(pts[1::3], pts[2::3]):
+                    self.within(g, x, y)
+
+
+if __name__ == "__main__":
+    unittest.main()

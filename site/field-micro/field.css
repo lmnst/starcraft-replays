@@ -1,5 +1,7 @@
 :root{--red:#ff9a84;--old:#f2c58b;--blue:#83cdf9;--dim:#121c1b}
 [hidden]{display:none!important}
+.native-back{font-size:14px;color:var(--accent);display:inline-block;margin-bottom:14px}
+html[lang=en] .native-back [lang=zh-CN],html[lang=zh-CN] .native-back [lang=en]{display:none}
 main{padding:25px 3.8vw 42px;font-variant-numeric:tabular-nums}
 h1,h2,h3,p,figure{margin:0}
 h1{font-size:clamp(22px,2.45vw,34px);letter-spacing:-.035em;font-weight:630;line-height:1.3;margin-top:7px}

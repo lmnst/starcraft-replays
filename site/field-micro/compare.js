@@ -1,0 +1,346 @@
+import { NativePlayer } from './native.js';
+const $=id=>document.getElementById(id);
+const set=(id,s)=>{$(id).textContent=s};
+const zh=()=>document.documentElement.lang==='zh-CN';
+const L=(cn,en)=>zh()?cn:en;
+const sign=n=>n>0?'+'+n:n<0?'−'+Math.abs(n):'0';
+const tone=n=>n>0?'positive':n<0?'negative':'zero';
+const num=n=>String(n).padStart(2,'0');
+function time(frame) {
+  const t=Math.floor(frame*.042);
+  return num(Math.floor(t/60))+':'+num(t%60);
+}
+const mapTitle=m=>m==='HeartbreakRidge'?'Heartbreak Ridge':m;
+const policy=a=>a==='V'?'N2937 + V5':L('N2937 原版','Stock N2937');
+const result=m=>m.win?L('胜','Win'):L('负','Loss');
+const base='./native-data/';
+const blocks=['tb-031','tc-058','tc-018'];
+let records,historyRows,meta,game,player,ready=false,serial=0;
+let state={frame:0,end:1,playing:false,seeking:false},scrubbing=false;
+let view='follow',highlight=false,focus=null,chapters=[],shareTimer;
+let message={state:'loading'};
+const loc=()=>new URL(location.href);
+function href(id,frame=null) {
+  const u=new URL('./',location.href);
+  u.searchParams.set('lang',L('zh','en'));
+  u.searchParams.set('game',id);
+  if(frame!==null) u.searchParams.set('frame',frame);
+  return u.href;
+}
+function archive(id=''){
+  const url=new URL('./archive.html',location.href);
+  url.searchParams.set('lang',L('zh','en'));
+  if(id) url.searchParams.set('match',id);
+  else url.hash='games';
+  return url.href;
+}
+const row=id=>records.find(r=>r.id===id);
+const link=(r,css,content)=>`<a class="${css}" data-game="${r.id}" href="${href(r.id)}" aria-current="${meta.id===r.id}">${content}</a>`;
+function fullLabel(){
+  set('full',document.fullscreenElement || $('stage').classList.contains('expanded')
+    ?L('退出全屏','Exit fullscreen'):L('全屏','Fullscreen'));
+}
+function headings(){
+  const labels={
+    headline:['V5 实战对比','V5 match comparison'], 'total-label':['原实验 · 240 局','Original · 240 games'],
+    'win-label':['胜率','Win rate'],'fight-label':['每次交战净交换','Net / fight'],'net-label':['每局净交换','Net / game'],
+    rerun:['重跑回放','Rerun'],retry:['重新加载','Retry'],follow:['跟随战斗','Follow fights'],
+    highlight:['显示选敌','Targets'],nextOrder:['下一次改令','Next order'],
+    'l-head':['实时战损','Live army losses'],'cum-label':['累计净交换','Net so far'],
+    'jump-label':['关键时刻','Key moments'],restart:['从头播放','Play from start'],
+    share:['复制当前时刻链接','Copy timestamp link'],download:['下载 .rep','Download .rep'],
+    'pair-link':['对照两局 ↓','Compare ↓'],loglink:['查看对应的历史记录 ↗','Open historical log ↗'],
+    'stats-heading':['原实验结果','Original experiment'],'group-count':['10 个对手 · 120 组 · 240 局','10 opponents · 120 pairs · 240 games'],
+    scoring:['如何计算净交换？','How is net value calculated?'],logs:['全部历史交战记录 ↗','All historical logs ↗'],top:['回到播放器 ↑','Back to player ↑'],
+    'stats-note':['两版各打 120 局，V5 多赢 6 局，每次交战平均净交换提高 81 点。V5 结合了 Pluto 模仿学习、强化学习和在途弹体修正，这组对照只能评估三者合起来的效果。','Each version played 120 games. V5 won six more and gained 81 points per fight on average. This compares the full V5 package, including Pluto imitation, reinforcement learning and in-flight projectile handling. It cannot isolate the contribution of imitation.'],
+    notes:['我们按原条件多次重跑，优先选出胜负和战损接近原局的 6 场。重跑结果不计入原实验。','These six reruns were selected for similar outcomes and army losses under the original conditions. They do not count toward the experiment.'],
+    legend:['蓝圈标出龙骑士，绿箭头指向 V5 选择的目标。点击「下一次改令」逐条查看。','Blue marks the Dragoon. Green points to the chosen target. Use Next order to inspect each change.']
+  };
+  Object.entries(labels).forEach(([id,s])=>set(id,L(...s)));
+  fullLabel();
+  $('speed').setAttribute('aria-label',L('播放速度','Speed'));
+  $('seek').setAttribute('aria-label',L('回放进度','Replay position'));
+  $('logs').href=archive();
+  const heads=L(['选敌方式','胜 / 负','胜率','交战次数','每次交战净交换','每局净交换'],['Policy','Wins / losses','Win rate','Fights','Net / fight','Net / game']);
+  $('table').innerHTML='<thead><tr>'+heads.map(h=>`<th scope="col">${h}</th>`).join('')+'</tr></thead><tbody>'+
+    [['A','71 / 49','59.17%',501,'−24.5','−102.3'],['V','77 / 43','64.17%',527,'+56.5','+248.1']].map(([a,...v])=>`<tr><th scope="row">${policy(a)}</th>${v.map(k=>`<td>${k}</td>`).join('')}</tr>`).join('')+'</tbody>';
+  $('why').innerHTML='<p>'+L('只统计纳入部队交战的作战单位阵亡价值。单位价值 = 矿物 + 2 × 瓦斯。净交换 = 敌方损失 − 我方损失。例如，击毁两名龙骑士、我方损失一名，净交换就是 +225。双方尚未阵亡的单位即使受伤也不计损失。','Only combat units killed in qualifying army fights count. Unit value = minerals + 2 × gas. Net = enemy losses − our losses. Losing one Dragoon while destroying two gives +225. Damage to surviving units does not count.')+'</p>';
+}
+function panels(){
+  $('fixtures').innerHTML=blocks.map((b,i)=>{
+    const r=row(b+'-'+meta.arm);
+    return link(r,'fixture',`<em>${num(i+1)}</em><b>${r.opponent}</b><small>${mapTitle(r.map)}</small>`);
+  }).join('');
+  const pair=['A','V'].map(a=>row(meta.block+'-'+a));
+  $('switcher').innerHTML=pair.map(r=>link(r,'',policy(r.arm))).join('');
+  set('map',mapTitle(meta.map)+'　·　'+time(meta.end));
+  set('versus',policy(meta.arm)+' vs '+meta.opponent);
+  const orig=historyRows.find(h=>h.id===meta.block).games;
+  const differs=orig[meta.arm].win!==meta.win;
+  set('result',L('重跑','Rerun · ')+result(meta)+(differs?L('　原局','　Original · ')+result(orig[meta.arm]):''));
+  $('result').className=meta.win?'positive':'negative';
+  set('story',meta.arm==='A'
+    ?L('原版 C++ 规则决定龙骑士的攻击目标。切到 V5，观察相同开局下双方如何集火。','C++ rules choose each Dragoon’s target. Switch to V5 to compare focus fire from the same starting setup.')
+    :L(`V5 只调整龙骑士的攻击目标，本局共改令 ${meta.changes} 次。走位和调兵仍由原版负责。`,`V5 changed ${meta.changes} Dragoon target orders in this match. Movement and deployment stayed with N2937.`));
+  $('download').href=base+meta.rep;
+  $('download').download=meta.rep;
+  $('loglink').href=archive(meta.id);
+  set('pair-heading',meta.opponent+L(' · 两场重跑对照',' · Two reruns'));
+  set('conditions',mapTitle(meta.map)+' · '+L('相同出生点和种子','Same spawns and seed')+' '+meta.seed);
+  $('pair-summary').innerHTML=pair.map(r=>{
+    const old=orig[r.arm];
+    const values=[[L('时长','Duration'),time(r.end)],[L('交战次数','Fights'),r.battles],[L('V5 改令','V5 changes'),r.arm==='A'?'—':r.changes],[L('净交换','Net'),sign(r.net),tone(r.net)]];
+    return link(r,'sum-card',`<div class="bar"><b>${policy(r.arm)}</b><b class="${r.win?'positive':'negative'}">${result(r)}</b></div>
+    <div class="sum-grid">${values.map(([k,v,c])=>`<div><small>${k}</small><strong class="${c||''}">${v}</strong></div>`).join('')}</div>
+    <div class="original">${L('历史原局','Historical match')} · ${result(old)}　${L('净交换','Net')} ${sign(old.net)}　${old.battles} ${L('次交战','fights')}</div>`);
+  }).join('');
+  set('independent',L('两场战斗的时间和兵力会不同。切换版本后，播放器会定位到各自战损最大的交战。','Timings and army sizes can differ. Each replay opens at the fight with the highest combined losses.'));
+}
+
+function makeChapters(){
+  const fights=game.fights.filter(f=>f.category==='army').sort((a,b)=>a.start-b.start);
+  const big=fights.find(f=>f.fight===game.focus.fight)||game.focus;
+  const choices=[];
+  function add(item,label,frame,order=false){
+    const at=Math.max(0,frame);
+    if(choices.some(c=>Math.abs(at-c.at)<(order?12:165)))return;
+    choices.push({item,label,at,order});
+  }
+  add(big,L('主力交战','Main engagement'),Math.max(big.start-64,big.frame-100));
+  const order=game.changes.find(o=>o.frame>=big.start && o.frame<=big.end && o.hit!=null)
+    ||game.changes.find(o=>o.hit!=null)||game.changes[0];
+  if(order)add(order,L('V5 改变攻击目标','V5 retargets'),order.frame,true);
+  if(fights.length){
+    if(fights[0]!==big || big.frame-big.start>240) add(fights[0],L('首次部队交战','First engagement'),fights[0].start-72);
+    const last=fights.at(-1);
+    if(last!==big) add(last,L('最后一次交战','Last engagement'),last.start-72);
+    else if(last.end-big.frame>300) add(last,L('交战尾声','Closing exchange'),last.end-150);
+  }
+  chapters=choices.sort((a,b)=>a.at-b.at);
+  $('chapters').innerHTML=chapters.map((c,i)=>`<button data-chapter="${i}" ${ready?'':'disabled'}><small>${time(c.at)}</small><span>${c.label}</span><b aria-hidden="true">${c.order?'◎':'▶'}</b></button>`).join('');
+  $('marks').innerHTML=[...fights.map(f=>[f.start,'']),...game.changes.map(o=>[o.frame,'order'])].map(([at,k])=>`<i class="${k}" style="left:${(100*at/game.end).toFixed(3)}%"></i>`).join('');
+}
+function updateOptions(){
+  $('follow').setAttribute('aria-pressed',view==='follow');
+  for (const id of ['highlight','nextOrder']){
+    $(id).disabled=!ready||!game?.changes.length;
+    $(id).hidden=!game?.changes.length;
+  }
+  $('highlight').setAttribute('aria-pressed',highlight);
+  $('legend').hidden=!highlight;
+  showOrder(state.frame);
+  player?.setOptions({zh:zh(),view,labels:highlight,orders:highlight,focus});
+}
+function controls(){
+  for(const id of ['seek','speed','play','follow','restart']) $(id).disabled=!ready;
+  for(const b of $('chapters').children)b.disabled=!ready;
+  $('share').disabled=!ready;
+  updateOptions();
+}
+// C++ only proposed the original target. The accepted command went to the new target.
+function target(u){
+  const names={61:['黑暗圣堂武士','Dark Templar'],64:['探机','Probe'],65:['狂热者','Zealot'],66:['龙骑士','Dragoon'],67:['高阶圣堂武士','High Templar'],68:['执政官','Archon'],83:['金甲虫','Reaver'],162:['光子炮','Photon Cannon']};
+  const unit=names[u.type]?L(...names[u.type]):L('单位','Unit');
+  return unit+' #'+u.id+' ('+u.hp+' + '+u.shield+')';
+}
+function showOrder(frame){
+  if(!game||!highlight)return;
+  const event=state.activeOrder;
+  if(!event || frame-event.frame>48){
+    set('legend',L('蓝圈标出龙骑士，绿箭头指向 V5 选择的目标。点击「下一次改令」逐条查看。','Blue marks the Dragoon. Green points to its target. Use Next order to inspect each change.'));
+    return;
+  }
+  set('legend',L('改令 ','Order ')+(game.changes.indexOf(event)+1)+' / '+game.changes.length+' · F'+event.frame+' · '+L('龙骑士','Dragoon')+' #'+event.actor.id+'　'+
+    L('原建议','Proposed')+' '+target(event.old)+' → V5 '+target(event.new)+'　'+L('（生命 + 护盾）','(HP + shields)'));
+}
+let ledgerKey='';
+function updateFrame(s){
+  state=s;
+  const {frame,end,seeking,playing}=s;
+  if(!scrubbing)$('seek').value=frame;
+  set('frame','F'+frame);
+  set('time',time(scrubbing?+$('seek').value:frame)+' / '+time(end));
+  set('play',playing?L('暂停','Pause'):frame>=end?L('重播','Replay'):L('播放','Play'));
+  $('osd').hidden=!seeking || !ready;
+  if(seeking)set('osd',L('正在定位…','Seeking…'));
+  if(!game)return;
+  showOrder(frame);
+  const cost=[0,0],count=[0,0];
+  const active=game.fights.filter(f=>f.category==='army'&&f.start<=frame&&f.end>=frame);
+  const balances=new Map(active.map(f=>[f.fight,0]));
+  for(const d of game.deaths){
+    if(d.frame>frame)break;
+    if(!d.scored)continue;
+    cost[d.side]+=d.cost;
+    count[d.side]++;
+    if(balances.has(d.fight))balances.set(d.fight,balances.get(d.fight)+(d.side?d.cost:-d.cost));
+  }
+  const key=[zh(),...cost,...count,s.ownColor,s.enemyColor,...Array.from(balances.entries()),chapters.findIndex(c=>frame>=c.at&&frame<c.at+72)].join('/');
+  if(key===ledgerKey)return;
+  ledgerKey=key;
+  const net=cost[1]-cost[0];
+  $('running-net').className=tone(net);
+  set('running-net',sign(net));
+  $('casualties').innerHTML=L(['我方损失','敌方损失'],['Ours','Opponent']).map((name,i)=>`<div class="balance"><span><i class="swatch" hidden></i>${name}</span><small>${count[i]} ${L('个单位',count[i]===1?'unit':'units')}</small><b>${cost[i]}</b></div>`).join('');
+  $('casualties').querySelectorAll('.swatch').forEach((dot,i)=>{
+    const color=i?s.enemyColor:s.ownColor;
+    if(color){dot.style.backgroundColor=color;dot.hidden=false}
+  });
+  $('local-fight').innerHTML=balances.size?Array.from(balances,([id,net])=>
+    `<div class="bar"><span>${L('交战 #','Fight #')}${id} · ${L('当前净交换','Net so far')}</span><b class="${tone(net)}">${sign(net)}</b></div>`).join(''):
+    `<span class="zero">${L('当前没有计分交战','Between scored fights')}</span>`;
+  Array.from($('chapters').children).forEach((b,i)=>b.setAttribute('aria-current',frame>=chapters[i].at&&frame<chapters[i].at+72));
+}
+function showStatus(m){
+  message=m;
+  const error=m.state==='error', done=m.state==='ready';
+  $('screen-msg').hidden=done;
+  $('retry').hidden=!error;
+  $('progress').hidden=error;
+  if(done)return;
+  const got=m.state==='download' && Number.isFinite(m.percent);
+  if(got)$('progress').value=m.percent;
+  else $('progress').removeAttribute('value');
+  set('status',error?L('回放加载失败','Unable to load replay'):got?L('游戏资源加载中 ','Loading assets ')+Math.round(m.percent)+'%':L('正在准备回放…','Preparing replay…'));
+  set('substatus',error?m.message:L('首次加载需要下载游戏资源，请稍候。','Your first visit downloads the viewer’s game assets.'));
+}
+function selectMoment(item,frame,play,order=false){
+  if(!ready)return;
+  focus=item;
+  view='follow';
+  if(order)highlight=true;
+  updateOptions();
+  player.seek(frame,play);
+}
+async function getJSON(path){
+  const res=await fetch(path);
+  if(!res.ok)throw Error('HTTP '+res.status+' · '+path);
+  return res.json();
+}
+async function openMatch(){
+  const token=++serial;
+  ready=false;
+  player?.destroy();
+  player=game=focus=null;
+  view='follow'; highlight=scrubbing=false;
+  ledgerKey='';
+  $('alert').hidden=true;
+  $('chapters').replaceChildren();$('marks').replaceChildren();
+  ['casualties','local-fight','running-net','frame'].forEach(id=>set(id,''));
+  showStatus({state:'loading'});
+  controls();
+  try{
+    if(!records){
+      const [index,old]=await Promise.all([getJSON(base+'index.json'),getJSON('./data/index.json')]);
+      if(token!==serial)return;
+      records=index.games;
+      historyRows=old;
+    }
+    const q=loc().searchParams;
+    meta=row(q.get('game')) || row('tb-031-V');
+    panels();
+    $('seek').max=meta.end;
+    updateFrame({frame:0,end:meta.end,playing:false,seeking:false});
+    const data=await getJSON(base+meta.data);
+    if(token!==serial)return;
+    if(data.id!==meta.id||data.end!==meta.end||data.changes.length!==meta.changes)throw Error('Replay / timeline mismatch');
+    game={...meta,...data};
+    makeChapters();
+    const main=chapters.find(c=>c.item.fight===game.focus.fight && c.at===Math.max(0,game.focus.start-64,game.focus.frame-100))||chapters[0];
+    const custom=q.has('frame')&&/^\d+$/.test(q.get('frame'));
+    const frame=custom?Math.min(+q.get('frame'),game.end):main.at;
+    const specified=game.changes[Number(q.get('order'))-1];
+    const changed=custom&&(specified&&specified.frame<=frame&&frame-specified.frame<=48?specified:game.changes.find(c=>c.frame===frame));
+    focus=changed||(custom?game.fights.find(f=>f.start<=frame&&frame<=f.end):main.item)||null;
+    highlight=!!changed || (q.get('targets')==='1'&&game.changes.length>0);
+    player=new NativePlayer($('host'),{
+      onFrame:s=>{if(token===serial)updateFrame(s)},
+      onStatus:m=>{
+        if(token!==serial)return;
+        showStatus(m);
+        if(m.state==='ready'||m.state==='error'){
+          ready=m.state==='ready';controls();
+        }
+      },
+      onViewChange:v=>{if(token===serial){view=v;updateOptions()}}
+    });
+    await player.load(game,{rep:base+meta.rep,frame,playing:false,speed:+$('speed').value,zh:zh(),view,labels:highlight,orders:highlight,focus});
+  }catch(e){
+    if(token===serial) showStatus({state:'error',message:e.message});
+  }
+}
+
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[data-game]');
+  if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();
+  if(a.dataset.game!==meta?.id){history.pushState({},'',a.href);openMatch()}
+  if(a.classList.contains('sum-card'))$('fixtures').scrollIntoView({block:'start'});
+});
+$('retry').onclick=openMatch;
+$('play').onclick=()=>player.play(!state.playing);
+$('restart').onclick=()=>selectMoment(null,0,true);
+$('speed').onchange=()=>player.setSpeed(+$('speed').value);
+$('seek').oninput=()=>{
+  scrubbing=true;
+  set('time',time(+$('seek').value)+' / '+time(state.end));
+};
+$('seek').onchange=()=>{
+  scrubbing=false;
+  focus=null;updateOptions();
+  player.seek(+$('seek').value,state.playing);
+};
+$('seek').onpointercancel=()=>{scrubbing=false;updateFrame(state)};
+$('follow').onclick=()=>{view=view==='follow'?'free':'follow';updateOptions()};
+$('highlight').onclick=()=>{highlight=!highlight;updateOptions()};
+$('nextOrder').onclick=()=>{
+  const same=focus?.actor && focus.frame===state.frame;
+  const c=same?game.changes[(game.changes.indexOf(focus)+1)%game.changes.length]:
+    game.changes.find(c=>c.frame>state.frame)||game.changes[0];
+  if(c)selectMoment(c,c.frame,false,true);
+};
+$('chapters').onclick=e=>{
+  const button=e.target.closest('[data-chapter]');
+  if(!button||!ready)return;
+  const {item,at,order}=chapters[+button.dataset.chapter];
+  selectMoment(item,at,!order,order);
+};
+$('share').onclick=async()=>{
+  const u=new URL(href(meta.id,state.frame));
+  if(highlight)u.searchParams.set('targets','1');
+  if(highlight&&state.orderNumber)u.searchParams.set('order',state.orderNumber);
+  try{
+    await navigator.clipboard.writeText(u.href);
+    set('share',L('链接已复制','Copied'));
+    clearTimeout(shareTimer);
+    shareTimer=setTimeout(()=>set('share',L('复制当前时刻链接','Copy timestamp link')),1900);
+  }catch{window.prompt(L('复制链接','Copy link'),u.href)}
+};
+function expanded(on){
+  [document.body,$('stage')].forEach(el=>el.classList.toggle('expanded',on));
+  fullLabel();
+}
+$('full').onclick=async()=>{
+  if(document.fullscreenElement)return document.exitFullscreen();
+  if($('stage').classList.contains('expanded'))return expanded(false);
+  try{await $('stage').requestFullscreen()}catch{expanded(true)}
+};
+document.addEventListener('fullscreenchange',fullLabel);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('stage').classList.contains('expanded'))expanded(false);
+  if(!ready||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,select,a,button,summary'))return;
+  if(e.code==='Space'){e.preventDefault();player.play(!state.playing)}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();
+    player.seek(state.frame+(e.key==='ArrowLeft'?-120:120),state.playing);
+  }
+});
+document.addEventListener('site-language-change',()=>{
+  headings();
+  if(meta)panels();
+  if(game){makeChapters();updateOptions();updateFrame(state)}
+  showStatus(message);
+});
+window.addEventListener('popstate',openMatch);
+headings();
+openMatch();

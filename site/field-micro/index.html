@@ -3,13 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title data-nav-title="field">Micro review · Replay Archive</title>
-  <meta name="description" content="Inspect Dragoon targeting, projectile counts and combat trades in 360 paired OpenBW games.">
+  <title data-nav-title="field">V5 matches · Replay Archive</title>
+  <meta name="description" content="Watch six Brood War matches with original game graphics. Compare stock N2937 with its V5 Dragoon targeting module.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../app.css">
-  <link rel="stylesheet" href="field.css">
+  <link rel="stylesheet" href="compare.css">
   <script src="../navigation.js" defer></script>
-  <script type="module" src="field.js"></script>
+  <script>
+    // Keep all historical references on their original recorded timelines.
+    const legacyParams = new URLSearchParams(location.search);
+    if (!legacyParams.has('game') && (legacyParams.has('match') || legacyParams.has('case') || ['#results','#games'].includes(location.hash))) {
+      location.replace('archive.html' + location.search + location.hash);
+    }
+  </script>
+  <script type="module" src="compare.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -24,75 +31,92 @@
       <a href="../neural-network/" data-nav="neural">Neural network</a>
       <a href="../micro-viz/" data-nav="microviz">Micro viz</a>
       <a href="../pluto-micro/" data-nav="pluto">Pluto micro</a>
-      <a href="./" data-nav="field" aria-current="page">Micro review</a>
+      <a href="./" data-nav="field" aria-current="page">V5 matches</a>
       <button id="language" type="button" lang="zh-CN">中文</button>
     </nav>
   </header>
   <main id="main">
     <div class="intro">
-      <div><div class="eyebrow" id="kicker">MICRO 03 / OPENBW</div><h1 id="title">Field micro review</h1></div>
-      <div class="quick"><span id="population"></span><a href="#results" id="results-link"></a></div>
-    </div>
-    <div id="cases" class="case-row"></div>
-    <div id="alert" hidden role="alert"></div>
-    <div id="study">
-      <div id="stage">
-        <div class="player-head"><span id="caption"></span><span id="time"></span></div>
-        <div id="screen">
-          <canvas id="battle" tabindex="0"></canvas>
-          <div id="loading" role="status">Loading…</div>
-        </div>
-        <div class="control">
-          <div class="toolbar" id="views">
-            <select id="camera"></select>
-            <label><input type="checkbox" id="labels" checked><span id="labels-t"></span></label>
-            <label><input type="checkbox" id="orders" checked><span id="orders-t"></span></label>
-            <button id="full"></button>
-          </div>
-          <div class="bar"><input id="seek" type="range" min="0" max="1" value="0" step="1"><div id="marks"></div></div>
-          <div class="toolbar playback">
-            <button id="play" class="em"></button>
-            <button id="back">−1</button><button id="next">+1</button>
-            <select id="speed"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option><option>4×</option><option>8×</option><option>16×</option><option>32×</option><option>64×</option></select>
-            <button id="clip"></button><button id="wide"></button>
-          </div>
-          <div class="toolbar" id="moments"></div>
-        </div>
+      <div>
+        <div class="eyebrow" id="kicker">MICRO 03　/　OPENBW</div>
+        <h1 id="headline">V5 match comparison</h1>
       </div>
-      <aside id="inspector">
-        <div id="explain"></div>
-        <div id="logic"></div>
-        <div id="effects"></div>
+      <a id="totals" href="#stats">
+        <b id="total-label">240 games</b>
+        <span><small id="win-label">Win rate</small><strong>59.17% → 64.17%</strong></span>
+        <span><small id="fight-label">Net / fight</small><strong>−24.5 → +56.5</strong></span>
+        <span><small id="net-label">Net / game</small><strong>−102.3 → +248.1</strong></span>
+        <span aria-hidden="true">↓</span>
+      </a>
+    </div>
+    <div id="fixtures" class="fixtures"></div>
+    <div role="alert" id="alert" hidden></div>
+    <div id="theater">
+      <section id="stage">
+        <div class="bar topbar">
+          <div id="switcher"></div>
+          <span id="rerun">Rerun</span>
+          <button type="button" id="full">Fullscreen</button>
+        </div>
+        <div id="viewport">
+          <div id="host"></div>
+          <div id="screen-msg" role="status">
+            <div class="emblem" aria-hidden="true">V5</div>
+            <strong id="status">Loading…</strong>
+            <span id="substatus"></span>
+            <progress id="progress" max="100"></progress>
+            <button id="retry" hidden>Retry</button>
+          </div>
+          <div id="osd" hidden></div>
+        </div>
+        <div id="controls">
+          <div class="track">
+            <div id="marks"></div><input type="range" step="1" value="0" min="0" max="1" id="seek" disabled>
+          </div>
+          <div class="bar actions">
+            <button id="play" class="primary" disabled>Play</button>
+            <span id="time">00:00 / --:--</span>
+            <select id="speed" disabled><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option></select>
+            <button id="follow" aria-pressed="true"></button>
+            <button id="highlight" aria-pressed="false"></button>
+            <button id="nextOrder"></button>
+          </div>
+          <p id="legend" hidden></p>
+        </div>
+      </section>
+      <aside>
+        <div class="context">
+          <div class="bar"><span id="map"></span><span id="result"></span></div>
+          <h2 id="versus"></h2>
+          <p id="story"></p>
+        </div>
+        <section id="ledger">
+          <div class="bar"><h3 id="l-head"></h3><span id="frame"></span></div>
+          <div id="netline"><span id="cum-label"></span><strong id="running-net">0</strong></div>
+          <div id="casualties"></div>
+          <div id="local-fight"></div>
+        </section>
+        <section id="jump">
+          <div class="bar"><h3 id="jump-label"></h3><button id="restart"></button></div>
+          <div id="chapters"></div>
+        </section>
       </aside>
     </div>
-    <div class="note-row"><p id="disclaimer"></p><button id="copy"></button></div>
-    <div class="selects">
-      <label><span id="fight-label"></span><select id="fights"></select></label>
-      <label><span id="pick-label"></span><select id="picks"></select></label>
-      <label><span id="change-label"></span><select id="changes"></select></label>
+    <div id="under" class="bar">
+      <span id="notes"></span>
+      <div class="bar tools"><button id="share"></button><a id="download" download></a><a id="pair-link" href="#pair"></a></div>
     </div>
-    <div class="subheading"><h2 id="variants"></h2><span id="condition"></span></div>
-    <div id="arms"></div>
-    <p id="caveat"></p>
-    <section id="results">
-      <div class="eyebrow" id="result-tag"></div><h2 id="result-head"></h2>
-      <div class="scroll"><table id="summary"></table></div>
-      <p id="interpretation"></p>
-      <h2 id="training-head"></h2>
-      <div id="training"></div>
-      <p id="training-note"></p>
-      <details><summary id="method-head"></summary><div id="methods"></div></details>
+    <section id="pair" class="below">
+      <div class="bar heading"><h2 id="pair-heading"></h2><span id="conditions"></span></div>
+      <div id="pair-summary"></div>
+      <div class="bar more"><p id="independent"></p><a id="loglink"></a></div>
     </section>
-    <section id="games">
-      <div class="subheading"><h2 id="archive"></h2><span id="how"></span></div>
-      <div class="toolbar filters-row">
-        <select id="opponent"></select><select id="map"></select><select id="round"></select>
-        <input type="search" autocomplete="off" id="search" maxlength="72">
-        <button id="reset"></button><span id="count2"></span>
-      </div>
-      <div class="scroll"><table id="catalog"></table></div>
-      <div class="toolbar pages"><button id="previous"></button><span id="page"></span><button id="forward"></button></div>
+    <section id="stats" class="below">
+      <div class="bar heading"><h2 id="stats-heading"></h2><span id="group-count"></span></div>
+      <div class="scroll"><table id="table"></table></div>
+      <p id="stats-note"></p>
+      <details><summary id="scoring"></summary><div id="why"></div></details>
     </section>
+    <footer><a id="logs"></a><a id="top" href="#main"></a></footer>
   </main>
-  <footer><span id="footer"></span><a href="#main" id="up"></a></footer>
 </body></html>
