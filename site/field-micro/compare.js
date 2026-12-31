@@ -15,7 +15,7 @@ const policy=a=>a==='V'?'N2937 + V5':L('N2937 原版','Stock N2937');
 const result=m=>m.win?L('胜','Win'):L('负','Loss');
 const base='./native-data/';
 const blocks=['tb-031','tc-058','tc-018'];
-let records,historyRows,meta,game,player,ready=false,serial=0;
+let records,meta,game,player,ready=false,serial=0;
 let state={frame:0,end:1,playing:false,seeking:false},scrubbing=false;
 let view='follow',highlight=false,focus=null,chapters=[],shareTimer;
 let message={state:'loading'};
@@ -27,13 +27,6 @@ function href(id,frame=null) {
   if(frame!==null) u.searchParams.set('frame',frame);
   return u.href;
 }
-function archive(id=''){
-  const url=new URL('./archive.html',location.href);
-  url.searchParams.set('lang',L('zh','en'));
-  if(id) url.searchParams.set('match',id);
-  else url.hash='games';
-  return url.href;
-}
 const row=id=>records.find(r=>r.id===id);
 const link=(r,css,content)=>`<a class="${css}" data-game="${r.id}" href="${href(r.id)}" aria-current="${meta.id===r.id}">${content}</a>`;
 function fullLabel(){
@@ -42,29 +35,20 @@ function fullLabel(){
 }
 function headings(){
   const labels={
-    headline:['V5 实战对比','V5 match comparison'], 'total-label':['原实验 · 240 局','Original · 240 games'],
-    'win-label':['胜率','Win rate'],'fight-label':['每次交战净交换','Net / fight'],'net-label':['每局净交换','Net / game'],
+    headline:['V5 实战对比','V5 match comparison'], 'count-label':['3 个对手 · 6 场完整对局','3 opponents · 6 full matches'],
     rerun:['重跑回放','Rerun'],retry:['重新加载','Retry'],follow:['跟随战斗','Follow fights'],
     highlight:['显示选敌','Targets'],nextOrder:['下一次改令','Next order'],
     'l-head':['实时战损','Live army losses'],'cum-label':['累计净交换','Net so far'],
     'jump-label':['关键时刻','Key moments'],restart:['从头播放','Play from start'],
     share:['复制当前时刻链接','Copy timestamp link'],download:['下载 .rep','Download .rep'],
-    'pair-link':['对照两局 ↓','Compare ↓'],loglink:['查看对应的历史记录 ↗','Open historical log ↗'],
-    'stats-heading':['原实验结果','Original experiment'],'group-count':['10 个对手 · 120 组 · 240 局','10 opponents · 120 pairs · 240 games'],
-    scoring:['如何计算净交换？','How is net value calculated?'],logs:['全部历史交战记录 ↗','All historical logs ↗'],top:['回到播放器 ↑','Back to player ↑'],
-    'stats-note':['两版各打 120 局，V5 多赢 6 局，每次交战平均净交换提高 81 点。V5 结合了 Pluto 模仿学习、强化学习和在途弹体修正，这组对照只能评估三者合起来的效果。','Each version played 120 games. V5 won six more and gained 81 points per fight on average. This compares the full V5 package, including Pluto imitation, reinforcement learning and in-flight projectile handling. It cannot isolate the contribution of imitation.'],
-    notes:['我们按原条件多次重跑，优先选出胜负和战损接近原局的 6 场。重跑结果不计入原实验。','These six reruns were selected for similar outcomes and army losses under the original conditions. They do not count toward the experiment.'],
+    'pair-link':['对照两局 ↓','Compare ↓'],top:['回到播放器 ↑','Back to player ↑'],
+    notes:['这 6 场是按原实验条件重跑后筛选的对局，未计入原实验统计。','These six selected reruns are separate from the original experiment.'],
     legend:['蓝圈标出龙骑士，绿箭头指向 V5 选择的目标。点击「下一次改令」逐条查看。','Blue marks the Dragoon. Green points to the chosen target. Use Next order to inspect each change.']
   };
   Object.entries(labels).forEach(([id,s])=>set(id,L(...s)));
   fullLabel();
   $('speed').setAttribute('aria-label',L('播放速度','Speed'));
   $('seek').setAttribute('aria-label',L('回放进度','Replay position'));
-  $('logs').href=archive();
-  const heads=L(['选敌方式','胜 / 负','胜率','交战次数','每次交战净交换','每局净交换'],['Policy','Wins / losses','Win rate','Fights','Net / fight','Net / game']);
-  $('table').innerHTML='<thead><tr>'+heads.map(h=>`<th scope="col">${h}</th>`).join('')+'</tr></thead><tbody>'+
-    [['A','71 / 49','59.17%',501,'−24.5','−102.3'],['V','77 / 43','64.17%',527,'+56.5','+248.1']].map(([a,...v])=>`<tr><th scope="row">${policy(a)}</th>${v.map(k=>`<td>${k}</td>`).join('')}</tr>`).join('')+'</tbody>';
-  $('why').innerHTML='<p>'+L('只统计纳入部队交战的作战单位阵亡价值。单位价值 = 矿物 + 2 × 瓦斯。净交换 = 敌方损失 − 我方损失。例如，击毁两名龙骑士、我方损失一名，净交换就是 +225。双方尚未阵亡的单位即使受伤也不计损失。','Only combat units killed in qualifying army fights count. Unit value = minerals + 2 × gas. Net = enemy losses − our losses. Losing one Dragoon while destroying two gives +225. Damage to surviving units does not count.')+'</p>';
 }
 function panels(){
   $('fixtures').innerHTML=blocks.map((b,i)=>{
@@ -75,26 +59,21 @@ function panels(){
   $('switcher').innerHTML=pair.map(r=>link(r,'',policy(r.arm))).join('');
   set('map',mapTitle(meta.map)+'　·　'+time(meta.end));
   set('versus',policy(meta.arm)+' vs '+meta.opponent);
-  const orig=historyRows.find(h=>h.id===meta.block).games;
-  const differs=orig[meta.arm].win!==meta.win;
-  set('result',L('重跑','Rerun · ')+result(meta)+(differs?L('　原局','　Original · ')+result(orig[meta.arm]):''));
+  set('result',L('重跑','Rerun · ')+result(meta));
   $('result').className=meta.win?'positive':'negative';
   set('story',meta.arm==='A'
     ?L('原版 C++ 规则决定龙骑士的攻击目标。切到 V5，观察相同开局下双方如何集火。','C++ rules choose each Dragoon’s target. Switch to V5 to compare focus fire from the same starting setup.')
     :L(`V5 只调整龙骑士的攻击目标，本局共改令 ${meta.changes} 次。走位和调兵仍由原版负责。`,`V5 changed ${meta.changes} Dragoon target orders in this match. Movement and deployment stayed with N2937.`));
   $('download').href=base+meta.rep;
   $('download').download=meta.rep;
-  $('loglink').href=archive(meta.id);
   set('pair-heading',meta.opponent+L(' · 两场重跑对照',' · Two reruns'));
   set('conditions',mapTitle(meta.map)+' · '+L('相同出生点和种子','Same spawns and seed')+' '+meta.seed);
   $('pair-summary').innerHTML=pair.map(r=>{
-    const old=orig[r.arm];
     const values=[[L('时长','Duration'),time(r.end)],[L('交战次数','Fights'),r.battles],[L('V5 改令','V5 changes'),r.arm==='A'?'—':r.changes],[L('净交换','Net'),sign(r.net),tone(r.net)]];
     return link(r,'sum-card',`<div class="bar"><b>${policy(r.arm)}</b><b class="${r.win?'positive':'negative'}">${result(r)}</b></div>
-    <div class="sum-grid">${values.map(([k,v,c])=>`<div><small>${k}</small><strong class="${c||''}">${v}</strong></div>`).join('')}</div>
-    <div class="original">${L('历史原局','Historical match')} · ${result(old)}　${L('净交换','Net')} ${sign(old.net)}　${old.battles} ${L('次交战','fights')}</div>`);
+    <div class="sum-grid">${values.map(([k,v,c])=>`<div><small>${k}</small><strong class="${c||''}">${v}</strong></div>`).join('')}</div>`);
   }).join('');
-  set('independent',L('两场战斗的时间和兵力会不同。切换版本后，播放器会定位到各自战损最大的交战。','Timings and army sizes can differ. Each replay opens at the fight with the highest combined losses.'));
+  set('independent',L('净交换 = 敌方战损 − 我方战损。阵亡单位按矿物 + 2 × 瓦斯计价。','Net = enemy losses − our losses. Each fallen combat unit counts as minerals + 2 × gas.'));
 }
 
 function makeChapters(){
@@ -231,12 +210,23 @@ async function openMatch(){
   controls();
   try{
     if(!records){
-      const [index,old]=await Promise.all([getJSON(base+'index.json'),getJSON('./data/index.json')]);
+      const index=await getJSON(base+'index.json');
       if(token!==serial)return;
       records=index.games;
-      historyRows=old;
     }
-    const q=loc().searchParams;
+    const url=loc(), q=url.searchParams;
+    // Bookmarks from the retired timeline cannot reuse frames from a different game.
+    if(q.has('match') || q.has('case') || ['#games','#results','#stats'].includes(url.hash)){
+      if(!q.has('game')){
+        const old=q.get('match');
+        const named=records.find(r=>r.arm==='V' && r.opponent.toLowerCase()===q.get('case'));
+        const candidate=old?row(old):named;
+        for(const k of ['frame','actor','order','targets'])q.delete(k);
+        if(candidate)q.set('game',candidate.id);
+      }
+      q.delete('match');q.delete('case');url.hash='';
+      history.replaceState(null,'',url);
+    }
     meta=row(q.get('game')) || row('tb-031-V');
     panels();
     $('seek').max=meta.end;

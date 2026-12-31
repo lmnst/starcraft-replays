@@ -50,6 +50,20 @@ class NativeMicroTests(unittest.TestCase):
             self.assertEqual(g["rep"], key + ".rep")
             self.assertEqual(g["data"], key + ".json")
 
+    def test_public_gallery_only_contains_native_matches(self):
+        gallery = ROOT / "dist/field-micro"
+        if not gallery.is_dir():
+            self.skipTest("Build the website to verify its published files")
+        self.assertEqual({p.name for p in gallery.iterdir()}, {
+            "index.html", "compare.css", "compare.js", "native.js", "native-data", "archive.html"
+        })
+        self.assertEqual({p.stem for p in (gallery / "native-data").glob("*.rep")}, set(ORDER))
+        self.assertIn("location.replace(", (gallery / "archive.html").read_text(encoding="utf8"))
+        for name in ("index.html", "compare.js"):
+            source = (gallery / name).read_text(encoding="utf8")
+            for old in ["archive.html", "./data/index.json", "field.js", "battle.js", "field.css"]:
+                self.assertNotIn(old, source)
+
     def test_original_experiment_is_separate(self):
         self.assertEqual(len(self.archive), 120)
         for arm, wins, fights, per_fight, per_game in [

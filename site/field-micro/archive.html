@@ -2,98 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title data-nav-title="field">Micro review · Replay Archive</title>
-  <meta name="description" content="Inspect Dragoon targeting, projectile counts and combat trades in 360 paired OpenBW games.">
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="../app.css">
-  <link rel="stylesheet" href="field.css">
-  <script src="../navigation.js" defer></script>
-  <script type="module" src="field.js"></script>
+  <title>V5 match comparison</title>
+  <meta name="robots" content="noindex">
+  <script>location.replace('./' + location.search + location.hash)</script>
+  <noscript><meta http-equiv="refresh" content="0;url=./"></noscript>
 </head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header>
-    <a class="brand" href="../" data-nav>REPLAY ARCHIVE<span>STARCRAFT / BROOD WAR</span></a>
-    <nav>
-      <a href="../" data-nav="library">Match library</a>
-      <a href="../replay-room.html" data-nav="room">Replay room</a>
-      <a href="../llm-vs-code/" data-nav="llm">LLM commander</a>
-      <a href="../human-commander/" data-nav="human">Human commander</a>
-      <a href="../model-commander/" data-nav="model">Model commander</a>
-      <a href="../neural-network/" data-nav="neural">Neural network</a>
-      <a href="../micro-viz/" data-nav="microviz">Micro viz</a>
-      <a href="../pluto-micro/" data-nav="pluto">Pluto micro</a>
-      <a href="./" data-nav="field" aria-current="page">Micro review</a>
-      <button id="language" type="button" lang="zh-CN">中文</button>
-    </nav>
-  </header>
-  <main id="main">
-    <a class="native-back" href="./" data-nav><span lang="zh-CN">← 返回 V5 实战对比</span><span lang="en">← V5 match replays</span></a>
-    <div class="intro">
-      <div><div class="eyebrow" id="kicker">MICRO 03 / OPENBW</div><h1 id="title">Field micro review</h1></div>
-      <div class="quick"><span id="population"></span><a href="#results" id="results-link"></a></div>
-    </div>
-    <div id="cases" class="case-row"></div>
-    <div id="alert" hidden role="alert"></div>
-    <div id="study">
-      <div id="stage">
-        <div class="player-head"><span id="caption"></span><span id="time"></span></div>
-        <div id="screen">
-          <canvas id="battle" tabindex="0"></canvas>
-          <div id="loading" role="status">Loading…</div>
-        </div>
-        <div class="control">
-          <div class="toolbar" id="views">
-            <select id="camera"></select>
-            <label><input type="checkbox" id="labels" checked><span id="labels-t"></span></label>
-            <label><input type="checkbox" id="orders" checked><span id="orders-t"></span></label>
-            <button id="full"></button>
-          </div>
-          <div class="bar"><input id="seek" type="range" min="0" max="1" value="0" step="1"><div id="marks"></div></div>
-          <div class="toolbar playback">
-            <button id="play" class="em"></button>
-            <button id="back">−1</button><button id="next">+1</button>
-            <select id="speed"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option><option>4×</option><option>8×</option><option>16×</option><option>32×</option><option>64×</option></select>
-            <button id="clip"></button><button id="wide"></button>
-          </div>
-          <div class="toolbar" id="moments"></div>
-        </div>
-      </div>
-      <aside id="inspector">
-        <div id="explain"></div>
-        <div id="logic"></div>
-        <div id="effects"></div>
-      </aside>
-    </div>
-    <div class="note-row"><p id="disclaimer"></p><button id="copy"></button></div>
-    <div class="selects">
-      <label><span id="fight-label"></span><select id="fights"></select></label>
-      <label><span id="pick-label"></span><select id="picks"></select></label>
-      <label><span id="change-label"></span><select id="changes"></select></label>
-    </div>
-    <div class="subheading"><h2 id="variants"></h2><span id="condition"></span></div>
-    <div id="arms"></div>
-    <p id="caveat"></p>
-    <section id="results">
-      <div class="eyebrow" id="result-tag"></div><h2 id="result-head"></h2>
-      <div class="scroll"><table id="summary"></table></div>
-      <p id="interpretation"></p>
-      <h2 id="training-head"></h2>
-      <div id="training"></div>
-      <p id="training-note"></p>
-      <details><summary id="method-head"></summary><div id="methods"></div></details>
-    </section>
-    <section id="games">
-      <div class="subheading"><h2 id="archive"></h2><span id="how"></span></div>
-      <div class="toolbar filters-row">
-        <select id="opponent"></select><select id="map"></select><select id="round"></select>
-        <input type="search" autocomplete="off" id="search" maxlength="72">
-        <button id="reset"></button><span id="count2"></span>
-      </div>
-      <div class="scroll"><table id="catalog"></table></div>
-      <div class="toolbar pages"><button id="previous"></button><span id="page"></span><button id="forward"></button></div>
-    </section>
-  </main>
-  <footer><span id="footer"></span><a href="#main" id="up"></a></footer>
-</body></html>
+<body><a href="./">V5 实战对比 · V5 match comparison</a></body>
+</html>

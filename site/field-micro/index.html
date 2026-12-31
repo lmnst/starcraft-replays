@@ -9,13 +9,6 @@
   <link rel="stylesheet" href="../app.css">
   <link rel="stylesheet" href="compare.css">
   <script src="../navigation.js" defer></script>
-  <script>
-    // Keep all historical references on their original recorded timelines.
-    const legacyParams = new URLSearchParams(location.search);
-    if (!legacyParams.has('game') && (legacyParams.has('match') || legacyParams.has('case') || ['#results','#games'].includes(location.hash))) {
-      location.replace('archive.html' + location.search + location.hash);
-    }
-  </script>
   <script type="module" src="compare.js"></script>
 </head>
 <body>
@@ -37,17 +30,8 @@
   </header>
   <main id="main">
     <div class="intro">
-      <div>
-        <div class="eyebrow" id="kicker">MICRO 03　/　OPENBW</div>
-        <h1 id="headline">V5 match comparison</h1>
-      </div>
-      <a id="totals" href="#stats">
-        <b id="total-label">240 games</b>
-        <span><small id="win-label">Win rate</small><strong>59.17% → 64.17%</strong></span>
-        <span><small id="fight-label">Net / fight</small><strong>−24.5 → +56.5</strong></span>
-        <span><small id="net-label">Net / game</small><strong>−102.3 → +248.1</strong></span>
-        <span aria-hidden="true">↓</span>
-      </a>
+      <h1 id="headline">V5 match comparison</h1>
+      <span id="count-label">3 opponents · 6 full matches</span>
     </div>
     <div id="fixtures" class="fixtures"></div>
     <div role="alert" id="alert" hidden></div>
@@ -109,14 +93,7 @@
     <section id="pair" class="below">
       <div class="bar heading"><h2 id="pair-heading"></h2><span id="conditions"></span></div>
       <div id="pair-summary"></div>
-      <div class="bar more"><p id="independent"></p><a id="loglink"></a></div>
+      <div class="bar more"><p id="independent"></p><a id="top" href="#main"></a></div>
     </section>
-    <section id="stats" class="below">
-      <div class="bar heading"><h2 id="stats-heading"></h2><span id="group-count"></span></div>
-      <div class="scroll"><table id="table"></table></div>
-      <p id="stats-note"></p>
-      <details><summary id="scoring"></summary><div id="why"></div></details>
-    </section>
-    <footer><a id="logs"></a><a id="top" href="#main"></a></footer>
   </main>
 </body></html>

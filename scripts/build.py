@@ -94,7 +94,18 @@ for entry in sorted((ROOT / 'content' / 'replay-room').glob('*.json')):
         published_files.append((media, relative))
 if OUT.exists():
     shutil.rmtree(OUT)
-shutil.copytree(SITE, OUT, ignore=shutil.ignore_patterns('replays', 'room-media', 'pilot.js', 'pilot.css'))
+skip_assets = shutil.ignore_patterns('replays', 'room-media', 'pilot.js', 'pilot.css')
+
+
+def skip_unpublished(directory, names):
+    ignored = skip_assets(directory, names)
+    if Path(directory) == SITE / 'field-micro':
+        # Keep historical research inputs available to offline tests only.
+        ignored.update({'data', 'battle.js', 'field.js', 'field.css'})
+    return ignored
+
+
+shutil.copytree(SITE, OUT, ignore=skip_unpublished)
 (OUT / 'replays').mkdir()
 for replay, relative in published_files:
     target = OUT / relative
