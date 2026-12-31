@@ -39,11 +39,16 @@
       <section id="stage">
         <div class="bar topbar">
           <div id="switcher"></div>
-          <span id="rerun">Rerun</span>
+          <div id="teams" hidden>
+            <span class="team" id="own-team"><b></b><strong></strong></span>
+            <span class="versus">vs</span>
+            <span class="team" id="enemy-team"><b></b><strong></strong></span>
+          </div>
           <button type="button" id="full">Fullscreen</button>
         </div>
         <div id="viewport">
           <div id="host"></div>
+          <div id="vision-end" role="status" hidden></div>
           <div id="screen-msg" role="status">
             <div class="emblem" aria-hidden="true">V5</div>
             <strong id="status">Loading…</strong>
@@ -61,10 +66,15 @@
             <button id="play" class="primary" disabled>Play</button>
             <span id="time">00:00 / --:--</span>
             <select id="speed" disabled><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option></select>
-            <button id="follow" aria-pressed="true"></button>
+            <div id="vision" role="group">
+              <button id="globalVision" aria-pressed="true" disabled>Full map</button>
+              <button id="ownVision" aria-pressed="false" disabled>Our vision</button>
+            </div>
+            <button id="follow" aria-pressed="false"></button>
             <button id="highlight" aria-pressed="false"></button>
             <button id="nextOrder"></button>
           </div>
+          <p id="camera-help"></p>
           <p id="legend" hidden></p>
         </div>
       </section>

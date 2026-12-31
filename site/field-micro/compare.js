@@ -1,4 +1,4 @@
-import { NativePlayer } from './native.js';
+import { NativePlayer } from './native.js?camera=2';
 const $=id=>document.getElementById(id);
 const set=(id,s)=>{$(id).textContent=s};
 const zh=()=>document.documentElement.lang==='zh-CN';
@@ -17,13 +17,15 @@ const base='./native-data/';
 const blocks=['tb-031','tc-058','tc-018'];
 let records,meta,game,player,ready=false,serial=0;
 let state={frame:0,end:1,playing:false,seeking:false},scrubbing=false;
-let view='follow',highlight=false,focus=null,chapters=[],shareTimer;
+let view='free',vision=locVision(),highlight=false,focus=null,chapters=[],shareTimer;
 let message={state:'loading'};
+function locVision(){return new URL(location.href).searchParams.get('vision')==='self'?'self':'all'}
 const loc=()=>new URL(location.href);
 function href(id,frame=null) {
   const u=new URL('./',location.href);
   u.searchParams.set('lang',L('zh','en'));
   u.searchParams.set('game',id);
+  if(vision==='self')u.searchParams.set('vision','self');
   if(frame!==null) u.searchParams.set('frame',frame);
   return u.href;
 }
@@ -36,7 +38,8 @@ function fullLabel(){
 function headings(){
   const labels={
     headline:['V5 实战对比','V5 match comparison'], 'count-label':['3 个对手 · 6 场完整对局','3 opponents · 6 full matches'],
-    rerun:['重跑回放','Rerun'],retry:['重新加载','Retry'],follow:['跟随战斗','Follow fights'],
+    globalVision:['全局视野','Full map'],ownVision:['我方视野','Our vision'],retry:['重新加载','Retry'],follow:['跟随战斗','Follow fights'],
+    'vision-end':['我方已退出对局。切换至全局视野可查看终局。','Our player has left the game. Select Full map to see the final position.'],
     highlight:['显示选敌','Targets'],nextOrder:['下一次改令','Next order'],
     'l-head':['实时战损','Live army losses'],'cum-label':['累计净交换','Net so far'],
     'jump-label':['关键时刻','Key moments'],restart:['从头播放','Play from start'],
@@ -47,6 +50,7 @@ function headings(){
   };
   Object.entries(labels).forEach(([id,s])=>set(id,L(...s)));
   fullLabel();
+  $('vision').setAttribute('aria-label',L('回放视野','Replay vision'));
   $('speed').setAttribute('aria-label',L('播放速度','Speed'));
   $('seek').setAttribute('aria-label',L('回放进度','Replay position'));
 }
@@ -99,7 +103,29 @@ function makeChapters(){
   $('chapters').innerHTML=chapters.map((c,i)=>`<button data-chapter="${i}" ${ready?'':'disabled'}><small>${time(c.at)}</small><span>${c.label}</span><b aria-hidden="true">${c.order?'◎':'▶'}</b></button>`).join('');
   $('marks').innerHTML=[...fights.map(f=>[f.start,'']),...game.changes.map(o=>[o.frame,'order'])].map(([at,k])=>`<i class="${k}" style="left:${(100*at/game.end).toFixed(3)}%"></i>`).join('');
 }
+function teamLabel(id,color,name){
+  const team=$(id);
+  const [r,,b]=color.match(/\d+/g).map(Number);
+  const blue=b>r;
+  team.dataset.color=blue?'blue':'red';
+  team.querySelector('b').textContent=blue?L('蓝方','Blue'):L('红方','Red');
+  team.querySelector('strong').textContent=name;
+}
+function updateTeams(s){
+  $('teams').hidden=!(s.ownColor&&s.enemyColor);
+  if($('teams').hidden)return;
+  teamLabel('own-team',s.ownColor,policy(meta.arm));
+  teamLabel('enemy-team',s.enemyColor,meta.opponent);
+}
 function updateOptions(){
+  const self=vision==='self';
+  $('globalVision').setAttribute('aria-pressed',!self);
+  $('ownVision').setAttribute('aria-pressed',self);
+  $('follow').disabled=!ready||self;
+  $('follow').title=self?L('切回全局视野可开启战斗跟随','Switch to full map to follow fights'):'';
+  set('camera-help',self
+    ? L('我方视野已开启战争迷雾。可拖动主画面或左下角小地图，战损统计来自整局回放。','Fog of war is on. Drag the view or minimap. Losses use full replay data.')
+    : L('拖动画面平移，点击或拖动左下角小地图定位，滚轮或双指缩放。','Drag to pan. Click or drag the lower-left minimap to move. Scroll or pinch to zoom.'));
   $('follow').setAttribute('aria-pressed',view==='follow');
   for (const id of ['highlight','nextOrder']){
     $(id).disabled=!ready||!game?.changes.length;
@@ -108,10 +134,10 @@ function updateOptions(){
   $('highlight').setAttribute('aria-pressed',highlight);
   $('legend').hidden=!highlight;
   showOrder(state.frame);
-  player?.setOptions({zh:zh(),view,labels:highlight,orders:highlight,focus});
+  player?.setOptions({zh:zh(),view,vision,labels:highlight,orders:highlight,focus});
 }
 function controls(){
-  for(const id of ['seek','speed','play','follow','restart']) $(id).disabled=!ready;
+  for(const id of ['seek','speed','play','follow','restart','globalVision','ownVision']) $(id).disabled=!ready;
   for(const b of $('chapters').children)b.disabled=!ready;
   $('share').disabled=!ready;
   updateOptions();
@@ -135,6 +161,7 @@ function showOrder(frame){
 let ledgerKey='';
 function updateFrame(s){
   state=s;
+  $('vision-end').hidden=!s.noVision;
   const {frame,end,seeking,playing}=s;
   if(!scrubbing)$('seek').value=frame;
   set('frame','F'+frame);
@@ -157,6 +184,7 @@ function updateFrame(s){
   const key=[zh(),...cost,...count,s.ownColor,s.enemyColor,...Array.from(balances.entries()),chapters.findIndex(c=>frame>=c.at&&frame<c.at+72)].join('/');
   if(key===ledgerKey)return;
   ledgerKey=key;
+  updateTeams(s);
   const net=cost[1]-cost[0];
   $('running-net').className=tone(net);
   set('running-net',sign(net));
@@ -186,10 +214,9 @@ function showStatus(m){
 function selectMoment(item,frame,play,order=false){
   if(!ready)return;
   focus=item;
-  view='follow';
   if(order)highlight=true;
   updateOptions();
-  player.seek(frame,play);
+  player.seek(frame,play,true);
 }
 async function getJSON(path){
   const res=await fetch(path);
@@ -201,7 +228,9 @@ async function openMatch(){
   ready=false;
   player?.destroy();
   player=game=focus=null;
-  view='follow'; highlight=scrubbing=false;
+  view='free'; vision=locVision(); highlight=scrubbing=false;
+  $('teams').hidden=true;
+  $('vision-end').hidden=true;
   ledgerKey='';
   $('alert').hidden=true;
   $('chapters').replaceChildren();$('marks').replaceChildren();
@@ -254,7 +283,7 @@ async function openMatch(){
       },
       onViewChange:v=>{if(token===serial){view=v;updateOptions()}}
     });
-    await player.load(game,{rep:base+meta.rep,frame,playing:false,speed:+$('speed').value,zh:zh(),view,labels:highlight,orders:highlight,focus});
+    await player.load(game,{rep:base+meta.rep,frame,playing:false,speed:+$('speed').value,zh:zh(),view,vision,labels:highlight,orders:highlight,focus});
   }catch(e){
     if(token===serial) showStatus({state:'error',message:e.message});
   }
@@ -281,6 +310,19 @@ $('seek').onchange=()=>{
   player.seek(+$('seek').value,state.playing);
 };
 $('seek').onpointercancel=()=>{scrubbing=false;updateFrame(state)};
+function setVision(next){
+  if(!ready||vision===next)return;
+  vision=next;
+  if(vision==='self')view='free';
+  const url=loc();
+  if(vision==='self')url.searchParams.set('vision','self');
+  else url.searchParams.delete('vision');
+  history.replaceState(history.state,'',url);
+  for(const a of document.querySelectorAll('[data-game]'))a.href=href(a.dataset.game);
+  updateOptions();
+}
+$('globalVision').onclick=()=>setVision('all');
+$('ownVision').onclick=()=>setVision('self');
 $('follow').onclick=()=>{view=view==='follow'?'free':'follow';updateOptions()};
 $('highlight').onclick=()=>{highlight=!highlight;updateOptions()};
 $('nextOrder').onclick=()=>{

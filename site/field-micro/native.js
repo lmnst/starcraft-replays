@@ -16,8 +16,7 @@ function wake(w) {
 function playerColors(w,side) {
   const slots=w.players||[];
   if (slots.length!==2) return [null,null];
-  const model=slots.findIndex(slot=>w.UTF8ToString(w._player_get_value(slot,w.C_NICK))==='ModelBot');
-  const own=model>=0 ? model : slots.indexOf(side);
+  const own=slots.indexOf(side);
   if (own<0) return [null,null];
   const colors=slots.map((slot,i)=>{
     w.set_color(i+1,w._player_get_value(slot,w.C_COLOR));
@@ -65,7 +64,8 @@ function activeOrders(game,opts,frame) {
   for (let i=rows.length-1;i>=0;i--) {
     const event=rows[i];
     if (event.frame>frame) continue;
-    if (event.frame<frame-HORIZON) break;
+    // In our vision, only mark a confirmed target on the actual decision frame.
+    if (event.frame<frame-(opts.vision==='self'?0:HORIZON)) break;
     if (seen.has(event.actor.uid)) continue;
     // Even a command whose target has since died supersedes the older command.
     seen.add(event.actor.uid);
@@ -151,7 +151,7 @@ export class NativePlayer {
   load(game,options={}) {
     this.destroy();
     this.game=game;
-    this.opts={zh:true,labels:false,orders:false,view:'follow',focus:null,...options};
+    this.opts={zh:true,labels:false,orders:false,view:'free',vision:'all',focus:null,...options};
     this.frame=0;
     this.end=game.end;
     this.activeOrder=this.ownColor=this.enemyColor=null;
@@ -159,6 +159,8 @@ export class NativePlayer {
     this.playing=!!options.playing;
     this.target=Math.max(0,Math.round(Number(options.frame)||0));
     this.zoom=1;
+    this.miniSize=null;
+    this.snap=true;
     this.cachedKey='';
     this.overlayVisible=false;
     this.ready=false;
@@ -226,14 +228,15 @@ export class NativePlayer {
   start() {
     if (this.w || this.stopped) return;
     const w=this.iframe?.contentWindow;
-    if (!w?.main_has_been_called || !w._replay_get_value?.(4)) return;
+    if (!w?.main_has_been_called || !w._replay_get_value?.(4) || w.players?.length!==2) return;
     this.prepare(w);
     this.w=w;
     w._replay_set_value(1,1);
     w.Module.set_volume?.(0);
     w._observer_set_value?.(0);
-    w._fog_of_war_set_value?.(0);
-    [this.ownColor,this.enemyColor]=playerColors(w,this.game.side);
+    this.mySlot=w.players.find(slot=>w.UTF8ToString(w._player_get_value(slot,w.C_NICK))==='ModelBot')??this.game.side;
+    [this.ownColor,this.enemyColor]=playerColors(w,this.mySlot);
+    this.applyVision();
     w._replay_set_value(0,this.speed);
     this.end=w._replay_get_value(4);
     this.scale(this.host.clientWidth<510 ? .76 : 1);
@@ -241,7 +244,9 @@ export class NativePlayer {
   }
   setOptions(options={}) {
     if (!this.opts) return;
+    const previous=this.opts.vision;
     this.opts={...this.opts,...options};
+    if(this.w && this.opts.vision!==previous)this.applyVision();
     if (options.zh!=null && this.iframe) {
       this.iframe.title=options.zh?'星际争霸实战回放':'Brood War replay';
       this.w?.postMessage({type:'replay-language',lang:options.zh?'zh':'en'},location.origin);
@@ -264,8 +269,9 @@ export class NativePlayer {
     this.emit();
   }
   pause() { this.play(false); }
-  seek(frame,playing=false) {
+  seek(frame,playing=false,snap=false) {
     if (!this.opts || this.stopped) return;
+    this.snap=snap||!this.ready;
     this.playing=!!playing;
     this.target=clamp(Math.round(Number(frame)||0),0,this.end);
     this.activeOrder=null;
@@ -283,9 +289,12 @@ export class NativePlayer {
     if (!this.w || this.stopped) return;
     const {frame,end,playing,speed,activeOrder,ownColor,enemyColor}=this;
     const orderNumber=activeOrder ? this.game.changes.indexOf(activeOrder)+1 : 0;
-    const state={frame,end,playing,seeking:this.target!=null,speed,activeOrder,orderNumber,ownColor,enemyColor};
+    // OpenBW clears the vision bit on the frame a player leaves the game.
+    // Mask the viewer instead of revealing the whole map on that frame.
+    const noVision=this.opts.vision==='self' && !this.w._player_get_value(this.mySlot,this.w.C_PLAYER_ACTIVE);
+    const state={frame,end,playing,seeking:this.target!=null,speed,activeOrder,orderNumber,ownColor,enemyColor,noVision};
     // A new selection may refer to another Dragoon on the same paused frame.
-    const key=[frame,end,playing,state.seeking,speed,orderNumber,ownColor,enemyColor].join('/');
+    const key=[frame,end,playing,state.seeking,speed,orderNumber,ownColor,enemyColor,noVision].join('/');
     if (key===this.cachedKey) return;
     this.cachedKey=key;
     this.onFrame?.(state);
@@ -311,6 +320,8 @@ export class NativePlayer {
           return;
         }
         this.target=null;
+        if(this.opts.vision==='self' && w._player_get_value(this.mySlot,w.C_PLAYER_ACTIVE)
+           && w._fog_of_war_vision_get_value()!==(1<<this.mySlot))this.applyVision();
         this.dirty=true;
         if (this.playing && current<this.end) {
           w._replay_set_value(1,0);
@@ -326,7 +337,9 @@ export class NativePlayer {
       if (this.previousFrame!==current || this.dirty || this.previousSize!==size) {
         const orders=activeOrders(this.game,this.opts,current);
         this.activeOrder=orders[0]?.event||null;
-        if (this.opts.view==='follow') {
+        if (this.dirty || this.previousSize!==size)this.syncMinimap();
+        if (this.snap || (this.opts.view==='follow' && this.opts.vision!=='self')) {
+          this.snap=false;
           const target=followTarget(this.game,this.opts,current,orders);
           if (target) this.center(target.x,target.y);
         }
@@ -426,15 +439,53 @@ export class NativePlayer {
       this.invalidate();
     }
   }
+  applyVision() {
+    const w=this.w, self=this.opts.vision==='self';
+    w.Module.set_primary_perspective_player?.(self?this.mySlot:-1);
+    w._fog_of_war_set_value(self?1:0);
+    for(const slot of w.players)w._fog_of_war_player_set_value(slot, !self||slot===this.mySlot?1:0);
+    this.clear();
+    this.activeOrder=null;
+    w._ui_force_static_redraw?.();
+    this.invalidate();
+  }
+  freeCamera() {
+    this.snap=false;
+    if(this.opts.view==='free')return;
+    this.opts.view='free';
+    this.onViewChange?.('free');
+  }
+  syncMinimap() {
+    // OpenBW anchors the map four render pixels from the lower left.
+    // Set its reference independently of camera zoom so it remains easy to use.
+    const w=this.w, src=w.Module.canvas;
+    const width=this.host.clientWidth, height=this.host.clientHeight;
+    if(!width||!height||!src.width||!src.height)return;
+    const scale=Math.min(1, width/440, height/265);
+    const rw=Math.round(width/scale), rh=Math.round(height/scale);
+    w._ui_set_minimap_reference_size(rw,rh);
+    this.miniSize={width:Math.round(this.game.tiles[0]*src.width/rw),
+      height:Math.round(this.game.tiles[1]*src.height/rh)};
+  }
+  minimapRect() {
+    if(!this.miniSize||!this.ready)return null;
+    const {kx,ky,bounds}=this.projection();
+    const height=ky*this.miniSize.height;
+    return {left:bounds.left+4*kx,top:bounds.bottom-4*ky-height,width:kx*this.miniSize.width,height};
+  }
+  locate(p,rect) {
+    this.freeCamera();
+    const nx=clamp((p.x-rect.left)/rect.width,0,1);
+    const ny=clamp((p.y-rect.top)/rect.height,0,1);
+    this.center(nx*this.game.tiles[0]*32,ny*this.game.tiles[1]*32);
+    this.invalidate();
+  }
   move(from,to,factor=1) {
     if (!this.w || !this.ready) return;
     const before=this.projection().world(from);
     if (factor!==1) this.scale(this.zoom*factor);
     const {kx,ky,host}=this.projection();
-    if (this.opts.view!=='free') {
-      this.opts.view='free';
-      this.onViewChange?.('free');
-    }
+    this.freeCamera();
     this.center(before.x+(host.width/2-to.x)/kx,before.y+(host.height/2-to.y)/ky);
     this.invalidate();
   }
@@ -449,20 +500,41 @@ export class NativePlayer {
       const [a,b]=this.pointers.values();
       return !b?{...a,d:1}:{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
     };
+    let mapDrag=null;
+    const hitMap=(p,r)=>r&&p.x>=r.left&&p.x<=r.left+r.width&&p.y>=r.top&&p.y<=r.top+r.height;
     on('pointerdown',e=>{
-      if (!this.ready || e.button!==0 || this.pointers.size>=2) return;
+      if (!this.ready || this.target!=null || e.button!==0 || mapDrag || this.pointers.size>=2) return;
+      const p=local(e), rect=this.minimapRect();
       canvas.setPointerCapture(e.pointerId);
-      this.pointers.set(e.pointerId,local(e));
+      if(!this.pointers.size && hitMap(p,rect)){
+        mapDrag={id:e.pointerId,rect};
+        canvas.style.cursor='crosshair';
+        this.locate(p,rect);
+        return;
+      }
+      this.pointers.set(e.pointerId,p);
       canvas.style.cursor='grabbing';
     });
     on('pointermove',e=>{
-      if (!this.pointers.has(e.pointerId)) return;
+      if(mapDrag){
+        if(mapDrag.id===e.pointerId)this.locate(local(e),mapDrag.rect);
+        return;
+      }
+      if(!this.pointers.has(e.pointerId)){
+        if(!this.pointers.size && e.pointerType==='mouse')canvas.style.cursor=hitMap(local(e),this.minimapRect())?'crosshair':'grab';
+        return;
+      }
       const prev=gesture();
       this.pointers.set(e.pointerId,local(e));
       const next=gesture();
       if (prev.x!==next.x || prev.y!==next.y || prev.d!==next.d) this.move(prev,next,next.d/prev.d);
     });
     for (const type of ['pointerup','pointercancel','lostpointercapture']) on(type,e=>{
+      if(mapDrag){
+        if(mapDrag.id!==e.pointerId)return;
+        if(type==='pointerup')this.locate(local(e),mapDrag.rect);
+        mapDrag=null;
+      }
       this.pointers.delete(e.pointerId);
       if (!this.pointers.size) canvas.style.cursor='grab';
     });
@@ -470,6 +542,7 @@ export class NativePlayer {
       if (!this.ready || e.deltaY===0) return;
       e.preventDefault();
       const p=local(e);
+      if(mapDrag || hitMap(p,this.minimapRect()))return;
       const step=e.deltaMode===1?16:e.deltaMode===2?canvas.clientHeight:1;
       this.move(p,p,Math.exp(clamp(-e.deltaY*step*.0015,-.5,.5)));
     });
